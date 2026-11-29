@@ -6,7 +6,7 @@
 'use strict';
 
 /* ---------------------------------- 상수 ---------------------------------- */
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 const TABS = { home: '홈', ledger: '가계부', fixed: '월급·고정지출', accounts: '계좌·카드', stats: '통계' };
 const OWNERS = ['아내', '남편', '공동'];
@@ -191,7 +191,8 @@ const S = {
   confirmFn: null,
   qaManual: false,
   payAddOpen: false,
-  voice: { rec: null, on: false, target: '' }
+  voice: { rec: null, on: false, target: '' },
+  receipt: { busy: false, progress: 0, stage: '', text: '', thumb: '', summary: '', error: '', open: false, parsed: null }
 };
 
 /* ---------------------------------- 정규화 ---------------------------------- */
@@ -956,6 +957,546 @@ function applyVoiceToEntry(v) {
   }
   S.payAddOpen = false;
   openModal(entryHTML());
+}
+
+/* =============================================================================
+   영수증 사진 → 자동 입력 (브라우저 안에서 한국어 OCR · Tesseract.js v5)
+   사진을 고를 때만 CDN에서 OCR 엔진을 불러온다(앱 첫 로딩은 그대로 가볍게).
+   ============================================================================= */
+const TESS_CDN = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+let tessLibPromise = null;
+let tessWorkerPromise = null;
+let tessProgressFn = null;
+
+function freshReceiptState() {
+  return { busy: false, progress: 0, stage: '', text: '', thumb: '', summary: '', error: '', open: false, parsed: null };
+}
+
+/* Tesseract.js 를 그때그때 script 태그로 받아온다 */
+function loadTesseractLib() {
+  if (window.Tesseract) return Promise.resolve(window.Tesseract);
+  if (tessLibPromise) return tessLibPromise;
+  tessLibPromise = new Promise((resolve, reject) => {
+    let settled = false;
+    const fail = (why) => {
+      if (settled) return;
+      settled = true;
+      tessLibPromise = null;
+      reject(new Error(why));
+    };
+    const s = document.createElement('script');
+    s.src = TESS_CDN;
+    s.async = true;
+    s.onload = () => {
+      if (settled) return;
+      if (!window.Tesseract) return fail('OCR 파일을 불러오지 못했어요');
+      settled = true;
+      resolve(window.Tesseract);
+    };
+    s.onerror = () => fail('OCR 파일을 불러오지 못했어요');
+    document.head.appendChild(s);
+    setTimeout(() => fail('OCR 파일을 불러오는 데 시간이 너무 걸려요'), 45000);
+  });
+  return tessLibPromise;
+}
+
+function getTessWorker() {
+  if (tessWorkerPromise) return tessWorkerPromise;
+  tessWorkerPromise = (async () => {
+    const T = await loadTesseractLib();
+    return T.createWorker('kor+eng', 1, {
+      logger: (m) => {
+        if (typeof tessProgressFn === 'function') tessProgressFn(m);
+      }
+    });
+  })().catch((e) => {
+    tessWorkerPromise = null;
+    throw e;
+  });
+  return tessWorkerPromise;
+}
+
+/* Tesseract 진행 상황 → 0~100% */
+function ocrPct(m) {
+  const p = m && typeof m.progress === 'number' ? m.progress : 0;
+  const s = String((m && m.status) || '');
+  if (s.indexOf('recognizing') >= 0) return Math.round(22 + 78 * p);
+  if (s.indexOf('initializing api') >= 0) return Math.round(18 + 4 * p);
+  if (s.indexOf('language') >= 0) return Math.round(8 + 10 * p);
+  if (s.indexOf('core') >= 0) return Math.round(3 + 5 * p);
+  return null;
+}
+
+/* 사진 → 최대 가로 1400px · 그레이스케일 · 대비 보정 (인식률용) */
+function preprocessReceiptImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const nw = img.naturalWidth || img.width;
+        const nh = img.naturalHeight || img.height;
+        if (!nw || !nh) throw new Error('사진 크기를 읽지 못했어요');
+        let scale = Math.min(1, 1400 / nw);
+        if (nw * scale < 900) scale = Math.min(3, 900 / nw);
+        const w = Math.max(1, Math.round(nw * scale));
+        const h = Math.max(1, Math.round(nh * scale));
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        const im = ctx.getImageData(0, 0, w, h);
+        const d = im.data;
+        const n = (d.length / 4) | 0;
+        let sumL = 0;
+        const gray = new Uint8Array(n);
+        for (let i = 0; i < n; i++) {
+          const o = i * 4;
+          const g = 0.299 * d[o] + 0.587 * d[o + 1] + 0.114 * d[o + 2];
+          gray[i] = g;
+          sumL += g;
+        }
+        const mean = sumL / n;
+        const contrast = 1.45;
+        for (let i = 0; i < n; i++) {
+          const v = clamp((gray[i] - mean) * contrast + mean + 6, 0, 255);
+          const o = i * 4;
+          d[o] = d[o + 1] = d[o + 2] = v;
+          d[o + 3] = 255;
+        }
+        ctx.putImageData(im, 0, 0);
+        const dataUrl = c.toDataURL('image/jpeg', 0.92);
+        const t = document.createElement('canvas');
+        const tw = 120;
+        const thh = Math.max(1, Math.round((h / w) * tw));
+        t.width = tw;
+        t.height = thh;
+        const tc = t.getContext('2d');
+        tc.fillStyle = '#ffffff';
+        tc.fillRect(0, 0, tw, thh);
+        tc.drawImage(c, 0, 0, tw, thh);
+        resolve({ dataUrl, thumb: t.toDataURL('image/jpeg', 0.72), width: w, height: h });
+      } catch (e) {
+        reject(e);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('사진을 열지 못했어요'));
+    };
+    img.src = url;
+  });
+}
+
+async function ocrDataUrl(dataUrl, onPct) {
+  const worker = await getTessWorker();
+  tessProgressFn = (m) => {
+    const p = ocrPct(m);
+    if (p != null) onPct(p);
+  };
+  try {
+    const res = await worker.recognize(dataUrl);
+    return (res && res.data && res.data.text) || '';
+  } finally {
+    tessProgressFn = null;
+  }
+}
+
+/* ---------- 영수증 글자 파서 ---------- */
+const RECEIPT_TOTAL_RE = /(합\s*계|총\s*액|총\s*합|결제\s*금액|승인\s*금액|청구\s*금액|카드\s*결제|판매\s*합계|결제\s*합계|받을\s*금액|받은\s*금액|총\s*결제|구매\s*금액|결제액|지불\s*금액|합계\s*금액)/;
+const RECEIPT_META_RE = /(영수증|매출\s*전표|고객용|보관용|사업자|등록\s*번호|법인\s*번호|대표자?|주소|전화|TEL|FAX|승인\s*번호|승인\s*일시|카드\s*번호|유효\s*기간|거래\s*일시|일시|시간|POS|단말|업태|종목|부가\s*세|과세|면세|포인트|적립|할인|쿠폰|품명|수량|단가|금액|합\s*계|총\s*액|일자|주문\s*번호|테이블|계산서|일련\s*번호|비고|서명|감사합니다|방문해|web\s*발신|발신|광고|알림|문자)/i;
+
+function receiptCleanLine(l) {
+  return String(l == null ? '' : l)
+    .replace(/[|｜]/g, ' ')
+    .replace(/[·•]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/* 금액 후보를 찾을 때 방해되는 번호(전화·사업자·카드·날짜·시간)를 지운다 */
+const RECEIPT_NUM_NOISE = [
+  /\b\d{2,4}[-–~]\d{3,4}[-–~]\d{4}\b/g,
+  /\b\d{3}[-–]\d{2}[-–]\d{5}\b/g,
+  /\b\d{4}[-– ]\d{4}[-– ]\d{4}[-– ]\d{4}\b/g,
+  /\b\d{4}\s*[-./년]\s*\d{1,2}\s*[-./월]\s*\d{1,2}\s*일?/g,
+  /\b\d{2}\s*[-./]\s*\d{1,2}\s*[-./]\s*\d{1,2}\b/g,
+  /\b\d{1,2}\s*:\s*\d{2}(?::\d{2})?\b/g
+];
+
+function stripReceiptNumNoise(line) {
+  let s = String(line || '');
+  RECEIPT_NUM_NOISE.forEach((re) => {
+    s = s.replace(re, ' ');
+  });
+  return s;
+}
+
+function receiptAmountsIn(line) {
+  const s = stripReceiptNumNoise(line);
+  const out = [];
+  const re = /(\d{1,3}(?:[,.]\d{3})+|\d+)\s*(원)?/g;
+  let m;
+  while ((m = re.exec(s))) {
+    const raw = m[1];
+    const value = Number(raw.replace(/[,.]/g, ''));
+    if (!isFinite(value) || value <= 0 || value > 100000000) continue;
+    out.push({ value, comma: /[,.]/.test(raw), won: m[2] === '원', at: m.index });
+  }
+  return out;
+}
+
+function receiptTotal(lines) {
+  let best = null;
+  for (let i = 0; i < lines.length; i++) {
+    if (!RECEIPT_TOTAL_RE.test(lines[i])) continue;
+    receiptAmountsIn(lines[i]).forEach((c) => {
+      if (c.value < 50) return;
+      const score = (c.won ? 3 : 0) + (c.comma ? 2 : 0) + (c.value >= 1000 ? 1 : 0) + i * 0.01;
+      if (!best || score >= best.score) best = { value: c.value, score };
+    });
+  }
+  if (best) return best.value;
+  let max = 0;
+  lines.forEach((line) => {
+    // 누적·잔액·한도·포인트 같은 줄은 합계가 아니다
+    if (/(누적|잔액|한도|잔여|포인트|적립|할인|부가\s*세|거스름|받은\s*돈)/.test(line)) return;
+    receiptAmountsIn(line).forEach((c) => {
+      if (!(c.won || c.comma || c.value >= 1000)) return;
+      if (c.value > max) max = c.value;
+    });
+  });
+  return max;
+}
+
+function receiptDate(text) {
+  const src = String(text || '');
+  const mk = (y, mo, d) => {
+    y = Number(y);
+    mo = Number(mo);
+    d = Number(d);
+    if (y < 100) y += 2000;
+    if (y < 2000 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > 31) return '';
+    const dt = new Date(y, mo - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return '';
+    return `${y}-${pad(mo)}-${pad(d)}`;
+  };
+  const found = [];
+  let m;
+  const pushAll = (re, yIdx, moIdx, dIdx, yy) => {
+    while ((m = re.exec(src))) {
+      const y = yy ? 2000 + Number(m[yIdx]) : m[yIdx];
+      if (yy && (Number(m[yIdx]) < 20 || Number(m[yIdx]) > 39)) continue;
+      const v = mk(y, m[moIdx], m[dIdx]);
+      if (v) found.push(v);
+    }
+  };
+  pushAll(/(20\d{2})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*일?/g, 1, 2, 3, false);
+  if (found.length) return found[0];
+  pushAll(/(\d{2})\s*[-./]\s*(\d{1,2})\s*[-./]\s*(\d{1,2})(?!\d)/g, 1, 2, 3, true);
+  if (found.length) return found[0];
+  pushAll(/(20\d{2})(\d{2})(\d{2})(?!\d)/g, 1, 2, 3, false);
+  if (found.length) return found[0];
+  // 카드 문자·간단 영수증의 "11/29" 는 올해로 본다(앞으로 3일 넘게 남는 날짜면 작년)
+  const noNoise = stripReceiptNumNoise(src);
+  const reShort = /(\d{1,2})\s*[-./]\s*(\d{1,2})(?!\d)/g;
+  while ((m = reShort.exec(noNoise))) {
+    const mo = Number(m[1]);
+    const d = Number(m[2]);
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) continue;
+    let y = NOW.getFullYear();
+    const guess = new Date(y, mo - 1, d);
+    if (guess.getTime() - NOW.getTime() > 1000 * 60 * 60 * 24 * 3) y -= 1;
+    const v = mk(y, mo, d);
+    if (v) found.push(v);
+  }
+  if (found.length) return found[0];
+  const reMd = /(\d{1,2})\s*월\s*(\d{1,2})\s*일/g;
+  while ((m = reMd.exec(src))) {
+    const mo = Number(m[1]);
+    const d = Number(m[2]);
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) continue;
+    let y = NOW.getFullYear();
+    const guess = new Date(y, mo - 1, d);
+    if (guess.getTime() - NOW.getTime() > 1000 * 60 * 60 * 24 * 3) y -= 1;
+    const v = mk(y, mo, d);
+    if (v) found.push(v);
+  }
+  return found[0] || '';
+}
+
+function receiptPayment(text) {
+  const s = String(text || '');
+  const flat = s.replace(/\s+/g, '');
+  const pays = paymentsList().filter((p) => p && p.replace(/\s+/g, '').length >= 2);
+  for (const p of pays) {
+    const key = p.replace(/\s+/g, '');
+    if (key && flat.indexOf(key) >= 0) return p;
+  }
+  const rules = [
+    ['카카오페이', /카카오\s*페이|카톡\s*페이/],
+    ['네이버페이', /네이버\s*페이|네이버페이/],
+    ['삼성카드', /삼성\s*카드/],
+    ['현대카드', /현대\s*카드/],
+    ['신한카드', /신한\s*카드/],
+    ['국민카드', /국민\s*카드|KB\s*카드/i],
+    ['하나카드', /하나\s*카드/],
+    ['롯데카드', /롯데\s*카드/],
+    ['우리카드', /우리\s*카드/],
+    ['농협카드', /농협\s*카드|NH\s*카드/i],
+    ['비씨카드', /비씨\s*카드|BC\s*카드/i]
+  ];
+  for (const [name, re] of rules) if (re.test(s)) return name;
+  // "결제수단: 체크" 처럼 라벨이 붙은 줄을 먼저 본다
+  const label = /(결제\s*수단|거래\s*구분|카드\s*종류|지불\s*수단)\s*[:：]?\s*([^\n]+)/i.exec(s);
+  if (label) {
+    if (/체크/.test(label[2])) return '체크카드';
+    if (/신용/.test(label[2])) return '신용카드';
+    if (/현금/.test(label[2])) return '현금';
+  }
+  // 매출전표·영수증 머리글의 "신용카드" 는 결제수단이 아니므로 건너뛴다
+  const body = s
+    .split(/\r?\n/)
+    .filter((l) => !/(매출\s*전표|영수증|간이|세금\s*계산서)/.test(l))
+    .join('\n');
+  if (/체크/.test(body)) return '체크카드';
+  if (/현금|현찰/.test(body)) return '현금';
+  if (/신용/.test(body)) return '신용카드';
+  return '';
+}
+
+function cleanReceiptMerchant(s) {
+  let v = String(s || '')
+    .replace(/^\s*(20\d{2}|\d{2})\s*[-./]\s*\d{1,2}\s*[-./]\s*\d{1,2}\s*일?\s*/, '')
+    .replace(/^\s*\d{1,2}\s*[-./]\s*\d{1,2}\s+/, '')
+    .replace(/^\s*\d{1,2}\s*:\s*\d{2}(?::\d{2})?\s*/, '')
+    .replace(/^\s*\d{3}[-–]\d{2}[-–]\d{5}\s*/, '')
+    .replace(/^(?:tel|fax)\b.*$/i, ' ')
+    .replace(/\b(?:tel|fax)\b.*$/i, ' ')
+    .replace(/\d{2,4}[-–]\d{3,4}[-–]\d{4}.*$/, ' ')
+    .replace(/[|｜]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^[^0-9A-Za-z가-힣]+/, '')
+    .replace(/[^0-9A-Za-z가-힣)\]]+$/, '')
+    .trim();
+  if (v.length < 2 || v.length > 40) return '';
+  if (!/[가-힣A-Za-z]/.test(v)) return '';
+  if ((v.match(/[가-힣A-Za-z]/g) || []).length < 2) return '';
+  return v;
+}
+
+function receiptMerchant(lines) {
+  for (const line of lines) {
+    const m = /(?:가맹점\s*명?|상호\s*명?|업체\s*명|매장\s*명)\s*[:：]?\s*(.*)$/i.exec(line);
+    if (!m) continue;
+    const v = cleanReceiptMerchant(m[1]);
+    if (v && !RECEIPT_META_RE.test(v)) return v;
+  }
+  for (const line of lines.slice(0, 10)) {
+    if (!/[가-힣]{2,}|[A-Za-z]{3,}/.test(line)) continue;
+    if (RECEIPT_META_RE.test(line)) continue;
+    const v = cleanReceiptMerchant(line);
+    if (!v) continue;
+    if (/^(\d|\W)/.test(v) && !/[가-힣]{2,}/.test(v)) continue;
+    if (/(원|승인|결제|합계|금액)/.test(v)) continue;
+    return v;
+  }
+  return '';
+}
+
+function receiptSummary(p) {
+  if (!p) return '';
+  const bits = [];
+  if (p.amount) bits.push(won(p.amount) + '원');
+  if (p.merchant) bits.push(p.merchant);
+  if (p.date) bits.push(p.date);
+  if (p.payment) bits.push(p.payment);
+  if (p.category) bits.push(p.category + (p.subcategory ? ' › ' + p.subcategory : ''));
+  return bits.join(' · ');
+}
+
+/** 영수증 OCR 원문 → { amount, date, payment, merchant, category, subcategory, … } */
+function parseReceiptText(ocrText) {
+  const raw = String(ocrText == null ? '' : ocrText);
+  const lines = raw
+    .split(/\r?\n/)
+    .map(receiptCleanLine)
+    .filter((l) => l && !/^[-=_*.\s~]+$/.test(l));
+  const flat = lines.join('\n');
+  const out = {
+    ok: false,
+    raw,
+    text: raw,
+    lines,
+    amount: 0,
+    date: '',
+    payment: '',
+    merchant: '',
+    type: 'expense',
+    category: '',
+    subcategory: '',
+    source: '',
+    summary: ''
+  };
+  out.amount = receiptTotal(lines);
+  out.date = receiptDate(flat);
+  out.payment = receiptPayment(flat);
+  out.merchant = receiptMerchant(lines);
+  const g = out.merchant ? guessCategory(out.merchant, S.data.txs) : null;
+  if (g && g.category && (catOf(g.category).subs || []).indexOf(g.subcategory) >= 0) {
+    out.category = g.category;
+    out.subcategory = g.subcategory;
+    out.source = g.source;
+  }
+  out.ok = !!(out.amount || out.merchant || out.date || out.payment);
+  out.summary = receiptSummary(out);
+  return out;
+}
+
+/* 파싱 결과를 입력 시트 칸에 채운다 */
+function applyReceiptToEntry(p) {
+  const e = S.entry;
+  if (!e || !p) return;
+  if (p.amount) {
+    e.amount = String(p.amount);
+    const a = $('#e-amount');
+    if (a) a.value = won(p.amount);
+  }
+  if (p.merchant) {
+    e.merchant = p.merchant;
+    const n = $('#e-name');
+    if (n) n.value = p.merchant;
+  }
+  if (p.date) {
+    e.date = p.date;
+    const d = $('#e-date');
+    if (d) d.value = p.date;
+  }
+  if (p.payment) {
+    e.payment = p.payment;
+    const s = $('#e-pay');
+    if (s) {
+      if (!Array.prototype.some.call(s.options, (o) => o.value === p.payment)) s.add(new Option(p.payment, p.payment));
+      s.value = p.payment;
+    }
+  }
+  if (e.type === 'expense' && p.category && (catOf(p.category).subs || []).indexOf(p.subcategory) >= 0) {
+    e.category = p.category;
+    e.subcategory = p.subcategory;
+    e.autoCat = true;
+    e.manualCat = false;
+  }
+  updateEntryLead();
+}
+
+function receiptStateText() {
+  const r = S.receipt;
+  if (r.busy) return '영수증 읽는 중… ' + Math.round(r.progress || 0) + '%';
+  if (r.error) return r.error;
+  if (r.summary) return '✅ ' + r.summary;
+  return '사진을 고르면 금액·날짜·가게를 읽어요';
+}
+
+function updateReceiptDOM() {
+  const r = S.receipt;
+  const st = $('#e-receipt-state');
+  if (st) {
+    st.textContent = receiptStateText();
+    st.className = 'rcpt-state' + (r.error ? ' err' : r.summary && !r.busy ? ' ok' : '');
+  }
+  const bar = $('#e-receipt-bar');
+  if (bar) bar.style.display = r.busy ? 'block' : 'none';
+  const fill = $('#e-receipt-fill');
+  if (fill) fill.style.width = Math.max(3, Math.min(100, r.progress || 0)) + '%';
+  const btn = $('#e-receipt-btn');
+  if (btn) btn.classList.toggle('busy', !!r.busy);
+  const th = $('#e-receipt-thumb');
+  if (th && r.thumb) th.src = r.thumb;
+  const tx = $('#e-receipt-text');
+  if (tx && document.activeElement !== tx) tx.value = r.text;
+}
+
+async function handleReceiptFile(file) {
+  if (!S.entry || !file) return;
+  const r = S.receipt;
+  if (r.busy) return;
+  if (!/^image\//.test(file.type || '') && !/\.(jpe?g|png|heic|heif|webp|bmp)$/i.test(file.name || '')) {
+    toast('사진 파일을 골라 주세요', 'err');
+    return;
+  }
+  if (file.size > 20 * 1024 * 1024) {
+    toast('사진이 너무 커요(20MB 이하). 더 작은 사진으로 해 주세요', 'err');
+    return;
+  }
+  r.busy = true;
+  r.error = '';
+  r.summary = '';
+  r.text = '';
+  r.parsed = null;
+  r.progress = 3;
+  r.stage = '사진 준비 중…';
+  rerenderEntry();
+  updateReceiptDOM();
+  try {
+    const pre = await preprocessReceiptImage(file);
+    if (!S.entry) return;
+    r.thumb = pre.thumb;
+    r.progress = 7;
+    r.stage = '글자 읽을 준비 중…';
+    rerenderEntry();
+    updateReceiptDOM();
+    const text = await ocrDataUrl(pre.dataUrl, (pct) => {
+      r.progress = Math.max(r.progress, pct);
+      updateReceiptDOM();
+    });
+    if (!S.entry) return;
+    r.text = text;
+    const p = parseReceiptText(text);
+    r.parsed = p;
+    applyReceiptToEntry(p);
+    r.busy = false;
+    r.progress = 100;
+    r.summary = p.summary;
+    if (!p.amount && !p.merchant) r.error = '글자를 잘 못 읽었어요. 아래에서 고쳐 다시 채워 보세요';
+    rerenderEntry();
+    if (p.amount) toast('영수증에서 ' + won(p.amount) + '원을 읽었어요', 'ok');
+    else if (p.ok) toast('영수증에서 읽은 내용을 채웠어요. 확인해 주세요', 'ok');
+    else toast('영수증을 읽지 못했어요. 직접 입력해 주세요', 'err');
+  } catch (err) {
+    r.busy = false;
+    r.progress = 0;
+    r.error = '영수증을 읽지 못했어요 · ' + ((err && err.message) || '알 수 없는 문제');
+    if (S.entry) rerenderEntry();
+    toast('영수증을 읽지 못했어요. 직접 입력하거나 말로 입력을 써 주세요', 'err');
+  }
+}
+
+function receiptHTML() {
+  const r = S.receipt;
+  const hasText = !!(r.text || r.busy);
+  return `<div class="fsect">
+      <div class="lbl">영수증 사진 <span class="hint">사진 한 장이면 금액·날짜·가게가 채워져요</span></div>
+      <div class="rcpt-row">
+        <label class="btn-ghost rcpt-btn${r.busy ? ' busy' : ''}" id="e-receipt-btn" for="e-receipt-file" role="button" tabindex="0" aria-label="영수증 사진 올리기">${r.busy ? '⏳ 읽는 중…' : '📷 영수증 사진'}</label>
+        <input type="file" id="e-receipt-file" class="rcpt-file" accept="image/*" aria-label="영수증 사진 선택" />
+        ${r.thumb ? `<img class="rcpt-thumb" id="e-receipt-thumb" src="${r.thumb}" alt="영수증 미리보기" />` : ''}
+        <div class="rcpt-state${r.error ? ' err' : r.summary && !r.busy ? ' ok' : ''}" id="e-receipt-state">${esc(receiptStateText())}</div>
+      </div>
+      <div class="rcpt-bar" id="e-receipt-bar" style="display:${r.busy ? 'block' : 'none'}"><span id="e-receipt-fill" style="width:${Math.max(3, Math.min(100, r.progress || 0))}%"></span></div>
+      ${hasText
+        ? `<details class="rcpt-view" id="e-receipt-view"${r.open ? ' open' : ''}>
+             <summary>읽은 내용 보기 <span class="hint">틀린 글자는 고쳐서 다시 채울 수 있어요</span></summary>
+             <textarea id="e-receipt-text" rows="6" spellcheck="false" placeholder="영수증에서 읽은 글자가 여기에 보여요">${esc(r.text)}</textarea>
+             <div class="rcpt-actions"><button class="btn-ghost" data-act="e-receipt-apply">이 내용으로 다시 채우기</button></div>
+           </details>`
+        : ''}
+    </div>`;
 }
 
 /* ---------------------------------- 동기화 ---------------------------------- */
@@ -2204,6 +2745,8 @@ function entryHTML() {
       </div>
     </div>
 
+    ${receiptHTML()}
+
     <div class="fsect">
       <div class="lbl">날짜</div>
       <input type="date" class="date-input" id="e-date" value="${dateVal}" />
@@ -2275,6 +2818,7 @@ function entryHTML() {
 
 function openEntry(tx) {
   S.payAddOpen = false;
+  S.receipt = freshReceiptState();
   S.entry = tx
     ? {
         id: tx.id,
@@ -2889,6 +3433,23 @@ document.addEventListener('click', (ev) => {
     if (t) t.value = '';
     return handleVoiceText(v, 'entry');
   }
+  if (act_ === 'e-receipt-apply') {
+    const t = $('#e-receipt-text');
+    const text = t ? t.value : S.receipt.text;
+    S.receipt.text = text;
+    if (!String(text || '').trim()) {
+      toast('고칠 글자가 비어 있어요', 'err');
+      return;
+    }
+    const p = parseReceiptText(text);
+    S.receipt.parsed = p;
+    S.receipt.summary = p.summary;
+    S.receipt.error = p.ok ? '' : '이 글자에서는 금액·가게를 찾지 못했어요';
+    applyReceiptToEntry(p);
+    rerenderEntry();
+    toast(p.ok ? '읽은 내용으로 다시 채웠어요' : '금액·가게를 찾지 못했어요', p.ok ? 'ok' : 'err');
+    return;
+  }
   if (act_ === 'e-pay-add') {
     syncEntryFromDOM();
     S.payAddOpen = true;
@@ -3318,11 +3879,46 @@ document.addEventListener(
   true
 );
 
+/* 영수증 사진 고르기 · 읽은 글자 고치기 */
+document.addEventListener(
+  'change',
+  (e) => {
+    const t = e.target;
+    if (!t || t.id !== 'e-receipt-file') return;
+    const f = t.files && t.files[0];
+    if (!f) return;
+    try {
+      t.value = '';
+    } catch (err) {}
+    handleReceiptFile(f);
+  },
+  true
+);
+document.addEventListener(
+  'toggle',
+  (e) => {
+    const t = e.target;
+    if (t && t.id === 'e-receipt-view') S.receipt.open = !!t.open;
+  },
+  true
+);
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t && t.id === 'e-receipt-text') S.receipt.text = t.value;
+});
+
 /* 말로 입력: 문장 직접 입력칸에서 Enter */
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter') return;
   const t = e.target;
   if (!t) return;
+  if (t.id === 'e-receipt-btn') {
+    e.preventDefault();
+    e.stopPropagation();
+    const f = $('#e-receipt-file');
+    if (f) f.click();
+    return;
+  }
   if (t.id === 'e-voice-text') {
     e.preventDefault();
     e.stopPropagation();
