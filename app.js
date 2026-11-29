@@ -901,9 +901,13 @@ function handleVoiceText(text, target) {
     toast('금액이나 내용을 찾지 못했어요 · "' + t + '"', 'err');
     return;
   }
-  if (target === 'quick') applyVoiceToQuick(v);
-  else applyVoiceToEntry(v);
-  toast('인식 완료! 확인 후 저장을 눌러 주세요', 'ok');
+  if (target === 'quick') {
+    applyVoiceToQuick(v);
+    toast('인식 완료! 확인하고 + 를 눌러 주세요', 'ok');
+  } else {
+    applyVoiceToEntry(v);
+    toast('인식 완료! 확인 후 저장을 눌러 주세요', 'ok');
+  }
 }
 
 function applyVoiceToQuick(v) {
