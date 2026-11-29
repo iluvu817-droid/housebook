@@ -6,7 +6,7 @@
 'use strict';
 
 /* ---------------------------------- 상수 ---------------------------------- */
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 const TABS = { home: '홈', ledger: '가계부', fixed: '월급·고정지출', accounts: '계좌·카드', stats: '통계' };
 const OWNERS = ['아내', '남편', '공동'];
@@ -188,7 +188,10 @@ const S = {
   demo: false,
   busy: false,
   refocus: null,
-  confirmFn: null
+  confirmFn: null,
+  qaManual: false,
+  payAddOpen: false,
+  voice: { rec: null, on: false, target: '' }
 };
 
 /* ---------------------------------- 정규화 ---------------------------------- */
@@ -272,21 +275,683 @@ function fixedRecordedSum(ym) {
     txsOf(ym, 'expense').filter((t) => String(t.memo || '').indexOf('고정지출') === 0 && t.date <= todayStr)
   );
 }
+/* 결제수단 기본값 — 계좌·카드를 아직 등록하지 않아도 카드·페이가 항상 선택지에 보이게 */
+const DEFAULT_PAYMENTS = [
+  '신용카드',
+  '체크카드',
+  '삼성카드',
+  '현대카드',
+  '하나카드',
+  '카카오페이',
+  '네이버페이',
+  '현금',
+  '계좌이체'
+];
 function paymentsList() {
-  const base = S.data.accounts.map((a) => a.name);
+  const base = S.data.accounts.map((a) => a.name).filter(Boolean);
   const extra = (st('payments', '') || '').split(',').map((s) => s.trim()).filter(Boolean);
-  const fixed = ['현금', '계좌이체'];
-  return Array.from(new Set([...base, ...extra, ...fixed])).filter(Boolean);
+  return Array.from(new Set([...base, ...extra, ...DEFAULT_PAYMENTS])).filter(Boolean);
 }
 function paymentIcon(p) {
-  const acc = S.data.accounts.find((a) => a.name === p);
+  const name = String(p == null ? '' : p);
+  const acc = S.data.accounts.find((a) => a.name === name);
+  if (/페이|pay/i.test(name)) return '📱';
+  if (/현금|현찰/.test(name)) return '💵';
+  if (/계좌|이체|통장|은행|뱅크/.test(name)) return '🏦';
+  if (/카드/.test(name)) return '💳';
   if (acc) return acc.type === '카드' ? '💳' : acc.type === '페이' ? '📱' : '🏦';
-  if (p === '현금') return '💵';
-  if (p === '계좌이체') return '🏦';
   return '💳';
 }
 function cardUsage(name, ym) {
   return sum(txsOf(ym, 'expense').filter((t) => t.payment === name));
+}
+
+/* =============================================================================
+   자동 분류 — 내용(거래처)만 치면 대분류·세부 분류를 골라 준다.
+   1순위: 이 가계부에 이미 있는 같은 내용의 최근 거래
+   2순위: 한국 생활·육아 키워드 사전
+   ============================================================================= */
+const CAT_RULES = [
+  {
+    c: '식비',
+    s: '외식/배달',
+    k: ['배달의민족', '배달', '배민', '요기요', '쿠팡이츠', '식당', '음식점', '치킨', '피자', '햄버거', '맥도날드', '버거킹', '맘스터치', '롯데리아', '서브웨이', '이삭토스트', '떡볶이', '김밥', '국밥', '칼국수', '돈까스', '파스타', '초밥', '삼겹살', '고기', '갈비', '족발', '보쌈', '순대', '냉면', '국수', '짜장면', '짬뽕', '탕수육', '뷔페', '분식', '라면', '스테이크', '샐러드', '도시락', '본죽', '한솥']
+  },
+  {
+    c: '식비',
+    s: '시장/마트',
+    k: ['이마트', '홈플러스', '롯데마트', '트레이더스', '코스트코', '하나로마트', '식자재', '마켓컬리', '컬리', '오아시스', '시장', '정육점', '반찬', '과일', '야채', '채소', '계란', '우유', '노브랜드', '메가마트', '농협', '장보기']
+  },
+  {
+    c: '식비',
+    s: '카페/커피',
+    k: ['스타벅스', '스벅', '투썸플레이스', '투썸', '메가커피', '메가엠지씨', '컴포즈커피', '컴포즈', '빽다방', '이디야', '폴바셋', '할리스', '커피빈', '탐앤탐스', '엔제리너스', '카페', '커피', '베이커리', '빵집', '파리바게뜨', '뚜레쥬르']
+  },
+  {
+    c: '식비',
+    s: '간식',
+    k: ['베스킨라빈스', '베라', '던킨', '과자', '아이스크림', '케이크', '디저트', '탕후루', '초콜릿', '젤리', '마카롱', '도넛', '붕어빵', '호떡', '와플']
+  },
+  { c: '식비', s: '편의점', k: ['GS25', 'CU', '세븐일레븐', '이마트24', '미니스톱', '편의점'] },
+
+  { c: '주거비', s: '관리비', k: ['관리비', '아파트관리', '관리사무소', '장기수선'] },
+  { c: '주거비', s: '월세', k: ['월세', '전세', '임대료', '임대'] },
+  { c: '주거비', s: '대출이자', k: ['주담대', '대출이자', '대출', '이자', '원리금'] },
+  { c: '주거비', s: '도시가스', k: ['도시가스', '가스비', '가스요금', '대성에너지'] },
+  { c: '주거비', s: '전기/수도', k: ['전기요금', '전기', '한전', '한국전력', '수도요금', '수도', '상수도', '하수도'] },
+  {
+    c: '주거비',
+    s: '인터넷/통신',
+    k: ['SK텔레콤', 'SKT', 'LG유플러스', '유플러스', 'KT', '케이티', '알뜰폰', '통신비', '인터넷', '휴대폰', '요금제', '티월드', 'U+']
+  },
+
+  {
+    c: '생활용품비',
+    s: '기타 생활용품',
+    k: ['다이소', '올리브영', '쿠팡', '생필품', '휴지', '물티슈', '건전지', '키친타월', '행주', '랩', '호일', '마스크', '살림', '정리함']
+  },
+  {
+    c: '생활용품비',
+    s: '주방/욕실',
+    k: ['샴푸', '린스', '바디워시', '치약', '칫솔', '주방세제', '수세미', '비누', '핸드워시', '로션', '화장품', '클렌징', '면도', '샤워']
+  },
+  {
+    c: '생활용품비',
+    s: '세탁/청소',
+    k: ['세탁세제', '섬유유연제', '세탁소', '크린토피아', '쓰레기봉투', '종량제', '청소기', '청소용품', '세제', '얼룩']
+  },
+  { c: '생활용품비', s: '반려동물', k: ['사료', '강아지', '고양이', '애견', '반려동물', '배변패드', '캣타워'] },
+
+  {
+    c: '문화생활비',
+    s: '구독/멤버십',
+    k: ['넷플릭스', '유튜브프리미엄', '유튜브', '쿠팡와우', '로켓와우', '네이버플러스', '멜론', '지니뮤직', '스포티파이', '디즈니', '웨이브', '티빙', '왓챠', '캡컷', '캔바', '아이클라우드', '클라우드', '애플뮤직', '애플', 'apple', '구글원', '어도비', '정기결제', '구독', '멤버십']
+  },
+  {
+    c: '문화생활비',
+    s: '영화/공연',
+    k: ['CGV', '씨지브이', '롯데시네마', '메가박스', '영화관', '영화', '공연', '전시', '연극', '뮤지컬', '콘서트']
+  },
+  {
+    c: '문화생활비',
+    s: '도서',
+    k: ['교보문고', '예스24', '알라딘', '영풍문고', '서점', '도서', '북스', '밀리의서재', '리디', '전자책', '책']
+  },
+  { c: '문화생활비', s: '취미', k: ['취미', '키트', '만들기', '공방', '원데이클래스', '클래스'] },
+
+  {
+    c: '의료비',
+    s: '병원/약국',
+    k: ['병원', '의원', '내과', '소아과', '이비인후과', '치과', '안과', '피부과', '정형외과', '산부인과', '한의원', '약국', '처방', '진료', '진찰', '응급실', '신경외과', '비뇨기과', '재활의학과', '정신건강의학과']
+  },
+  { c: '의료비', s: '건강검진', k: ['건강검진', '종합검진', '국가검진', '검진'] },
+  { c: '의료비', s: '영양제', k: ['유산균', '비타민', '영양제', '오메가3', '철분', '루테인', '칼슘', '콜라겐', '홍삼', '프로바이오틱스'] },
+
+  {
+    c: '교통/주유',
+    s: '주유/충전',
+    k: ['주유소', '주유', 'SK에너지', 'GS칼텍스', '에쓰오일', 'S-OIL', '현대오일뱅크', '오일뱅크', '충전소', '하이패스', '톨게이트', '고속도로', '휘발유', '경유', '기름', 'LPG', '전기충전']
+  },
+  { c: '교통/주유', s: '대중교통', k: ['지하철', '버스', 'KTX', 'SRT', '기차', '코레일', '티머니', '교통카드', '시내버스', '광역버스'] },
+  { c: '교통/주유', s: '택시', k: ['택시', '카카오T', '카카오택시', '우버', '타다'] },
+  { c: '교통/주유', s: '주차', k: ['주차장', '주차비', '주차', '카카오모빌리티', '파킹'] },
+
+  { c: '공동/차량비', s: '자동차보험', k: ['자동차보험', '다이렉트보험', '자보', '차보험'] },
+  { c: '공동/차량비', s: '자동차세', k: ['자동차세', '차량세'] },
+  { c: '공동/차량비', s: '정비/세차', k: ['세차', '정비소', '타이어', '엔진오일', '카센터', '블루핸즈', '오토큐', '정비', '부품'] },
+
+  {
+    c: '교육/육아',
+    s: '어린이집',
+    k: ['어린이집', '유치원', '키즈스쿨', '원비', '방과후', '보육료', '학부모']
+  },
+  {
+    c: '교육/육아',
+    s: '학원/문화센터',
+    k: ['문화센터', '문센', '키리키', '트니트니', '발레', '학원', '태권도', '미술', '피아노', '영어', '수학', '코딩', '논술', '수영', '축구교실', '오르프', '유아체육', '음악']
+  },
+  {
+    c: '교육/육아',
+    s: '교재/도서',
+    k: ['잉글리시에그', '세이펜', '전집', '워크북', '그림책', '동화책', '학습지', '교재', '문제집', '독서', '한글']
+  },
+  {
+    c: '교육/육아',
+    s: '기저귀/분유',
+    k: ['기저귀', '하기스', '팸퍼스', '분유', '이유식', '젖병', '쪽쪽이', '빨대컵', '기저귀가방', '아기옷', '배변훈련']
+  },
+  {
+    c: '교육/육아',
+    s: '장난감',
+    k: ['장난감', '레고', '키즈카페', '토이저러스', '놀이터', '인형', '보드게임', '블록', '피규어', '뽀로로']
+  },
+
+  { c: '경조사/선물', s: '경조사', k: ['축의금', '부의금', '조의금', '장례', '결혼식', '결혼', '돌잔치', '환갑', '칠순', '조문', '축하금'] },
+  { c: '경조사/선물', s: '선물', k: ['선물', '꽃집', '꽃다발', '꽃', '케익', '생일', '기프티콘', '상품권', '답례품'] },
+  { c: '경조사/선물', s: '회비', k: ['회비', '동창회', '동호회', '모임비', '친목회'] },
+
+  { c: '기타', s: '기타', k: ['기타'] },
+  { c: '기타', s: '수수료', k: ['수수료', '이체수수료', '출금수수료', 'ATM'] },
+  { c: '기타', s: '이자', k: [] }
+];
+
+/* 검색용으로 글자를 다듬는다: 소문자 · 공백/기호 제거 */
+const normKey = (s) =>
+  String(s == null ? '' : s)
+    .toLowerCase()
+    .replace(/[\s\u00a0]+/g, '')
+    .replace(/[.,·:;!?()[\]{}<>~_\-\\/|"“”‘’'+]/g, '');
+const escapeRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/* 키워드 사전에서 가장 길게(=가장 구체적으로) 걸린 규칙을 고른다 */
+function matchKeyword(text) {
+  const norm = normKey(text);
+  const lower = String(text == null ? '' : text).toLowerCase();
+  if (!norm) return null;
+  let best = null;
+  CAT_RULES.forEach((r) => {
+    (r.k || []).forEach((kw) => {
+      const k = normKey(kw);
+      if (!k) return;
+      let score = 0;
+      if (k.length === 1) {
+        // 한 글자 키워드(책·꽃 등)는 띄어 쓴 낱말일 때만
+        if (new RegExp('(^|[\\s,·])' + escapeRe(k) + '(?=$|[\\s,·!?.])').test(lower)) score = 2;
+      } else if (/^[a-z0-9]+$/.test(k)) {
+        // 영문·숫자 키워드(CU·KT·GS25)는 단어 경계에서만
+        if (new RegExp('(^|[^a-z0-9])' + escapeRe(k) + '(?=$|[^a-z0-9])').test(lower)) score = k.length + 1;
+      } else if (norm.indexOf(k) >= 0) {
+        score = k.length;
+      }
+      if (!score) return;
+      if (norm === k) score += 4;
+      if (!best || score > best.score) best = { score, category: r.c, subcategory: r.s, keyword: kw };
+    });
+  });
+  return best;
+}
+
+/**
+ * 내용 → { category, subcategory, source: 'history' | 'keyword', matched/keyword }
+ * 지출이 아니면(null) 분류를 바꾸지 않는다.
+ */
+function guessCategory(merchantText, stateTransactions) {
+  const raw = String(merchantText == null ? '' : merchantText).trim();
+  const key = normKey(raw);
+  if (!key) return null;
+  const list = (stateTransactions || S.data.txs || []).filter(
+    (t) => t && t.category && t.subcategory && t.type !== 'income'
+  );
+  const sorted = list.slice().sort(
+    (a, b) =>
+      String(b.date || '').localeCompare(String(a.date || '')) ||
+      String(b.created_at || '').localeCompare(String(a.created_at || ''))
+  );
+  // 1) 같은 내용의 최근 거래를 먼저 찾는다(완전 일치 → 부분 일치).
+  let partial = null;
+  for (const t of sorted) {
+    const mk = normKey(t.merchant);
+    if (!mk) continue;
+    if (mk === key) {
+      return { category: t.category, subcategory: t.subcategory, source: 'history', matched: t.merchant, exact: true };
+    }
+    if (partial) continue;
+    let overlap = '';
+    if (mk.length >= 2 && key.indexOf(mk) >= 0) overlap = mk;
+    else if (key.length >= 2 && mk.indexOf(key) >= 0) overlap = key;
+    if (!overlap) continue;
+    const ratio = overlap.length / Math.max(mk.length, key.length);
+    if (ratio >= 0.6) partial = { t, ratio, overlap };
+  }
+  const kw = matchKeyword(raw);
+  if (partial && (!kw || partial.ratio >= 0.75 || normKey(kw.keyword).length <= partial.overlap.length)) {
+    return { category: partial.t.category, subcategory: partial.t.subcategory, source: 'history', matched: partial.t.merchant };
+  }
+  if (kw) return { category: kw.category, subcategory: kw.subcategory, source: 'keyword', keyword: kw.keyword };
+  if (partial) {
+    return { category: partial.t.category, subcategory: partial.t.subcategory, source: 'history', matched: partial.t.merchant };
+  }
+  return null;
+}
+
+/* =============================================================================
+   말로 입력 — "오늘 이마트 8만7천원 삼성카드" → 날짜·금액·결제수단·내용·분류
+   ============================================================================= */
+const VOICE_PAY_ALIAS = {
+  삼카: '삼성카드',
+  현카: '현대카드',
+  하카: '하나카드',
+  체카: '체크카드',
+  신카: '신용카드',
+  국카: '국민카드',
+  롯카: '롯데카드',
+  카톡페이: '카카오페이',
+  카카오페이: '카카오페이',
+  네페이: '네이버페이',
+  네이버페이: '네이버페이',
+  현찰: '현금',
+  현금: '현금',
+  계좌이체: '계좌이체',
+  이체: '계좌이체',
+  통장: '계좌이체',
+  카드: '신용카드'
+};
+const VOICE_STOPWORD = /^(결제|결제했어|결제함|결제했음|냈어|냈음|썼어|썼음|샀어|샀음|줬어|줬음|했어|해줘|기록해줘|입력해줘|기록|입력|좀|그리고|그러면|에|에서|으로|로|은|는|이|가|을|를|도|의|와|과|만|원|해)$/;
+
+function ymdOf(d) {
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+function extractVoiceDate(text) {
+  let rest = String(text || '');
+  const today = new Date();
+  const rel = [
+    [/엊그제|그저께|그제/, 2],
+    [/어제/, 1],
+    [/오늘|금일/, 0]
+  ];
+  let date = ymdOf(today);
+  let hit = '';
+  for (const [re, back] of rel) {
+    const m = re.exec(rest);
+    if (!m) continue;
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - back);
+    date = ymdOf(d);
+    hit = m[0];
+    break;
+  }
+  if (hit) {
+    rest = rest.replace(hit, ' ');
+    return { date, rest };
+  }
+  let m = /(\d{4})[-./년]\s*(\d{1,2})[-./월]\s*(\d{1,2})일?/.exec(rest);
+  if (m) {
+    const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    if (!isNaN(d)) {
+      rest = rest.replace(m[0], ' ');
+      return { date: ymdOf(d), rest };
+    }
+  }
+  m = /(\d{1,2})\s*월\s*(\d{1,2})\s*일?/.exec(rest);
+  if (m) {
+    const d = new Date(today.getFullYear(), Number(m[1]) - 1, Number(m[2]));
+    if (!isNaN(d)) {
+      rest = rest.replace(m[0], ' ');
+      return { date: ymdOf(d), rest };
+    }
+  }
+  m = /(\d{1,2})\s*일\s*전/.exec(rest);
+  if (m) {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - Number(m[1]));
+    rest = rest.replace(m[0], ' ');
+    return { date: ymdOf(d), rest };
+  }
+  return { date, rest };
+}
+
+/* 한글 수사 금액: 오천오백원 → 5500 */
+function parseKoNumeral(s) {
+  const D = { 영: 0, 일: 1, 이: 2, 삼: 3, 사: 4, 오: 5, 육: 6, 칠: 7, 팔: 8, 구: 9 };
+  const U = { 십: 10, 백: 100, 천: 1000 };
+  let total = 0;
+  let section = 0;
+  let num = 0;
+  let seen = false;
+  for (const ch of String(s)) {
+    if (Object.prototype.hasOwnProperty.call(D, ch)) {
+      num = D[ch];
+      seen = true;
+    } else if (U[ch]) {
+      section += (num || 1) * U[ch];
+      num = 0;
+      seen = true;
+    } else if (ch === '만') {
+      section += num;
+      num = 0;
+      total += (section || 1) * 10000;
+      section = 0;
+      seen = true;
+    } else if (ch === '억') {
+      section += num;
+      num = 0;
+      total = (total + (section || 1)) * 100000000;
+      section = 0;
+      seen = true;
+    } else {
+      return 0;
+    }
+  }
+  return seen ? total + section + num : 0;
+}
+
+function extractVoiceAmount(text) {
+  const s = String(text || '');
+  const n = (x) => Number(String(x).replace(/[^0-9]/g, '')) || 0;
+  const tries = [
+    [/(\d[\d,]*)\s*만\s*(\d[\d,]*)\s*천\s*원?/, (m) => n(m[1]) * 10000 + n(m[2]) * 1000],
+    [/(\d[\d,]*)\s*만\s*(\d[\d,]*)\s*원/, (m) => n(m[1]) * 10000 + n(m[2])],
+    [/(\d[\d,]*)\s*만\s*(\d[\d,]*)/, (m) => n(m[1]) * 10000 + n(m[2])],
+    [/(\d[\d,]*)\s*만\s*원?/, (m) => n(m[1]) * 10000],
+    [/(\d[\d,]*)\s*천\s*원?/, (m) => n(m[1]) * 1000],
+    [/(\d[\d,]*)\s*백\s*원?/, (m) => n(m[1]) * 100],
+    [/(\d[\d,]*)\s*원/, (m) => n(m[1])],
+    [/(?:^|[^\d])(\d{3,})(?![\s]*(?:월|일|시|년|개|명|번|%))/, (m) => n(m[1])]
+  ];
+  for (const [re, fn] of tries) {
+    const m = re.exec(s);
+    if (!m) continue;
+    const value = fn(m);
+    if (!value) continue;
+    return { value, rest: s.slice(0, m.index) + ' ' + s.slice(m.index + m[0].length) };
+  }
+  // 한글 수사: "오천오백원" "삼만원" "만원"
+  const tokens = s.split(/\s+/);
+  for (const tok of tokens) {
+    const core = tok.replace(/[.,!?]/g, '');
+    if (!core) continue;
+    const hasWon = /원$/.test(core);
+    const body = hasWon ? core.slice(0, -1) : core;
+    if (!/^[영일이삼사오육칠팔구십백천만억]+$/.test(body)) continue;
+    if (!hasWon && !/[십백천만억]/.test(body)) continue;
+    const value = parseKoNumeral(body);
+    if (!value) continue;
+    return { value, rest: s.replace(tok, ' ') };
+  }
+  return { value: 0, rest: s };
+}
+
+function extractVoicePayment(text) {
+  let rest = String(text || '');
+  const names = paymentsList().filter((p) => p && p.length >= 2).sort((a, b) => b.length - a.length);
+  for (const name of names) {
+    if (rest.indexOf(name) >= 0) return { payment: name, rest: rest.split(name).join(' ') };
+  }
+  const aliases = Object.keys(VOICE_PAY_ALIAS).sort((a, b) => b.length - a.length);
+  for (const a of aliases) {
+    if (rest.indexOf(a) >= 0) {
+      const mapped = VOICE_PAY_ALIAS[a];
+      if (mapped) return { payment: mapped, rest: rest.split(a).join(' ') };
+    }
+  }
+  return { payment: '', rest };
+}
+
+function extractVoiceOwner(text) {
+  let rest = String(text || '');
+  const pairs = [
+    [wifeName(), '아내'],
+    ['아내', '아내'],
+    ['내꺼', '아내'],
+    ['내거', '아내'],
+    [husName(), '남편'],
+    ['남편', '남편'],
+    ['신랑', '남편'],
+    ['공동', '공동'],
+    ['같이', '공동'],
+    ['함께', '공동']
+  ];
+  for (const [word, owner] of pairs) {
+    if (word && rest.indexOf(word) >= 0) return { owner, rest: rest.split(word).join(' ') };
+  }
+  return { owner: '', rest };
+}
+
+function tidyMerchant(text) {
+  return String(text || '')
+    .replace(/[,\u00b7]+/g, ' ')
+    .split(/\s+/)
+    .filter((t) => t && !VOICE_STOPWORD.test(t))
+    .map((t) => (t.length >= 3 ? t.replace(/(에서|으로|로)$/, '') : t))
+    .join(' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** 음성/문장 입력 → 거래 초안 */
+function parseVoiceTx(text) {
+  const src = String(text == null ? '' : text).trim();
+  const out = {
+    ok: false,
+    text: src,
+    type: 'expense',
+    amount: 0,
+    date: todayStr,
+    payment: '',
+    owner: '',
+    merchant: '',
+    category: '',
+    subcategory: '',
+    source: ''
+  };
+  if (!src) return out;
+
+  if (/(월급|급여|보너스|상여|수입|입금|환급|용돈\s*받|돈\s*받|들어왔|들어옴)/.test(src)) out.type = 'income';
+
+  const d = extractVoiceDate(src);
+  out.date = d.date;
+  const a = extractVoiceAmount(d.rest);
+  out.amount = a.value;
+  const p = extractVoicePayment(a.rest);
+  out.payment = p.payment;
+  const o = extractVoiceOwner(p.rest);
+  out.owner = o.owner;
+
+  let merchant = tidyMerchant(o.rest);
+  if (!merchant) {
+    const inc = /(월급|급여|보너스|상여|수입|입금|환급)/.exec(src);
+    merchant = inc ? inc[0] : '';
+  }
+  out.merchant = merchant;
+
+  const g = guessCategory(merchant || src, S.data.txs);
+  if (g && g.category && catOf(g.category).subs.indexOf(g.subcategory) >= 0) {
+    out.category = g.category;
+    out.subcategory = g.subcategory;
+    out.source = g.source;
+  }
+  out.ok = !!(out.amount || out.merchant || out.payment || out.category);
+  return out;
+}
+
+/* ---------- 입력 시트 · 빠른 입력에 자동 분류 반영 ---------- */
+function autoCatEntry(text) {
+  const e = S.entry;
+  if (!e || e.id || e.manualCat || e.type !== 'expense' || !text) return;
+  const g = guessCategory(text, S.data.txs);
+  if (!g) return;
+  if (!catOf(g.category).subs || catOf(g.category).subs.indexOf(g.subcategory) < 0) return;
+  if (e.category === g.category && e.subcategory === g.subcategory) {
+    e.autoCat = true;
+    syncEntryCatDOM();
+    return;
+  }
+  e.category = g.category;
+  e.subcategory = g.subcategory;
+  e.autoCat = true;
+  syncEntryCatDOM();
+}
+
+/* 시트 전체를 다시 그리지 않고 분류 칩만 바꿔 끼운다(입력 중 포커스 유지) */
+function syncEntryCatDOM() {
+  const e = S.entry;
+  if (!e) return;
+  $$('#modalRoot .chips.strong [data-act="e-cat"]').forEach((b) => b.classList.toggle('on', b.dataset.v === e.category));
+  const subs = catOf(e.category).subs || [];
+  const wrap = $('#e-sub-chips');
+  if (wrap) {
+    const cur = $$('#e-sub-chips [data-act="e-sub"]').map((b) => b.dataset.v).join('|');
+    if (cur !== subs.join('|')) {
+      wrap.innerHTML = subs
+        .map((s) => `<button class="chip plain ${e.subcategory === s ? 'on' : ''}" data-act="e-sub" data-v="${esc(s)}">${esc(s)}</button>`)
+        .join('');
+    } else {
+      $$('#e-sub-chips [data-act="e-sub"]').forEach((b) => b.classList.toggle('on', b.dataset.v === e.subcategory));
+    }
+  }
+  const hint = $('#e-sub-hint');
+  if (hint) hint.textContent = catOf(e.category).n;
+  const badge = $('#e-autocat');
+  if (badge) badge.style.display = e.autoCat ? 'inline-flex' : 'none';
+  updateEntryLead();
+}
+
+function qaAutoCat() {
+  const name = $('#qa-name');
+  const cat = $('#qa-cat');
+  const sub = $('#qa-sub');
+  if (!name || !cat || !sub || S.qaManual) return;
+  const g = guessCategory(name.value, S.data.txs);
+  if (!g) return;
+  const subs = catOf(g.category).subs || [];
+  if (subs.indexOf(g.subcategory) < 0) return;
+  cat.value = g.category;
+  const cur = $$('#qa-sub option').map((o) => o.value).join('|');
+  if (cur !== subs.join('|')) sub.innerHTML = subs.map((s) => `<option>${esc(s)}</option>`).join('');
+  sub.value = g.subcategory;
+}
+
+/* ---------- 음성 인식 ---------- */
+function setVoiceBtn(on) {
+  const b = $('#e-voice-btn');
+  if (b) {
+    b.textContent = on ? '⏹ 듣는 중…' : '🎤 말로 입력';
+    b.classList.toggle('on', !!on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  const mic = $('#qa-mic');
+  if (mic) {
+    mic.textContent = on ? '⏹' : '🎤';
+    mic.classList.toggle('on', !!on);
+  }
+}
+
+function stopVoiceUI() {
+  S.voice.on = false;
+  setVoiceBtn(false);
+}
+
+function startVoice(target) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    toast('이 브라우저에서는 음성 인식이 지원되지 않아요. 아래 칸에 문장을 직접 넣어 주세요.', 'err');
+    const t = $('#e-voice-text');
+    if (t) t.focus();
+    return;
+  }
+  if (S.voice.on) {
+    try {
+      S.voice.rec && S.voice.rec.stop();
+    } catch (e) {}
+    stopVoiceUI();
+    return;
+  }
+  try {
+    S.voice.rec && S.voice.rec.abort();
+  } catch (e) {}
+  let rec;
+  try {
+    rec = new SR();
+  } catch (e) {
+    toast('음성 인식을 시작하지 못했어요. 아래 칸에 문장을 직접 넣어 주세요.', 'err');
+    return;
+  }
+  rec.lang = 'ko-KR';
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+  rec.continuous = false;
+  S.voice.rec = rec;
+  S.voice.on = true;
+  S.voice.target = target || 'entry';
+  setVoiceBtn(true);
+  rec.onresult = (ev) => {
+    let transcript = '';
+    try {
+      transcript = ev.results[0][0].transcript || '';
+    } catch (e) {}
+    stopVoiceUI();
+    handleVoiceText(transcript, S.voice.target);
+  };
+  rec.onerror = (ev) => {
+    const code = ev && ev.error;
+    stopVoiceUI();
+    if (code === 'not-allowed' || code === 'service-not-allowed') toast('마이크 사용을 허용해 주세요.', 'err');
+    else if (code === 'no-speech') toast('소리가 들리지 않았어요. 다시 눌러 주세요.', 'err');
+    else toast('음성 인식이 안 됐어요. 아래 칸에 문장을 직접 넣어 주세요.', 'err');
+    const t = $('#e-voice-text');
+    if (t) t.focus();
+  };
+  rec.onend = () => stopVoiceUI();
+  try {
+    rec.start();
+    toast('듣고 있어요… 예: "오늘 이마트 8만7천원 삼성카드"');
+  } catch (e) {
+    stopVoiceUI();
+    toast('음성 인식을 시작하지 못했어요. 아래 칸에 문장을 직접 넣어 주세요.', 'err');
+  }
+}
+
+function handleVoiceText(text, target) {
+  const t = String(text == null ? '' : text).trim();
+  if (!t) {
+    toast('인식된 내용이 없어요. 다시 한 번 말해 주세요.', 'err');
+    return;
+  }
+  const v = parseVoiceTx(t);
+  if (!v.ok) {
+    toast('금액이나 내용을 찾지 못했어요 · "' + t + '"', 'err');
+    return;
+  }
+  if (target === 'quick') applyVoiceToQuick(v);
+  else applyVoiceToEntry(v);
+  toast('인식 완료! 확인 후 저장을 눌러 주세요', 'ok');
+}
+
+function applyVoiceToQuick(v) {
+  if (v.type === 'income' && S.type !== 'income') {
+    S.type = 'income';
+    render();
+  }
+  const name = $('#qa-name');
+  const amt = $('#qa-amt');
+  const pay = $('#qa-pay');
+  const date = $('#qa-date');
+  const cat = $('#qa-cat');
+  const sub = $('#qa-sub');
+  if (!name || !amt) return;
+  if (v.type === 'expense' && v.category && cat && sub) {
+    cat.value = v.category;
+    const subs = catOf(v.category).subs || [];
+    sub.innerHTML = subs.map((s) => `<option>${esc(s)}</option>`).join('');
+    sub.value = v.subcategory;
+  }
+  if (v.merchant) name.value = v.merchant;
+  if (v.amount) amt.value = won(v.amount);
+  if (v.date && date) date.value = v.date;
+  if (v.payment && pay) {
+    if (!Array.prototype.some.call(pay.options, (o) => o.value === v.payment)) pay.add(new Option(v.payment, v.payment));
+    pay.value = v.payment;
+  }
+}
+
+function applyVoiceToEntry(v) {
+  if (!S.entry) openEntry(null);
+  const e = S.entry;
+  if (!e) return;
+  syncEntryFromDOM();
+  e.manualCat = false;
+  if (v.type === 'income') e.type = 'income';
+  if (v.amount) e.amount = String(v.amount);
+  if (v.date) e.date = v.date;
+  if (v.payment) e.payment = v.payment;
+  if (v.owner) e.owner = v.owner;
+  if (v.merchant) e.merchant = v.merchant;
+  if (e.type === 'expense' && v.category && (catOf(v.category).subs || []).indexOf(v.subcategory) >= 0) {
+    e.category = v.category;
+    e.subcategory = v.subcategory;
+    e.autoCat = true;
+  }
+  S.payAddOpen = false;
+  openModal(entryHTML());
 }
 
 /* ---------------------------------- 동기화 ---------------------------------- */
@@ -825,7 +1490,10 @@ function quickBarHTML() {
   const catOpts = CATS.map((c) => `<option value="${esc(c.n)}">${esc(c.n)}</option>`).join('');
   return `<div class="quick">
     <input type="date" id="qa-date" value="${defDate}" aria-label="날짜" />
-    <input type="text" id="qa-name" placeholder="내용 (예: 스타벅스)" aria-label="내용" />
+    <div class="qa-name-wrap">
+      <input type="text" id="qa-name" placeholder="내용 (예: 스타벅스)" aria-label="내용" />
+      <button class="qa-mic" id="qa-mic" data-act="qa-voice" aria-label="말로 입력" title="말로 입력">🎤</button>
+    </div>
     <input type="text" id="qa-amt" class="amt" inputmode="numeric" placeholder="0" aria-label="금액" />
     <select id="qa-cat" aria-label="대분류">${catOpts}</select>
     <select id="qa-sub" aria-label="중분류">${CATMAP['식비'].subs.map((s) => `<option>${esc(s)}</option>`).join('')}</select>
@@ -893,6 +1561,7 @@ function viewLedger() {
       ${quickBarHTML()}
       <div class="quick-mobile">
         <button class="btn-ghost" data-act="add">＋ 빠른 입력</button>
+        <button class="btn-ghost" data-act="qa-voice">🎤 말로 입력</button>
         <button class="btn-ghost" data-act="toggle-search">🔍 검색</button>
       </div>
       <div class="ledger-head"><span>날짜</span><span>내용</span><span style="text-align:right">금액</span><span>분류</span><span>결제수단</span></div>
@@ -1457,7 +2126,9 @@ function defaultEntry() {
     subcategory: '외식/배달',
     payment: pays[0] || '현금',
     owner: '공동',
-    memo: ''
+    memo: '',
+    manualCat: false,
+    autoCat: false
   };
 }
 
@@ -1519,6 +2190,17 @@ function entryHTML() {
     </div>
 
     <div class="fsect">
+      <div class="lbl">말로 입력 <span class="hint">예: "오늘 이마트 8만7천원 삼성카드"</span></div>
+      <div class="voice-row">
+        <button class="btn-ghost ${S.voice && S.voice.on ? 'on' : ''}" id="e-voice-btn" data-act="e-voice" aria-pressed="${
+          S.voice && S.voice.on ? 'true' : 'false'
+        }">${S.voice && S.voice.on ? '⏹ 듣는 중…' : '🎤 말로 입력'}</button>
+        <input class="text-input" id="e-voice-text" placeholder="문장을 직접 입력해도 돼요" autocomplete="off" />
+        <button class="btn-ghost" data-act="e-voice-go">넣기</button>
+      </div>
+    </div>
+
+    <div class="fsect">
       <div class="lbl">날짜</div>
       <input type="date" class="date-input" id="e-date" value="${dateVal}" />
     </div>
@@ -1536,15 +2218,15 @@ function entryHTML() {
     </div>
 
     <div class="fsect">
-      <div class="lbl">대분류</div>
+      <div class="lbl">대분류 <span class="hint autocat" id="e-autocat" style="display:${e.autoCat ? 'inline-flex' : 'none'}">✨ 자동 분류</span></div>
       <div class="chips strong">${CATS.map(
         (c) => `<button class="chip plain ${e.category === c.n ? 'on' : ''}" data-act="e-cat" data-v="${esc(c.n)}">${c.i} ${esc(c.n)}</button>`
       ).join('')}</div>
     </div>
 
     <div class="fsect">
-      <div class="lbl">세부 분류 <span class="hint">${esc(cat.n)}</span></div>
-      <div class="chips">${cat.subs
+      <div class="lbl">세부 분류 <span class="hint" id="e-sub-hint">${esc(cat.n)}</span></div>
+      <div class="chips" id="e-sub-chips">${cat.subs
         .map(
           (s) => `<button class="chip plain ${e.subcategory === s ? 'on' : ''}" data-act="e-sub" data-v="${esc(s)}">${esc(s)}</button>`
         )
@@ -1554,9 +2236,18 @@ function entryHTML() {
     <div class="fsect">
       <div class="lbl">결제수단 · 사용자</div>
       <div class="paysel">
-        <select id="e-pay">${pays.map((p) => `<option ${p === e.payment ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
+        <div class="pay-cell">
+          <select id="e-pay">${pays.map((p) => `<option ${p === e.payment ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
+          <button class="pay-add" data-act="e-pay-add" aria-label="결제수단 추가" title="새 카드·결제수단 추가">+</button>
+        </div>
         <input id="e-memo" value="${esc(e.memo)}" placeholder="메모 (선택)" />
       </div>
+      ${S.payAddOpen
+        ? `<div class="pay-new-row">
+            <input class="text-input" id="e-pay-new" placeholder="새 카드·결제수단 이름 (예: 삼성카드)" autocomplete="off" />
+            <button class="btn-primary" data-act="e-pay-save">추가</button>
+          </div>`
+        : ''}
       <div class="own-pick" style="margin-top:8px">
         ${['아내', '남편', '공동']
           .map(
@@ -1579,6 +2270,7 @@ function entryHTML() {
 }
 
 function openEntry(tx) {
+  S.payAddOpen = false;
   S.entry = tx
     ? {
         id: tx.id,
@@ -1590,7 +2282,9 @@ function openEntry(tx) {
         subcategory: tx.subcategory,
         payment: tx.payment,
         owner: tx.owner,
-        memo: tx.memo || ''
+        memo: tx.memo || '',
+        manualCat: true,
+        autoCat: false
       }
     : defaultEntry();
   openModal(entryHTML());
@@ -2155,6 +2849,8 @@ document.addEventListener('click', (ev) => {
     syncEntryFromDOM();
     S.entry.category = el.dataset.cat;
     S.entry.subcategory = el.dataset.sub;
+    S.entry.manualCat = true;
+    S.entry.autoCat = false;
     rerenderEntry();
     return;
   }
@@ -2162,12 +2858,16 @@ document.addEventListener('click', (ev) => {
     syncEntryFromDOM();
     S.entry.category = el.dataset.v;
     S.entry.subcategory = (catOf(el.dataset.v).subs || ['기타'])[0];
+    S.entry.manualCat = true;
+    S.entry.autoCat = false;
     rerenderEntry();
     return;
   }
   if (act_ === 'e-sub') {
     syncEntryFromDOM();
     S.entry.subcategory = el.dataset.v;
+    S.entry.manualCat = true;
+    S.entry.autoCat = false;
     rerenderEntry();
     return;
   }
@@ -2178,6 +2878,55 @@ document.addEventListener('click', (ev) => {
     return;
   }
   if (act_ === 'e-save') return saveEntry();
+  if (act_ === 'e-voice') return startVoice('entry');
+  if (act_ === 'e-voice-go') {
+    const t = $('#e-voice-text');
+    const v = t ? t.value : '';
+    if (t) t.value = '';
+    return handleVoiceText(v, 'entry');
+  }
+  if (act_ === 'e-pay-add') {
+    syncEntryFromDOM();
+    S.payAddOpen = true;
+    rerenderEntry();
+    setTimeout(() => {
+      const el = $('#e-pay-new');
+      if (el) el.focus();
+    }, 60);
+    return;
+  }
+  if (act_ === 'e-pay-save') {
+    const input = $('#e-pay-new');
+    const name = input ? input.value.trim() : '';
+    if (!name) {
+      toast('카드·결제수단 이름을 입력해 주세요', 'err');
+      if (input) input.focus();
+      return;
+    }
+    syncEntryFromDOM();
+    const exists = S.data.accounts.find((a) => a.name === name);
+    if (!exists) {
+      act({ action: 'save_account', account: normAccount({ name, type: /페이/.test(name) ? '페이' : '카드', owner: '공동' }) });
+    }
+    S.payAddOpen = false;
+    if (S.entry) {
+      S.entry.payment = name;
+      openModal(entryHTML());
+    }
+    toast(name + ' 결제수단을 추가했어요', 'ok');
+    return;
+  }
+  if (act_ === 'qa-voice') {
+    const qi = $('#qa-name');
+    const visible = qi && (qi.offsetWidth || qi.offsetHeight || qi.getClientRects().length);
+    if (visible) {
+      startVoice('quick');
+    } else {
+      openEntry(null);
+      setTimeout(() => startVoice('entry'), 140);
+    }
+    return;
+  }
   if (act_ === 'e-delete') {
     const id = S.entry && S.entry.id;
     closeModal();
@@ -2434,11 +3183,16 @@ document.addEventListener('click', (ev) => {
 /* 빠른 입력 */
 function bindQuickBar() {
   const cat = $('#qa-cat');
+  const name = $('#qa-name');
+  if (name && !name.value) S.qaManual = false;
   if (cat) {
     cat.addEventListener('change', () => {
+      S.qaManual = true;
       const subs = catOf(cat.value).subs;
       $('#qa-sub').innerHTML = subs.map((s) => `<option>${esc(s)}</option>`).join('');
     });
+    const sub = $('#qa-sub');
+    if (sub) sub.addEventListener('change', () => (S.qaManual = true));
     ['qa-name', 'qa-amt'].forEach((id) => {
       const el = $('#' + id);
       if (el)
@@ -2489,8 +3243,7 @@ function quickAdd(keep) {
     toast('금액을 입력해 주세요', 'err');
     $('#qa-amt').focus();
     return;
-  }
-  const tx = normTx({
+  }  const tx = normTx({
     date,
     type: S.type === 'income' ? 'income' : 'expense',
     merchant: name || subcategory,
@@ -2503,6 +3256,7 @@ function quickAdd(keep) {
   });
   act({ action: 'add_tx', tx });
   toast(won(amount) + '원 기록했어요', 'ok');
+  S.qaManual = false;
   if (keep) {
     S.refocus = '#qa-name';
     render();
@@ -2541,6 +3295,43 @@ document.addEventListener(
   },
   true
 );
+
+/* 내용 입력 → 대분류·세부 분류 자동 분류 (입력 시트 · 빠른 입력) */
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (!t) return;
+  if (t.id === 'e-name') autoCatEntry(t.value);
+  else if (t.id === 'qa-name') qaAutoCat();
+});
+document.addEventListener(
+  'compositionend',
+  (e) => {
+    const t = e.target;
+    if (!t) return;
+    if (t.id === 'e-name') autoCatEntry(t.value);
+    else if (t.id === 'qa-name') qaAutoCat();
+  },
+  true
+);
+
+/* 말로 입력: 문장 직접 입력칸에서 Enter */
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  const t = e.target;
+  if (!t) return;
+  if (t.id === 'e-voice-text') {
+    e.preventDefault();
+    e.stopPropagation();
+    const v = t.value;
+    t.value = '';
+    handleVoiceText(v, 'entry');
+  } else if (t.id === 'e-pay-new') {
+    e.preventDefault();
+    e.stopPropagation();
+    const btn = $('[data-act="e-pay-save"]');
+    if (btn) btn.click();
+  }
+});
 
 /* 바깥 클릭·Esc 닫기 */
 document.addEventListener('keydown', (e) => {

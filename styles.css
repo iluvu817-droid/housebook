@@ -2470,3 +2470,118 @@ body[data-tab="stats"] .topbar-right .monthnav {
     transition-duration: 0.001s !important;
   }
 }
+
+/* ---------- 자동 분류 · 말로 입력 (v1.1.0) ---------- */
+.fsect > .lbl .hint.autocat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--green);
+  background: rgba(52, 122, 94, 0.1);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.voice-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.voice-row .btn-ghost {
+  flex: 0 0 auto;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 11px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.voice-row .btn-ghost.on {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+.voice-row .text-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 42px;
+  font-size: 13px;
+  padding: 0 11px;
+}
+.quick .qa-name-wrap {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+.quick .qa-name-wrap input {
+  padding-right: 28px;
+}
+.quick .qa-mic {
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  width: 26px;
+  height: 28px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+.quick .qa-mic:hover {
+  background: var(--bg-2);
+}
+.quick .qa-mic.on {
+  background: rgba(52, 122, 94, 0.14);
+  color: var(--green);
+}
+.pay-cell {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+.pay-cell select {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-right: 32px;
+}
+.pay-add {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 28px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--green);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.pay-add:hover {
+  background: var(--bg-2);
+}
+.pay-new-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.pay-new-row .text-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 42px;
+  font-size: 13px;
+  padding: 0 11px;
+}
+.pay-new-row .btn-primary {
+  flex: 0 0 auto;
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 11px;
+  font-size: 13px;
+}
