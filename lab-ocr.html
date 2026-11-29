@@ -102,6 +102,28 @@
         img.onload = async () => {
           try {
             const worker = await Tesseract.createWorker('kor+eng', 1, {});
+            window.__worker = worker;
+            window.__img = img;
+            window.ocrRegion = async (x, y, w, h, targetW, psm, mode) => {
+              const c = cropCanvas(img, x, y, w, h, targetW || 1200, mode === 'color' ? null : grayContrast(1.6, 6));
+              await worker.setParameters({ tessedit_pageseg_mode: String(psm || 7) });
+              const r = await worker.recognize(c.toDataURL('image/png'));
+              return (r && r.data && r.data.text) || '';
+            };
+            window.satMask = async (x, y, w, h, targetW, psm) => {
+              const c = cropCanvas(img, x, y, w, h, targetW || 1200, (d) => {
+                for (let i = 0; i < d.length; i += 4) {
+                  const r = d[i], g = d[i + 1], b = d[i + 2];
+                  const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+                  const sat = mx === 0 ? 0 : (mx - mn) / mx;
+                  const v = sat > 0.25 ? 255 : (0.299 * r + 0.587 * g + 0.114 * b > 120 ? 0 : 255);
+                  d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
+                }
+              });
+              await worker.setParameters({ tessedit_pageseg_mode: String(psm || 7) });
+              const r = await worker.recognize(c.toDataURL('image/png'));
+              return (r && r.data && r.data.text) || '';
+            };
             const W = img.naturalWidth, H = img.naturalHeight;
             const full = document.createElement('canvas');
             const sc = Math.min(1, 1400 / W);
