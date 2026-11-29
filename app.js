@@ -2867,7 +2867,11 @@ function rerenderEntry() {
   syncEntryFromDOM();
   const sheet = $('#modalRoot .sheet');
   if (!sheet) return;
+  const body = sheet.querySelector('.sheet-body');
+  const top = body ? body.scrollTop : 0;
   sheet.innerHTML = entryHTML();
+  const next = sheet.querySelector('.sheet-body');
+  if (next) next.scrollTop = top;
 }
 
 function updateEntryLead() {
