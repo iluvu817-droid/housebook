@@ -1108,7 +1108,7 @@ async function ocrDataUrl(dataUrl, onPct) {
 }
 
 /* ---------- 영수증 글자 파서 ---------- */
-const RECEIPT_TOTAL_RE = /(합\s*계|총\s*액|총\s*합|결제\s*금액|승인\s*금액|청구\s*금액|카드\s*결제|판매\s*합계|결제\s*합계|받을\s*금액|받은\s*금액|총\s*결제|구매\s*금액|결제액|지불\s*금액|합계\s*금액)/;
+const RECEIPT_TOTAL_RE = /(합\s*계|총\s*액|총\s*합|결제\s*금액|승인\s*금액|청구\s*금액|카드\s*결제|판매\s*합계|결제\s*합계|받을\s*금액|총\s*결제|구매\s*금액|결제액|지불\s*금액|합계\s*금액)/;
 const RECEIPT_META_RE = /(영수증|매출\s*전표|고객용|보관용|사업자|등록\s*번호|법인\s*번호|대표자?|주소|전화|TEL|FAX|승인\s*번호|승인\s*일시|카드\s*번호|유효\s*기간|거래\s*일시|일시|시간|POS|단말|업태|종목|부가\s*세|과세|면세|포인트|적립|할인|쿠폰|품명|수량|단가|금액|합\s*계|총\s*액|일자|주문\s*번호|테이블|계산서|일련\s*번호|비고|서명|감사합니다|방문해|web\s*발신|발신|광고|알림|문자)/i;
 
 function receiptCleanLine(l) {
@@ -1154,6 +1154,8 @@ function receiptAmountsIn(line) {
 function receiptTotal(lines) {
   let best = null;
   for (let i = 0; i < lines.length; i++) {
+    // 받은금액·거스름돈·잔액 줄은 합계가 아니다(현금 영수증)
+    if (/(받은\s*금액|거스름|잔액|누적|한도)/.test(lines[i])) continue;
     if (!RECEIPT_TOTAL_RE.test(lines[i])) continue;
     receiptAmountsIn(lines[i]).forEach((c) => {
       if (c.value < 50) return;
@@ -1233,7 +1235,11 @@ function receiptDate(text) {
 function receiptPayment(text) {
   const s = String(text || '');
   const flat = s.replace(/\s+/g, '');
-  const pays = paymentsList().filter((p) => p && p.replace(/\s+/g, '').length >= 2);
+  const generic = ['신용카드', '체크카드', '현금', '계좌이체', '카드'];
+  // 1) 구체적인 카드·페이 이름을 먼저(머리글의 "신용카드 매출전표" 보다 우선)
+  const pays = paymentsList()
+    .filter((p) => p && p.replace(/\s+/g, '').length >= 2 && generic.indexOf(p.replace(/\s+/g, '')) < 0)
+    .sort((a, b) => b.length - a.length);
   for (const p of pays) {
     const key = p.replace(/\s+/g, '');
     if (key && flat.indexOf(key) >= 0) return p;
@@ -1252,14 +1258,14 @@ function receiptPayment(text) {
     ['비씨카드', /비씨\s*카드|BC\s*카드/i]
   ];
   for (const [name, re] of rules) if (re.test(s)) return name;
-  // "결제수단: 체크" 처럼 라벨이 붙은 줄을 먼저 본다
+  // 2) "결제수단: 체크" 처럼 라벨이 붙은 줄
   const label = /(결제\s*수단|거래\s*구분|카드\s*종류|지불\s*수단)\s*[:：]?\s*([^\n]+)/i.exec(s);
   if (label) {
     if (/체크/.test(label[2])) return '체크카드';
     if (/신용/.test(label[2])) return '신용카드';
     if (/현금/.test(label[2])) return '현금';
   }
-  // 매출전표·영수증 머리글의 "신용카드" 는 결제수단이 아니므로 건너뛴다
+  // 3) 매출전표·영수증 머리글의 "신용카드" 는 결제수단이 아니므로 건너뛴다
   const body = s
     .split(/\r?\n/)
     .filter((l) => !/(매출\s*전표|영수증|간이|세금\s*계산서)/.test(l))
