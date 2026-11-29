@@ -6,7 +6,7 @@
 'use strict';
 
 /* ---------------------------------- 상수 ---------------------------------- */
-const VERSION = '1.2.0';
+const VERSION = '1.2.1';
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 const TABS = { home: '홈', ledger: '가계부', fixed: '월급·고정지출', accounts: '계좌·카드', stats: '통계' };
 const OWNERS = ['아내', '남편', '공동'];
@@ -3399,8 +3399,11 @@ document.addEventListener('click', (ev) => {
   }
   if (act_ === 'e-plus') {
     syncEntryFromDOM();
-    S.entry.amount = String(num(S.entry.amount) + num(el.dataset.v));
-    rerenderEntry();
+    const nextAmt = num(S.entry.amount) + num(el.dataset.v);
+    S.entry.amount = String(nextAmt);
+    const amtEl = $('#e-amount');
+    if (amtEl) amtEl.value = nextAmt ? won(nextAmt) : '';
+    updateEntryLead();
     return;
   }
   if (act_ === 'e-quick') {
