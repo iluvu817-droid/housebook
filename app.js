@@ -6,7 +6,7 @@
 'use strict';
 
 /* ---------------------------------- 상수 ---------------------------------- */
-const VERSION = '1.2.1';
+const VERSION = '1.2.2';
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 const TABS = { home: '홈', ledger: '가계부', fixed: '월급·고정지출', accounts: '계좌·카드', stats: '통계' };
 const OWNERS = ['아내', '남편', '공동'];
@@ -19,7 +19,7 @@ const CATS = [
   { n: '의료비', i: '🩺', bg: '#E6EFF7', fg: '#4A6E92', subs: ['병원/약국', '건강검진', '영양제'] },
   { n: '교통/주유', i: '🚗', bg: '#EAF0EC', fg: '#42705F', subs: ['주유/충전', '대중교통', '택시', '주차'] },
   { n: '공동/차량비', i: '🚙', bg: '#E4F0EA', fg: '#3F7361', subs: ['자동차보험', '자동차세', '정비/세차', '기타 공동'] },
-  { n: '교육/육아', i: '🧸', bg: '#FCF1E7', fg: '#A2673F', subs: ['어린이집', '학원/문화센터', '교재/도서', '기저귀/분유', '장난감'] },
+  { n: '교육/육아', i: '🧸', bg: '#FCF1E7', fg: '#A2673F', subs: ['어린이집', '학원/문화센터', '교재/도서', '기저귀/분유', '육아용품', '장난감'] },
   { n: '경조사/선물', i: '🎁', bg: '#FBEAEA', fg: '#A65A5A', subs: ['경조사', '선물', '회비'] },
   { n: '기타', i: '📦', bg: '#F1EFE9', fg: '#6C675B', subs: ['기타', '수수료', '이자'] }
 ];
@@ -420,6 +420,11 @@ const CAT_RULES = [
     c: '교육/육아',
     s: '기저귀/분유',
     k: ['기저귀', '하기스', '팸퍼스', '분유', '이유식', '젖병', '쪽쪽이', '빨대컵', '기저귀가방', '아기옷', '배변훈련']
+  },
+  {
+    c: '교육/육아',
+    s: '육아용품',
+    k: ['아비노', '베이비', '유아용품', '육아용품', '아기용품', '베이비로션', '아기로션', '유아로션', '유아세제', '아기세제', '아기물티슈']
   },
   {
     c: '교육/육아',
@@ -969,7 +974,7 @@ let tessWorkerPromise = null;
 let tessProgressFn = null;
 
 function freshReceiptState() {
-  return { busy: false, progress: 0, stage: '', text: '', thumb: '', summary: '', error: '', open: false, parsed: null };
+  return { busy: false, progress: 0, stage: '', text: '', thumb: '', summary: '', error: '', open: false, parsed: null, hints: null, lines: [] };
 }
 
 /* Tesseract.js 를 그때그때 script 태그로 받아온다 */
@@ -1048,6 +1053,14 @@ function preprocessReceiptImage(file) {
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, w, h);
         ctx.drawImage(img, 0, 0, w, h);
+        // 색은 버리지 않고 따로 남긴다 — 네이버페이 초록 배지처럼 글자로는 안 읽히는 표시를 확인할 때 쓴다
+        const color = document.createElement('canvas');
+        color.width = w;
+        color.height = h;
+        const cctx = color.getContext('2d');
+        cctx.fillStyle = '#ffffff';
+        cctx.fillRect(0, 0, w, h);
+        cctx.drawImage(c, 0, 0);
         const im = ctx.getImageData(0, 0, w, h);
         const d = im.data;
         const n = (d.length / 4) | 0;
@@ -1078,7 +1091,7 @@ function preprocessReceiptImage(file) {
         tc.fillStyle = '#ffffff';
         tc.fillRect(0, 0, tw, thh);
         tc.drawImage(c, 0, 0, tw, thh);
-        resolve({ dataUrl, thumb: t.toDataURL('image/jpeg', 0.72), width: w, height: h });
+        resolve({ dataUrl, thumb: t.toDataURL('image/jpeg', 0.72), width: w, height: h, color });
       } catch (e) {
         reject(e);
       } finally {
@@ -1101,10 +1114,71 @@ async function ocrDataUrl(dataUrl, onPct) {
   };
   try {
     const res = await worker.recognize(dataUrl);
-    return (res && res.data && res.data.text) || '';
+    const data = (res && res.data) || {};
+    return { text: data.text || '', lines: ocrLineBoxes(data) };
   } finally {
     tessProgressFn = null;
   }
+}
+
+/* OCR 결과에서 줄과 위치(bbox)를 꺼낸다 — 사진 안의 어느 줄인지 알아야 금액·배지를 짚을 수 있다 */
+function ocrLineBoxes(data) {
+  const out = [];
+  const src = Array.isArray(data && data.lines) ? data.lines : [];
+  src.forEach((l) => {
+    const t = String((l && l.text) || '').trim();
+    const b = l && l.bbox;
+    if (t && b && isFinite(b.x0) && isFinite(b.y0)) out.push({ text: t, b: { x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1 } });
+  });
+  if (out.length) return out;
+  // 줄 정보가 없을 때는 TSV(단어 단위)에서 다시 묶는다
+  const tsv = String((data && data.tsv) || '');
+  if (!tsv) return out;
+  const acc = {};
+  tsv.split('\n').slice(1).forEach((row) => {
+    const c = row.split('\t');
+    if (c.length < 12 || c[0] !== '5') return;
+    const x0 = +c[6], y0 = +c[7], w0 = +c[8], h0 = +c[9];
+    if (!isFinite(x0) || !isFinite(y0)) return;
+    const key = c[1] + '|' + c[2] + '|' + c[3] + '|' + c[4];
+    if (!acc[key]) acc[key] = { text: '', b: { x0, y0, x1: x0 + w0, y1: y0 + h0 } };
+    acc[key].text += (acc[key].text ? ' ' : '') + c[11];
+    acc[key].b.x0 = Math.min(acc[key].b.x0, x0);
+    acc[key].b.y0 = Math.min(acc[key].b.y0, y0);
+    acc[key].b.x1 = Math.max(acc[key].b.x1, x0 + w0);
+    acc[key].b.y1 = Math.max(acc[key].b.y1, y0 + h0);
+  });
+  return Object.keys(acc).map((k) => acc[k]).filter((l) => l.text.trim());
+}
+
+/* 금액이 적힌 줄에 네이버페이 배지(N pay, 초록색)가 있는지 색으로 확인한다.
+   배지는 로고 그림이라 글자 인식이 안 되고, 초록 원색만 남아 있어 픽셀로 찾는다. */
+function detectNpayBadge(colorCanvas, lines) {
+  if (!colorCanvas || !lines || !lines.length) return false;
+  const target = lines.find(
+    (l) => /[,.]\d{3}/.test(l.text) && !/\d{3}\s*-\s*\d{3,4}\s*-\s*\d{4}/.test(l.text) && l.b
+  );
+  if (!target) return false;
+  const y0 = Math.max(0, Math.floor(target.b.y0 - 12));
+  const y1 = Math.min(colorCanvas.height, Math.ceil(target.b.y1 + 12));
+  if (y1 - y0 < 4) return false;
+  const ctx = colorCanvas.getContext('2d');
+  let im;
+  try {
+    im = ctx.getImageData(0, y0, colorCanvas.width, y1 - y0);
+  } catch (e) {
+    return false;
+  }
+  const d = im.data;
+  let green = 0;
+  const total = d.length / 4;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i];
+    const g = d[i + 1];
+    const b = d[i + 2];
+    if (g >= 150 && r <= 100 && g - r >= 70 && g - b >= 40) green++;
+  }
+  return green >= 800 && green / total >= 0.015;
 }
 
 /* ---------- 영수증 글자 파서 ---------- */
@@ -1151,19 +1225,65 @@ function receiptAmountsIn(line) {
   return out;
 }
 
-function receiptTotal(lines) {
+/* 모바일 쇼핑 주문 상세(네이버·쿠팡 등) 화면 — '합계' 줄 대신 상품 줄에 금액이 붙는다 */
+const RECEIPT_ORDER_RE = /(주문\s*상세|주문\s*정보|주문\s*내역|주문\s*상품|상품\s*주문\s*번호|주문\s*번호|구매\s*확정|배송\s*조회|도착\s*보장|내일\s*배송|반품\s*요청|교환\s*요청|장바구니|결제\s*정보)/;
+
+/* 주문 화면의 머리글·버튼 글자 — 가게 이름·상품명 후보에서 뺀다 */
+const RECEIPT_UI_RE = /(주문\s*상세|주문\s*정보|주문\s*내역|주문\s*상품|멤버십|전용\s*혜택|패밀리\s*대표|결제\s*요청|배송\s*중|배송\s*조회|배송\s*지|배송\s*정보|구매\s*확정|반품\s*요청|교환\s*요청|문의하기|도착\s*보장|도착\s*예정|내일\s*배송|무료\s*배송|수량|옵션|바로\s*구매|장바구니|리뷰|쿠폰|적립|혜택|결제\s*수단|복사|보기|닫기|저장|취소|(?:안내|공지|감사합니다)\s*$)/;
+
+/* 배송·도착 예정일 — 결제일이 아니므로 날짜 후보에서 뺀다 */
+const RECEIPT_DELIVERY_RE = /(도착\s*보장|도착\s*예정|도착\s*완료|배송\s*중|배송\s*예정|배송\s*지|배송\s*조회|내일\s*배송|오늘\s*도착|출고|수령|픽업|방문\s*예정)/;
+const RECEIPT_DATE_LABEL_RE = /(결제\s*일시|결제일|주문\s*일시|주문일|거래\s*일시|거래일)/;
+
+function receiptIsOrderScreen(text) {
+  return RECEIPT_ORDER_RE.test(String(text == null ? '' : text));
+}
+
+/* 한 줄에서 '실제 낸 금액' 하나 고르기:
+   '원'이 붙은 금액 > 콤마로 자리를 찍은 금액 > 앞에 나온 금액.
+   취소선 원가(58,000)나 배지 숫자는 '원'도 콤마도 없거나 뒤에 와서 밀린다. */
+function receiptAmountOne(line) {
+  const cands = receiptAmountsIn(line);
+  let best = null;
+  cands.forEach((c, i) => {
+    const score = (c.won ? 6 : 0) + (c.comma ? 3 : 0) + (c.value >= 100 ? 1 : 0) - i * 0.5;
+    if (!best || score > best.score) best = { value: c.value, score };
+  });
+  return best;
+}
+
+function receiptTotal(lines, text) {
+  const src = text == null ? lines.join('\n') : text;
+  const orderScreen = receiptIsOrderScreen(src);
+  // 1) '총 결제금액·합계·주문금액'처럼 이름이 붙은 줄
   let best = null;
   for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
     // 받은금액·거스름돈·잔액 줄은 합계가 아니다(현금 영수증)
-    if (/(받은\s*금액|거스름|잔액|누적|한도)/.test(lines[i])) continue;
-    if (!RECEIPT_TOTAL_RE.test(lines[i])) continue;
-    receiptAmountsIn(lines[i]).forEach((c) => {
-      if (c.value < 50) return;
-      const score = (c.won ? 3 : 0) + (c.comma ? 2 : 0) + (c.value >= 1000 ? 1 : 0) + i * 0.01;
-      if (!best || score >= best.score) best = { value: c.value, score };
-    });
+    if (/(받은\s*금액|거스름|잔액|누적|한도|할인|포인트|적립|배송비|쿠폰)/.test(line)) continue;
+    if (!RECEIPT_TOTAL_RE.test(line) && !/(총\s*결제|최종\s*결제|결제\s*예정\s*금액|주문\s*금액|상품\s*금액|결제\s*금액)/.test(line)) continue;
+    const c = receiptAmountOne(line);
+    if (!c || c.value < 50) continue;
+    const score = c.score + i * 0.01;
+    if (!best || score >= best.score) best = { value: c.value, score };
   }
   if (best) return best.value;
+
+  // 2) 쇼핑 주문 상세: 상품 줄의 '35,600원 58,000' → '원'이 붙은 실결제가
+  if (orderScreen) {
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (/(주문\s*번호|배송\s*지|전화|휴대폰|\d{3}\s*-\s*\d{3,4}\s*-\s*\d{4})/.test(line)) continue;
+      if (/(할인|적립|포인트|배송비|쿠폰|원가)/.test(line)) continue;
+      const c = receiptAmountOne(line);
+      if (!c || c.value < 100) continue;
+      const pricey = /원/.test(line) || /(수량|\d\s*개|옵션)/.test(line) || receiptAmountsIn(line).length >= 2;
+      if (!pricey) continue;
+      return c.value;
+    }
+  }
+
+  // 3) 마지막 수단 — 일반 종이 영수증은 합계가 가장 크다
   let max = 0;
   lines.forEach((line) => {
     // 누적·잔액·한도·포인트 같은 줄은 합계가 아니다
@@ -1176,8 +1296,9 @@ function receiptTotal(lines) {
   return max;
 }
 
-function receiptDate(text) {
+function receiptDate(text, lines) {
   const src = String(text || '');
+  const all = Array.isArray(lines) && lines.length ? lines : src.split(/\r?\n/);
   const mk = (y, mo, d) => {
     y = Number(y);
     mo = Number(mo);
@@ -1188,48 +1309,82 @@ function receiptDate(text) {
     if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return '';
     return `${y}-${pad(mo)}-${pad(d)}`;
   };
-  const found = [];
-  let m;
-  const pushAll = (re, yIdx, moIdx, dIdx, yy) => {
-    while ((m = re.exec(src))) {
-      const y = yy ? 2000 + Number(m[yIdx]) : m[yIdx];
-      if (yy && (Number(m[yIdx]) < 20 || Number(m[yIdx]) > 39)) continue;
-      const v = mk(y, m[moIdx], m[dIdx]);
+  const compactDate = (digits) => (digits && digits.length >= 8 ? mk(digits.slice(0, 4), digits.slice(4, 6), digits.slice(6, 8)) : '');
+
+  /* 문자열 하나에서 날짜 하나 — 염격한 것부터 */
+  const dateIn = (s) => {
+    const found = [];
+    let m;
+    const pushAll = (re, yy) => {
+      while ((m = re.exec(s))) {
+        const y = yy ? 2000 + Number(m[1]) : m[1];
+        if (yy && (Number(m[1]) < 20 || Number(m[1]) > 39)) continue;
+        const v = mk(y, m[2], m[3]);
+        if (v) found.push(v);
+      }
+    };
+    pushAll(/(20\d{2})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*일?/g, false);
+    if (found.length) return found[0];
+    pushAll(/(\d{2})\s*[-./]\s*(\d{1,2})\s*[-./]\s*(\d{1,2})(?!\d)/g, true);
+    if (found.length) return found[0];
+    pushAll(/(20\d{2})(\d{2})(\d{2})(?!\d)/g, false);
+    if (found.length) return found[0];
+    // 주문번호처럼 길게 붙은 숫자의 앞 8자리 (2026112966212081 → 2026-11-29)
+    const reLong = /(\d{12,20})/g;
+    while ((m = reLong.exec(s))) {
+      const v = compactDate(m[1]);
       if (v) found.push(v);
     }
+    if (found.length) return found[0];
+    // 카드 문자·간단 영수증의 "11/29" 는 올해로 본다(앞으로 3일 넘게 남는 날짜면 작년)
+    const noNoise = stripReceiptNumNoise(s);
+    const reShort = /(\d{1,2})\s*[-./]\s*(\d{1,2})(?!\d)/g;
+    while ((m = reShort.exec(noNoise))) {
+      const mo = Number(m[1]);
+      const d = Number(m[2]);
+      if (mo < 1 || mo > 12 || d < 1 || d > 31) continue;
+      let y = NOW.getFullYear();
+      const guess = new Date(y, mo - 1, d);
+      if (guess.getTime() - NOW.getTime() > 1000 * 60 * 60 * 24 * 3) y -= 1;
+      const v = mk(y, mo, d);
+      if (v) found.push(v);
+    }
+    if (found.length) return found[0];
+    const reMd = /(\d{1,2})\s*월\s*(\d{1,2})\s*일/g;
+    while ((m = reMd.exec(s))) {
+      const mo = Number(m[1]);
+      const d = Number(m[2]);
+      if (mo < 1 || mo > 12 || d < 1 || d > 31) continue;
+      let y = NOW.getFullYear();
+      const guess = new Date(y, mo - 1, d);
+      if (guess.getTime() - NOW.getTime() > 1000 * 60 * 60 * 24 * 3) y -= 1;
+      const v = mk(y, mo, d);
+      if (v) found.push(v);
+    }
+    return found[0] || '';
   };
-  pushAll(/(20\d{2})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*일?/g, 1, 2, 3, false);
-  if (found.length) return found[0];
-  pushAll(/(\d{2})\s*[-./]\s*(\d{1,2})\s*[-./]\s*(\d{1,2})(?!\d)/g, 1, 2, 3, true);
-  if (found.length) return found[0];
-  pushAll(/(20\d{2})(\d{2})(\d{2})(?!\d)/g, 1, 2, 3, false);
-  if (found.length) return found[0];
-  // 카드 문자·간단 영수증의 "11/29" 는 올해로 본다(앞으로 3일 넘게 남는 날짜면 작년)
-  const noNoise = stripReceiptNumNoise(src);
-  const reShort = /(\d{1,2})\s*[-./]\s*(\d{1,2})(?!\d)/g;
-  while ((m = reShort.exec(noNoise))) {
-    const mo = Number(m[1]);
-    const d = Number(m[2]);
-    if (mo < 1 || mo > 12 || d < 1 || d > 31) continue;
-    let y = NOW.getFullYear();
-    const guess = new Date(y, mo - 1, d);
-    if (guess.getTime() - NOW.getTime() > 1000 * 60 * 60 * 24 * 3) y -= 1;
-    const v = mk(y, mo, d);
-    if (v) found.push(v);
+
+  // 1) '결제일시·주문일시' 라벨이 붙은 줄
+  for (const line of all) {
+    if (!RECEIPT_DATE_LABEL_RE.test(line)) continue;
+    if (RECEIPT_DELIVERY_RE.test(line)) continue;
+    const v = dateIn(line);
+    if (v) return v;
   }
-  if (found.length) return found[0];
-  const reMd = /(\d{1,2})\s*월\s*(\d{1,2})\s*일/g;
-  while ((m = reMd.exec(src))) {
-    const mo = Number(m[1]);
-    const d = Number(m[2]);
-    if (mo < 1 || mo > 12 || d < 1 || d > 31) continue;
-    let y = NOW.getFullYear();
-    const guess = new Date(y, mo - 1, d);
-    if (guess.getTime() - NOW.getTime() > 1000 * 60 * 60 * 24 * 3) y -= 1;
-    const v = mk(y, mo, d);
-    if (v) found.push(v);
+  // 2) 주문번호 앞 8자리 — 주문 화면은 '도착보장 11.30'을 결제일로 보이게 하므로 이걸 먼저
+  for (const line of all) {
+    if (!/(주문\s*번호|승인\s*번호|결제\s*번호)/.test(line)) continue;
+    const m = /(\d{12,20})/.exec(line);
+    if (!m) continue;
+    const v = compactDate(m[1]);
+    if (v) return v;
   }
-  return found[0] || '';
+  // 3) 배송·도착 줄을 빼고 나서 날짜 찾기
+  const body = all.filter((l) => !RECEIPT_DELIVERY_RE.test(l)).join('\n');
+  const v3 = dateIn(body);
+  if (v3) return v3;
+  // 4) 배송 줄밖에 없을 때만 전체에서
+  return dateIn(src);
 }
 
 function receiptPayment(text) {
@@ -1245,8 +1400,8 @@ function receiptPayment(text) {
     if (key && flat.indexOf(key) >= 0) return p;
   }
   const rules = [
+    ['네이버페이', /네이버\s*페이|네이버페이|\bN\s*pay\b|\bNpay\b|엔\s*페이/i],
     ['카카오페이', /카카오\s*페이|카톡\s*페이/],
-    ['네이버페이', /네이버\s*페이|네이버페이/],
     ['삼성카드', /삼성\s*카드/],
     ['현대카드', /현대\s*카드/],
     ['신한카드', /신한\s*카드/],
@@ -1297,22 +1452,93 @@ function cleanReceiptMerchant(s) {
   return v;
 }
 
-function receiptMerchant(lines) {
+/* 상품명다운 줄인지 — 가격·날짜·번호·머리글·주소를 뺀다 */
+function receiptProductish(line, name) {
+  if (!name || name.length < 4) return false;
+  if (name.length > 60) return false;
+  if (!/[가-힣]{2,}/.test(name)) return false;
+  if (RECEIPT_UI_RE.test(name) || RECEIPT_META_RE.test(name)) return false;
+  if (/(광역시|특별시|자치도|[가-힣]+(?:읍|면)\s|[가-힣]+(?:로|길)\s*\d|우편번호|\d{5}\s*\()/.test(name)) return false;
+  const t = String(line || '');
+  if (/(\d{3}\s*-\s*\d{3,4}\s*-\s*\d{4}|20\d{2}\s*[-./]\s*\d{1,2}\s*[-./]\s*\d{1,2}|\d{1,3}[,.]\d{3}\s*원?\s*$)/.test(t)) return false;
+  return true;
+}
+
+function cleanProductName(s) {
+  return String(s == null ? '' : s)
+    .replace(/^\s*[\(\[]\s*[^)\]]{0,14}[)\]]\s*/, '')
+    .replace(/[\s.·,…~]+$/, '')
+    .replace(/^[^0-9A-Za-z가-힣]+/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/* 상품명 — 화면에서는 '수량' 줄 바로 위에 온다 */
+function receiptProductLine(lines) {
+  const qtyIdx = lines.findIndex((l) => /(수량|옵션)/.test(l));
+  if (qtyIdx > 0) {
+    for (let i = qtyIdx - 1; i >= Math.max(0, qtyIdx - 3); i--) {
+      const name = cleanProductName(lines[i]);
+      if (receiptProductish(lines[i], name)) return name;
+    }
+  }
+  const cands = [];
+  lines.forEach((line, i) => {
+    const t = String(line || '').trim();
+    if (t.length < 6) return;
+    const name = cleanProductName(t);
+    if (!receiptProductish(t, name)) return;
+    cands.push({ i, name, len: name.length });
+  });
+  if (!cands.length) return '';
+  // 상품명은 보통 가장 길다
+  cands.sort((a, b) => b.len - a.len || a.i - b.i);
+  return cands[0].name;
+}
+
+/* 쇼핑몰 이름 — '켄뷰 공식몰'처럼 몰·스토어·마켓으로 끝나는 줄 */
+function receiptShopName(lines) {
+  for (const line of lines) {
+    const t = String(line || '');
+    const m = /(?:^|\s)([가-힣A-Za-z0-9&.\s]{2,20}?)\s*(공식몰|스토어|스토아|마켓|샵)(?:\s|$|[\(\[])/.exec(t);
+    if (!m) continue;
+    const name = (m[1].trim() + ' ' + m[2]).replace(/\s+/g, ' ').trim();
+    if (RECEIPT_UI_RE.test(name)) continue;
+    const v = cleanReceiptMerchant(name);
+    if (v) return v;
+  }
+  return '';
+}
+
+function receiptMerchant(lines, opts) {
+  const orderScreen = !!(opts && opts.orderScreen);
   for (const line of lines) {
     const m = /(?:가맹점\s*명?|상호\s*명?|업체\s*명|매장\s*명)\s*[:：]?\s*(.*)$/i.exec(line);
     if (!m) continue;
     const v = cleanReceiptMerchant(m[1]);
     if (v && !RECEIPT_META_RE.test(v)) return v;
   }
+  // 주문 화면: '켄뷰 공식몰' + '아비노베이비 데일리모이스춰로'
+  const shop = receiptShopName(lines);
+  const product = receiptProductLine(lines);
+  if (orderScreen) {
+    const parts = [];
+    if (shop) parts.push(shop);
+    if (product && (!shop || normKey(product).indexOf(normKey(shop)) < 0)) parts.push(product);
+    const v = parts.join(' ').slice(0, 40).trim();
+    if (v.length >= 2) return v;
+  }
+  if (shop) return shop;
   for (const line of lines.slice(0, 10)) {
     if (!/[가-힣]{2,}|[A-Za-z]{3,}/.test(line)) continue;
-    if (RECEIPT_META_RE.test(line)) continue;
+    if (RECEIPT_META_RE.test(line) || RECEIPT_UI_RE.test(line)) continue;
     const v = cleanReceiptMerchant(line);
     if (!v) continue;
     if (/^(\d|\W)/.test(v) && !/[가-힣]{2,}/.test(v)) continue;
     if (/(원|승인|결제|합계|금액)/.test(v)) continue;
     return v;
   }
+  if (product) return product.slice(0, 40);
   return '';
 }
 
@@ -1327,14 +1553,16 @@ function receiptSummary(p) {
   return bits.join(' · ');
 }
 
-/** 영수증 OCR 원문 → { amount, date, payment, merchant, category, subcategory, … } */
-function parseReceiptText(ocrText) {
+/** 영수증 OCR 원문 → { amount, date, payment, merchant, category, subcategory, … }
+ *  hints: 글자로는 알 수 없지만 사진에서 확인한 것(네이버페이 배지 등) */
+function parseReceiptText(ocrText, hints) {
   const raw = String(ocrText == null ? '' : ocrText);
   const lines = raw
     .split(/\r?\n/)
     .map(receiptCleanLine)
     .filter((l) => l && !/^[-=_*.\s~]+$/.test(l));
   const flat = lines.join('\n');
+  const orderScreen = receiptIsOrderScreen(flat);
   const out = {
     ok: false,
     raw,
@@ -1344,17 +1572,21 @@ function parseReceiptText(ocrText) {
     date: '',
     payment: '',
     merchant: '',
+    product: '',
     type: 'expense',
     category: '',
     subcategory: '',
     source: '',
     summary: ''
   };
-  out.amount = receiptTotal(lines);
-  out.date = receiptDate(flat);
+  out.amount = receiptTotal(lines, flat);
+  out.date = receiptDate(flat, lines);
   out.payment = receiptPayment(flat);
-  out.merchant = receiptMerchant(lines);
-  const g = out.merchant ? guessCategory(out.merchant, S.data.txs) : null;
+  if (!out.payment && hints && hints.npay) out.payment = '네이버페이';
+  out.merchant = receiptMerchant(lines, { orderScreen });
+  out.product = receiptProductLine(lines);
+  const catText = [out.merchant, out.product].filter(Boolean).join(' ');
+  const g = catText ? guessCategory(catText, S.data.txs) : null;
   if (g && g.category && (catOf(g.category).subs || []).indexOf(g.subcategory) >= 0) {
     out.category = g.category;
     out.subcategory = g.subcategory;
@@ -1457,13 +1689,16 @@ async function handleReceiptFile(file) {
     r.stage = '글자 읽을 준비 중…';
     rerenderEntry();
     updateReceiptDOM();
-    const text = await ocrDataUrl(pre.dataUrl, (pct) => {
+    const ocr = await ocrDataUrl(pre.dataUrl, (pct) => {
       r.progress = Math.max(r.progress, pct);
       updateReceiptDOM();
     });
     if (!S.entry) return;
-    r.text = text;
-    const p = parseReceiptText(text);
+    const text = ocr.text;
+    const hints = { npay: detectNpayBadge(pre.color, ocr.lines) };
+    r.hints = hints;
+    r.lines = ocr.lines;
+    const p = parseReceiptText(text, hints);
     r.parsed = p;
     applyReceiptToEntry(p);
     r.busy = false;
@@ -3454,7 +3689,7 @@ document.addEventListener('click', (ev) => {
       toast('고칠 글자가 비어 있어요', 'err');
       return;
     }
-    const p = parseReceiptText(text);
+    const p = parseReceiptText(text, S.receipt.hints || null);
     S.receipt.parsed = p;
     S.receipt.summary = p.summary;
     S.receipt.error = p.ok ? '' : '이 글자에서는 금액·가게를 찾지 못했어요';
