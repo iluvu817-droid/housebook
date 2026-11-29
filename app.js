@@ -1466,9 +1466,11 @@ function receiptProductish(line, name) {
 
 function cleanProductName(s) {
   return String(s == null ? '' : s)
-    .replace(/^\s*[\(\[]\s*[^)\]]{0,14}[)\]]\s*/, '')
+    .trim()
+    // 앞머리의 짧은 괄호 덩어리·숫자표시를 걷어낸다: "30 (비60/)아비노…" → "아비노…"
+    .replace(/^[\s\d~-]{0,4}(?:\([^)]{0,14}\)\s*)+/, '')
+    .replace(/^[\s\d.,~·-]+/, '')
     .replace(/[\s.·,…~]+$/, '')
-    .replace(/^[^0-9A-Za-z가-힣]+/, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -1695,6 +1697,7 @@ async function handleReceiptFile(file) {
     });
     if (!S.entry) return;
     const text = ocr.text;
+    r.text = text;
     const hints = { npay: detectNpayBadge(pre.color, ocr.lines) };
     r.hints = hints;
     r.lines = ocr.lines;
