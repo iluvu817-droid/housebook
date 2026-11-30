@@ -2,12 +2,12 @@
  * 앱 껍데기(HTML/CSS/JS/아이콘)만 캐시하고, 구글시트(Apps Script) 요청은 절대 캐시하지 않는다.
  * 파일을 고치면 CACHE 버전을 올리면 새로 받는다.
  */
-const CACHE = 'housebook-v2.1.2-dev2';
+const CACHE = 'housebook-v2.1.3';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=1.2.2-dev3',
-  './app.js?v=1.2.2-dev3',
+  './styles.css?v=1.2.2',
+  './app.js?v=1.2.2',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
