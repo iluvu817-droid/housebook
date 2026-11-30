@@ -1458,6 +1458,8 @@ function receiptProductish(line, name) {
   if (name.length > 60) return false;
   if (!/[가-힣]{2,}/.test(name)) return false;
   if (RECEIPT_UI_RE.test(name) || RECEIPT_META_RE.test(name)) return false;
+  // 결제수단 글자는 상품명이 아니다
+  if (/(신용\s*카드|체크\s*카드|카카오\s*페이|네이버\s*페이|계좌\s*이체|현금|(?:삼성|현대|신한|국민|하나|롯데|우리|농협|비씨)\s*카드)/.test(name)) return false;
   if (/(부재시|문앞|놓아\s*주|배송지|주소|\*\*\*|보기\s*$|복사\s*$|^주문\s*(상세|상품))/.test(name)) return false;
   if (/(광역시|특별시|자치도|[가-힣]+(?:읍|면)\s|[가-힣]+(?:로|길)\s*\d|우편번호|\d{5}\s*\()/.test(name)) return false;
   const t = String(line || '');
