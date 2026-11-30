@@ -1458,6 +1458,7 @@ function receiptProductish(line, name) {
   if (name.length > 60) return false;
   if (!/[가-힣]{2,}/.test(name)) return false;
   if (RECEIPT_UI_RE.test(name) || RECEIPT_META_RE.test(name)) return false;
+  if (/(부재시|문앞|놓아\s*주|배송지|주소|\*\*\*|보기\s*$|복사\s*$|^주문\s*(상세|상품))/.test(name)) return false;
   if (/(광역시|특별시|자치도|[가-힣]+(?:읍|면)\s|[가-힣]+(?:로|길)\s*\d|우편번호|\d{5}\s*\()/.test(name)) return false;
   const t = String(line || '');
   if (/(\d{3}\s*-\s*\d{3,4}\s*-\s*\d{4}|20\d{2}\s*[-./]\s*\d{1,2}\s*[-./]\s*\d{1,2}|\d{1,3}[,.]\d{3}\s*원?\s*$)/.test(t)) return false;
@@ -1475,7 +1476,7 @@ function cleanProductName(s) {
     .trim();
 }
 
-/* 상품명 — 화면에서는 '수량' 줄 바로 위에 온다 */
+/* 상품명 — 화면에서는 '수량' 줄 바로 위, 또는 …로 잘린 이름 */
 function receiptProductLine(lines) {
   const qtyIdx = lines.findIndex((l) => /(수량|옵션)/.test(l));
   if (qtyIdx > 0) {
@@ -1487,18 +1488,30 @@ function receiptProductLine(lines) {
   const cands = [];
   lines.forEach((line, i) => {
     const t = String(line || '').trim();
-    if (t.length < 6) return;
+    if (t.length < 4) return;
     const name = cleanProductName(t);
     if (!receiptProductish(t, name)) return;
-    cands.push({ i, name, len: name.length });
+    let score = name.length;
+    // 쇼핑 주문 화면은 긴 상품명을 …로 잘라 보여 준다
+    if (/[.…]{2,}\s*$/.test(t)) score += 30;
+    cands.push({ i, name, score });
   });
   if (!cands.length) return '';
-  // 상품명은 보통 가장 길다
-  cands.sort((a, b) => b.len - a.len || a.i - b.i);
+  cands.sort((a, b) => b.score - a.score || a.i - b.i);
   return cands[0].name;
 }
 
-/* 쇼핑몰 이름 — '켄뷰 공식몰'처럼 몰·스토어·마켓으로 끝나는 줄 */
+/* 이름다운 한 줄인지 (가게 이름 후보) */
+function shopLike(line) {
+  const t = String(line == null ? '' : line).trim();
+  if (!t || t.length < 2 || t.length > 20) return '';
+  if (RECEIPT_UI_RE.test(t) || RECEIPT_META_RE.test(t)) return '';
+  if (!/[가-힣]{2,}/.test(t)) return '';
+  if (/(원|[,.]\d{3}|배송|주문|도착|결제|수량)/.test(t)) return '';
+  return cleanReceiptMerchant(t) || '';
+}
+
+/* 쇼핑몰 이름 — '공식몰·스토어·마켓'으로 끝나는 줄, 없으면 주문 카드의 머리 */
 function receiptShopName(lines) {
   for (const line of lines) {
     const t = String(line || '');
@@ -1507,6 +1520,20 @@ function receiptShopName(lines) {
     const name = (m[1].trim() + ' ' + m[2]).replace(/\s+/g, ' ').trim();
     if (RECEIPT_UI_RE.test(name)) continue;
     const v = cleanReceiptMerchant(name);
+    if (v) return v;
+  }
+  // '주문상품' 머리글 바로 다음 줄이 가게 이름인 경우가 많다
+  for (let i = 0; i < lines.length; i++) {
+    if (!/(주문\s*상품|주문\s*상세|판매자)/.test(lines[i])) continue;
+    for (let j = i + 1; j < Math.min(lines.length, i + 4); j++) {
+      const v = shopLike(lines[j]);
+      if (v) return v;
+    }
+  }
+  // '무료 배송·배송비' 바로 앞 줄
+  for (let i = 1; i < lines.length; i++) {
+    if (!/(무료\s*배송|배송비)/.test(lines[i])) continue;
+    const v = shopLike(lines[i - 1]);
     if (v) return v;
   }
   return '';

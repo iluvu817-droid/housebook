@@ -6,8 +6,8 @@ const CACHE = 'housebook-v2.1.2-dev2';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=1.2.2-dev2',
-  './app.js?v=1.2.2-dev2',
+  './styles.css?v=1.2.2-dev3',
+  './app.js?v=1.2.2-dev3',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
