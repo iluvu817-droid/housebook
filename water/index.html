@@ -170,7 +170,7 @@
   <div class="backdrop" data-close="sheetSet"></div>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="setTitle">
     <div class="phead">
-      <h3 id="setTitle">⚙️ 하루 목표</h3>
+      <h3 id="setTitle">⚙️ 설정</h3>
       <button class="pclose" data-close="sheetSet" aria-label="닫기">✕</button>
     </div>
     <div class="pbody">
@@ -185,6 +185,24 @@
         <button data-goal="2500">2,500</button>
       </div>
       <div class="phint">임신·수유 중이거나 운동을 많이 하는 날은 2,000ml 이상도 좋아요.</div>
+
+      <div class="pdivider"></div>
+      <div class="flabel">빠른 버튼 용량 (ml)</div>
+      <div class="presetrows" id="presetRows">
+        <label class="prow" for="pm-cup">
+          <span class="prowname">🥤 한 컵</span>
+          <span class="prowin"><input class="finput pnum" id="pm-cup" type="number" inputmode="numeric" min="10" max="1000" step="10" value="120"><span class="prowunit">ml</span></span>
+        </label>
+        <label class="prow" for="pm-glass">
+          <span class="prowname">💧 한 잔</span>
+          <span class="prowin"><input class="finput pnum" id="pm-glass" type="number" inputmode="numeric" min="10" max="1000" step="10" value="200"><span class="prowunit">ml</span></span>
+        </label>
+        <label class="prow" for="pm-tumbler">
+          <span class="prowname">🫗 텀블러</span>
+          <span class="prowin"><input class="finput pnum" id="pm-tumbler" type="number" inputmode="numeric" min="10" max="1000" step="10" value="500"><span class="prowunit">ml</span></span>
+        </label>
+      </div>
+      <div class="phint">바꾼 용량은 홈 화면 버튼에 바로 적용되고 이 폰에만 저장돼요.</div>
 
       <div class="pdivider"></div>
       <button class="dangerbtn" id="btnClearToday">오늘 기록 모두 지우기</button>

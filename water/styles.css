@@ -175,18 +175,18 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
 
 /* ───────── 원터치 버튼 ───────── */
 .quickwrap{margin-top:12px;}
-.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
 .qbtn{
-  display:flex;align-items:center;gap:11px;
-  background:#fff;border-radius:20px;padding:13px 14px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  background:#fff;border-radius:18px;padding:13px 6px;
   box-shadow:0 6px 16px -12px rgba(23,113,150,.55), 0 1px 3px rgba(23,113,150,.05);
   transition:transform .1s ease, box-shadow .15s;
-  text-align:left;
+  text-align:center;
 }
 .qbtn:active{transform:scale(.965);box-shadow:0 2px 8px -6px rgba(23,113,150,.6);}
 .qbtn .qe{font-size:25px;line-height:1;filter:drop-shadow(0 2px 3px rgba(42,167,219,.22));}
-.qbtn .qt{display:flex;flex-direction:column;gap:1px;}
-.qbtn .ql{font-size:14px;font-weight:800;color:#14495F;letter-spacing:-.3px;}
+.qbtn .qt{display:flex;flex-direction:column;align-items:center;gap:1px;}
+.qbtn .ql{font-size:13.5px;font-weight:800;color:#14495F;letter-spacing:-.3px;white-space:nowrap;}
 .qbtn .qm{font-family:'Jua',sans-serif;font-size:12.5px;color:#4F93AF;}
 .qbtn.big{background:linear-gradient(180deg,#FFFFFF,#F2FBFF);}
 
@@ -369,6 +369,22 @@ input[type=range]::-moz-range-thumb{width:25px;height:25px;border:0;border-radiu
   width:100%;padding:13px;border-radius:15px;background:#FFF2F2;color:#D2706E;
   font-size:13px;font-weight:800;
 }
+
+/* 빠른 버튼 용량 설정 */
+.presetrows{display:flex;flex-direction:column;gap:8px;}
+.prow{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:#F6FCFF;border:1.5px solid #E5F3FA;border-radius:15px;padding:9px 12px;
+}
+.prowname{font-size:13.5px;font-weight:800;color:#14506A;letter-spacing:-.2px;}
+.prowin{display:flex;align-items:center;gap:5px;}
+.pnum{
+  width:78px;padding:8px 9px;text-align:right;
+  font-family:'Jua',sans-serif;font-size:15px;color:#14506A;
+  -moz-appearance:textfield;
+}
+.pnum::-webkit-outer-spin-button,.pnum::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+.prowunit{font-size:11.5px;font-weight:800;color:#6FA0B6;}
 
 /* 알림 안내 */
 .leadtxt{font-size:12.8px;line-height:1.68;color:#4F87A0;margin:0 0 14px;background:#EFF9FE;border-radius:14px;padding:11px 13px;}

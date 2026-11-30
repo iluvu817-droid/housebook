@@ -5,11 +5,11 @@
   var KEY = 'ddianeWater.v1';
   var DEFAULT_GOAL = 1500;
 
+  /* 빠른 버튼 3종 — 용량은 설정에서 바꿀 수 있고 state.presets 에 저장된다 */
   var PRESETS = [
-    { id: 'cup',     emoji: '🥤', label: '한 컵',  ml: 200 },
-    { id: 'glass',   emoji: '💧', label: '한 잔',  ml: 250 },
-    { id: 'tumbler', emoji: '🫗', label: '텀블러', ml: 500 },
-    { id: 'half',    emoji: '💦', label: '반 컵',  ml: 100 }
+    { id: 'cup',     emoji: '🥤', label: '한 컵',  ml: 120 },
+    { id: 'glass',   emoji: '💧', label: '한 잔',  ml: 200 },
+    { id: 'tumbler', emoji: '🫗', label: '텀블러', ml: 500 }
   ];
 
   /* ───────── 상태 ───────── */
@@ -24,17 +24,41 @@
   function load() {
     try {
       var raw = localStorage.getItem(KEY);
-      if (!raw) return { goal: DEFAULT_GOAL, days: {}, supps: defaultSupps() };
-      var o = JSON.parse(raw);
-      if (!o || typeof o !== 'object') return { goal: DEFAULT_GOAL, days: {}, supps: defaultSupps() };
+      var o = raw ? JSON.parse(raw) : null;
+      if (!o || typeof o !== 'object') o = {};
       return {
         goal: clampGoal(Number(o.goal) || DEFAULT_GOAL),
         days: (o.days && typeof o.days === 'object') ? o.days : {},
-        supps: readSupps(o.supps)
+        supps: readSupps(o.supps),
+        presets: readPresets(o.presets)
       };
     } catch (e) {
-      return { goal: DEFAULT_GOAL, days: {}, supps: defaultSupps() };
+      return { goal: DEFAULT_GOAL, days: {}, supps: defaultSupps(), presets: defaultPresets() };
     }
+  }
+
+  /* 빠른 버튼 용량(ml) — 저장값이 없거나 이상하면 코드 기본값을 쓴다 */
+  function defaultPresets() {
+    var m = {};
+    PRESETS.forEach(function (p) { m[p.id] = p.ml; });
+    return m;
+  }
+  function clampMl(n) {
+    if (!n || isNaN(n)) return 0;
+    return Math.min(1000, Math.max(10, Math.round(n / 10) * 10));
+  }
+  function readPresets(raw) {
+    var out = defaultPresets();
+    if (!raw || typeof raw !== 'object') return out;
+    Object.keys(out).forEach(function (id) {
+      var v = clampMl(Number(raw[id]));
+      if (v) out[id] = v;
+    });
+    return out;
+  }
+  function mlOf(p) {
+    var v = clampMl(Number(state.presets && state.presets[p.id]));
+    return v || p.ml;
   }
 
   /* 영양제 목록 정리 — 저장된 값이 없을 때만 기본 5종을 넣는다(사용자가 다 지운 빈 목록은 유지) */
@@ -174,14 +198,16 @@
   function buildQuickButtons() {
     el.qgrid.innerHTML = '';
     PRESETS.forEach(function (p) {
+      var ml = mlOf(p);
       var b = document.createElement('button');
-      b.className = 'qbtn' + (p.ml >= 250 ? ' big' : '');
-      b.setAttribute('data-ml', p.ml);
-      b.setAttribute('aria-label', p.label + ' ' + p.ml + 'ml 기록');
+      b.className = 'qbtn' + (ml >= 250 ? ' big' : '');
+      b.setAttribute('data-ml', ml);
+      b.setAttribute('data-pid', p.id);
+      b.setAttribute('aria-label', p.label + ' ' + ml + 'ml 기록');
       b.innerHTML = '<span class="qe">' + p.emoji + '</span>' +
         '<span class="qt"><span class="ql">' + p.label + '</span>' +
-        '<span class="qm">' + p.ml + 'ml</span></span>';
-      b.addEventListener('click', function () { addWater(p.ml, p.emoji, p.label); });
+        '<span class="qm">' + ml + 'ml</span></span>';
+      b.addEventListener('click', function () { addWater(ml, p.emoji, p.label); });
       el.qgrid.appendChild(b);
     });
   }
@@ -212,7 +238,7 @@
     }
 
     el.streakChip.textContent = '🔥 ' + currentStreak() + '일 연속';
-    el.dropChip.textContent = '💧 ' + Math.round(total / 250) + '잔';
+    el.dropChip.textContent = '💧 ' + list.length + '잔';
     el.todayCount.textContent = list.length + '잔';
 
     renderSupps();
@@ -243,7 +269,7 @@
     row.className = 'trow';
     var em = document.createElement('span');
     em.className = 'tem';
-    em.textContent = emojiFor(e.ml);
+    em.textContent = e.em || emojiFor(e.ml);
     var mid = document.createElement('div');
     mid.className = 'tmid';
     var ml = document.createElement('span');
@@ -268,7 +294,7 @@
     var d = dayOf(k);
     if (!d) { d = { g: state.goal, e: [] }; state.days[k] = d; }
     var before = totalOf(k);
-    var entry = { t: Date.now(), ml: ml };
+    var entry = { t: Date.now(), ml: ml, em: emoji || emojiFor(ml) };
     d.e.push(entry);
     lastAction = { kind: 'add', key: k, entry: entry };
     var after = before + ml;
@@ -564,8 +590,18 @@
     setEl.range.value = state.goal;
     setEl.big.textContent = fmtNum(state.goal);
     syncGoalChips(state.goal);
+    fillPresetInputs();
     openSheet('sheetSet');
   });
+
+  /* 빠른 버튼 용량 입력칸 — PRESETS 순서대로 채운다 */
+  function presetInputOf(id) { return document.getElementById('pm-' + id); }
+  function fillPresetInputs() {
+    PRESETS.forEach(function (p) {
+      var inp = presetInputOf(p.id);
+      if (inp) inp.value = mlOf(p);
+    });
+  }
 
   function syncGoalChips(v) {
     Array.prototype.forEach.call(setEl.chips.children, function (b) {
@@ -592,11 +628,26 @@
     var k = todayKey();
     var d = dayOf(k);
     if (d) d.g = v;
+
+    /* 빠른 버튼 용량 저장 — 비었거나 이상한 값은 기본값으로 돌린다 */
+    var next = {};
+    var changed = false;
+    PRESETS.forEach(function (p) {
+      var inp = presetInputOf(p.id);
+      var pm = clampMl(Number(inp && inp.value)) || p.ml;
+      next[p.id] = pm;
+      if (pm !== mlOf(p)) changed = true;
+    });
+    state.presets = next;
+
     save();
+    if (changed) buildQuickButtons();
     renderToday();
     renderCal();
     closeSheet('sheetSet');
-    toast('하루 목표를 ' + fmtNum(v) + 'ml로 정했어요');
+    toast(changed
+      ? '하루 목표 ' + fmtNum(v) + 'ml · 버튼 용량을 바꿨어요'
+      : '하루 목표를 ' + fmtNum(v) + 'ml로 정했어요');
   });
 
   document.getElementById('btnClearToday').addEventListener('click', function () {
