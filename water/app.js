@@ -24,16 +24,74 @@
   function load() {
     try {
       var raw = localStorage.getItem(KEY);
-      if (!raw) return { goal: DEFAULT_GOAL, days: {} };
+      if (!raw) return { goal: DEFAULT_GOAL, days: {}, supps: defaultSupps() };
       var o = JSON.parse(raw);
-      if (!o || typeof o !== 'object') return { goal: DEFAULT_GOAL, days: {} };
+      if (!o || typeof o !== 'object') return { goal: DEFAULT_GOAL, days: {}, supps: defaultSupps() };
       return {
         goal: clampGoal(Number(o.goal) || DEFAULT_GOAL),
-        days: (o.days && typeof o.days === 'object') ? o.days : {}
+        days: (o.days && typeof o.days === 'object') ? o.days : {},
+        supps: readSupps(o.supps)
       };
     } catch (e) {
-      return { goal: DEFAULT_GOAL, days: {} };
+      return { goal: DEFAULT_GOAL, days: {}, supps: defaultSupps() };
     }
+  }
+
+  /* 영양제 목록 정리 — 저장된 값이 없을 때만 기본 5종을 넣는다(사용자가 다 지운 빈 목록은 유지) */
+  function readSupps(raw) {
+    if (!Array.isArray(raw)) return defaultSupps();
+    var seen = {};
+    var list = raw.filter(function (x) {
+      return x && typeof x === 'object' && typeof x.name === 'string' && x.name.trim();
+    }).map(function (x) {
+      var id = String(x.id || newId());
+      if (seen[id]) id = newId();
+      seen[id] = 1;
+      return {
+        id: id,
+        emoji: String(x.emoji || '💊'),
+        name: String(x.name).trim().slice(0, 20),
+        time: /^\d{1,2}:\d{2}$/.test(String(x.time || '')) ? padTime(x.time) : '',
+        meal: String(x.meal || '').slice(0, 10)
+      };
+    });
+
+    /* 이전 버전(시간대 없던 기본 목록)에서 쓰던 기록 승계 */
+    var byName = {};
+    defaultSupps().forEach(function (d) { byName[d.name] = d; });
+    list.forEach(function (s) {
+      if (!s.time && !s.meal && byName[s.name]) {
+        var d = byName[s.name];
+        s.time = d.time; s.meal = d.meal;
+        if (d.emoji) s.emoji = d.emoji;
+      }
+    });
+
+    /* 예전 기본 구성 그대로면 새 기본 목록(8종)으로 올림 */
+    var names = list.map(function (s) { return s.name; }).sort().join('|');
+    var oldSets = [
+      ['락토핏 유산균', '바이텍스', '센트룸 우먼 더블업', '프로메가 오메가3'],
+      ['락토핏 유산균', '바이텍스', '센트룸 우먼 더블업', '프로메가 오메가3', '비타민C 메가도스 3000'],
+      ['락토핏 유산균', '바이텍스', '비타민C 3000 (1차)', '센트룸 우먼 더블업',
+       '프로메가 오메가3', '비타민C 3000 (2차)', '비타민C 3000 (3차)']
+    ];
+    for (var i = 0; i < oldSets.length; i++) {
+      if (list.length === oldSets[i].length && names === oldSets[i].slice().sort().join('|')) return defaultSupps();
+    }
+    return list;
+  }
+
+  function padTime(t) {
+    var p = String(t).replace('.', ':').split(':');
+    var h = Math.max(0, Math.min(23, Number(p[0]) || 0));
+    var m = Math.max(0, Math.min(59, Number(p[1]) || 0));
+    return pad(h) + ':' + pad(m);
+  }
+  /* 카드 옆 시간 태그: '08:30 공복' / 시간이 없으면 '아침 식후' */
+  function suppTag(sp) {
+    if (sp.time && sp.meal) return sp.time + ' ' + sp.meal;
+    if (sp.time) return sp.time;
+    return sp.meal || '';
   }
 
   function save() {
@@ -70,6 +128,7 @@
     if (!d) return null;
     if (Array.isArray(d)) { d = { g: state.goal, e: d }; state.days[key] = d; }  // 옛 형식 대비
     if (!Array.isArray(d.e)) d.e = [];
+    if (!d.s || typeof d.s !== 'object') d.s = {};   // 영양제 체크 { 영양제id: 먹은 시각 }
     if (!d.g) d.g = state.goal;
     return d;
   }
@@ -155,6 +214,8 @@
     el.streakChip.textContent = '🔥 ' + currentStreak() + '일 연속';
     el.dropChip.textContent = '💧 ' + Math.round(total / 250) + '잔';
     el.todayCount.textContent = list.length + '잔';
+
+    renderSupps();
 
     /* 타임라인 */
     el.timeline.innerHTML = '';
@@ -354,8 +415,10 @@
         var c = document.createElement('button');
         var lvl = !has ? 'l0' : (pct >= 100 ? 'l3' : (pct >= 50 ? 'l2' : 'l1'));
         c.className = 'cell ' + lvl + (key === tk ? ' today' : '') + (key === selectedKey ? ' sel' : '');
-        c.setAttribute('aria-label', (m + 1) + '월 ' + day + '일 ' + (has ? fmtNum(totalOf(key)) + 'ml, ' + pct + '%' : '기록 없음'));
-        c.innerHTML = '<span class="dnum">' + day + '</span>';
+        c.innerHTML = '<span class="dnum">' + day + '</span>' +
+          (suppTakenCount(key) > 0 ? '<i class="supdot"></i>' : '');
+        c.setAttribute('aria-label', (m + 1) + '월 ' + day + '일 ' + (has ? fmtNum(totalOf(key)) + 'ml, ' + pct + '%' : '물 기록 없음') +
+          (state.supps.length ? ', 영양제 ' + suppTakenCount(key) + '/' + state.supps.length : ''));
         c.addEventListener('click', function () {
           selectedKey = key;
           renderCal();
@@ -393,16 +456,56 @@
     if (!list.length) {
       var e = document.createElement('div');
       e.className = 'empty';
-      e.innerHTML = '<b>이 날은 기록이 없어요</b><span>물을 마신 날은 달력에<br>파란색으로 표시돼요</span>';
+      e.innerHTML = '<b>이 날은 물 기록이 없어요</b><span>물을 마신 날은 달력에<br>파란색으로 표시돼요</span>';
       cal.detail.appendChild(e);
-      return;
+    } else {
+      var wrap = document.createElement('div');
+      wrap.className = 'timeline';
+      list.slice().reverse().forEach(function (en) {
+        wrap.appendChild(rowFor(en, key));
+      });
+      cal.detail.appendChild(wrap);
     }
-    var wrap = document.createElement('div');
-    wrap.className = 'timeline';
-    list.slice().reverse().forEach(function (en) {
-      wrap.appendChild(rowFor(en, key));
+
+    /* 그날 먹은 영양제 */
+    cal.detail.appendChild(suppBlock(key));
+  }
+
+  function suppBlock(key) {
+    var taken = suppTakenOf(key);
+    var box = document.createElement('div');
+    box.className = 'daysup';
+    box.id = 'daySupp';
+
+    var head = document.createElement('div');
+    head.className = 'daysuphead';
+    head.innerHTML = '<span>💊 영양제</span><b>' + suppTakenCount(key) + '/' + state.supps.length + '</b>';
+    box.appendChild(head);
+
+    var chips = document.createElement('div');
+    chips.className = 'supchips';
+    if (!state.supps.length) {
+      var none = document.createElement('span');
+      none.className = 'supchip';
+      none.textContent = '등록된 영양제가 없어요';
+      chips.appendChild(none);
+    }
+    state.supps.forEach(function (sp) {
+      var t = taken[sp.id];
+      var c = document.createElement('span');
+      c.className = 'supchip' + (t ? ' on' : '');
+      c.setAttribute('data-sup', sp.id);
+      c.textContent = sp.emoji + ' ' + sp.name;
+      if (t) {
+        var ct = document.createElement('span');
+        ct.className = 'ct';
+        ct.textContent = fmtTime(t);
+        c.appendChild(ct);
+      }
+      chips.appendChild(c);
     });
-    cal.detail.appendChild(wrap);
+    box.appendChild(chips);
+    return box;
   }
 
   cal.prev.addEventListener('click', function () {
@@ -570,6 +673,252 @@
     if (!document.hidden) refreshIfNewDay();
   });
   window.addEventListener('focus', refreshIfNewDay);
+
+  /* ───────── 영양제 ───────── */
+  var SUPP_EMOJIS = ['💊', '🦠', '🐟', '🌿', '🥛', '🍊', '☀️', '🌙', '🧴', '🫧'];
+
+  function defaultSupps() {
+    return [
+      { id: 's_lacto',   emoji: '🦠', name: '락토핏 유산균',          time: '08:30', meal: '공복' },
+      { id: 's_bitex',   emoji: '🌿', name: '바이텍스 (1차)',         time: '08:30', meal: '공복' },
+      { id: 's_vitc1',   emoji: '🍋', name: '비타민C 3000 (1차)',      time: '',      meal: '아침 식후' },
+      { id: 's_centrum', emoji: '💊', name: '센트룸 우먼 더블업',       time: '13:00', meal: '식후' },
+      { id: 's_omega',   emoji: '🐟', name: '프로메가 오메가3',         time: '13:00', meal: '식후' },
+      { id: 's_vitc2',   emoji: '🍋', name: '비타민C 3000 (2차)',      time: '13:00', meal: '식후' },
+      { id: 's_bitex2',  emoji: '🌿', name: '바이텍스 (2차)',         time: '19:00', meal: '저녁' },
+      { id: 's_vitc3',   emoji: '🍋', name: '비타민C 3000 (3차)',      time: '19:00', meal: '식후' }
+    ];
+  }
+  function newId() { return 's_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  function suppTakenOf(key) {
+    var d = dayOf(key);
+    return (d && d.s) ? d.s : {};
+  }
+  function suppTakenCount(key) {
+    var taken = suppTakenOf(key), n = 0;
+    state.supps.forEach(function (sp) { if (taken[sp.id]) n++; });
+    return n;
+  }
+
+  var sup = {
+    list: document.getElementById('suppList'),
+    count: document.getElementById('suppCount'),
+    addBtn: document.getElementById('btnSuppAdd'),
+    title: document.getElementById('suppSheetTitle'),
+    name: document.getElementById('suppName'),
+    emojiBox: document.getElementById('suppEmoji'),
+    saveBtn: document.getElementById('btnSuppSave'),
+    delBtn: document.getElementById('btnSuppDelete'),
+    timeEl: document.getElementById('suppTime'),
+    mealBox: document.getElementById('suppMeal')
+  };
+  var suppDraft = { id: null, emoji: SUPP_EMOJIS[0], time: '', meal: '' };
+  var MEAL_OPTS = ['공복', '식전', '식후', '취침 전'];
+
+  function renderSupps() {
+    var k = todayKey();
+    var taken = suppTakenOf(k);
+    sup.list.innerHTML = '';
+
+    if (!state.supps.length) {
+      var empty = document.createElement('div');
+      empty.className = 'supempty';
+      empty.textContent = '아래 ＋ 영양제 추가를 눌러 먹는 영양제를 등록해 보세요';
+      sup.list.appendChild(empty);
+    }
+
+    /* 목록 순서 = 등록 순서(기본 7종은 시간대 순으로 넣어 둠) */
+    state.supps.forEach(function (sp) {
+      var t = taken[sp.id];
+      var tag = suppTag(sp);
+      var row = document.createElement('div');
+      row.className = 'suprow';
+      row.setAttribute('data-sup', sp.id);
+
+      var main = document.createElement('button');
+      main.type = 'button';
+      main.className = 'supmain' + (t ? ' on' : '');
+      main.setAttribute('aria-pressed', t ? 'true' : 'false');
+      main.setAttribute('aria-label', sp.name + (tag ? ' (' + tag + ')' : '') +
+        (t ? ', ' + fmtTime(t) + ' 복용 완료. 누르면 취소' : ', 먹었어요로 표시'));
+      main.innerHTML =
+        '<span class="semoji">' + sp.emoji + '</span>' +
+        '<span class="stxt"><span class="sname">' + esc(sp.name) + '</span>' +
+        '<span class="ssub">' +
+          (tag ? '<span class="stag">' + esc(tag) + '</span>' : '') +
+          '<span class="stime">' + (t ? fmtTime(t) + ' 먹었어요' : '아직 안 먹었어요') + '</span>' +
+        '</span></span>' +
+        '<span class="scheck">✓</span>';
+      main.addEventListener('click', function () { toggleSupp(sp.id); });
+
+      var ed = document.createElement('button');
+      ed.type = 'button';
+      ed.className = 'supedit';
+      ed.setAttribute('aria-label', sp.name + ' 편집하기');
+      ed.textContent = '✎';
+      ed.addEventListener('click', function () { openSuppSheet(sp.id); });
+
+      row.appendChild(main);
+      row.appendChild(ed);
+      sup.list.appendChild(row);
+    });
+
+    var n = suppTakenCount(k);
+    sup.count.textContent = n + '/' + state.supps.length;
+    sup.count.classList.toggle('alldone', state.supps.length > 0 && n === state.supps.length);
+  }
+
+  function toggleSupp(id) {
+    var sp = null;
+    for (var i = 0; i < state.supps.length; i++) { if (state.supps[i].id === id) { sp = state.supps[i]; break; } }
+    if (!sp) return;
+
+    var k = todayKey();
+    var d = dayOf(k);
+    if (!d) { d = { g: state.goal, e: [], s: {} }; state.days[k] = d; }
+    if (!d.s) d.s = {};
+
+    if (d.s[id]) {
+      delete d.s[id];
+      toast(sp.emoji + ' ' + sp.name + ' 체크를 풀었어요');
+    } else {
+      d.s[id] = Date.now();
+      var n = suppTakenCount(k);
+      if (state.supps.length > 0 && n === state.supps.length) toast('🎉 오늘 영양제 ' + n + '개 다 챙겼어요!');
+      else toast(sp.emoji + ' ' + sp.name + ' ' + fmtTime(d.s[id]) + ' 완료!');
+    }
+
+    save();
+    renderSupps();
+    if (selectedKey === k) renderCal();
+  }
+
+  function openSuppSheet(id) {
+    var sp = null;
+    if (id) {
+      for (var i = 0; i < state.supps.length; i++) { if (state.supps[i].id === id) { sp = state.supps[i]; break; } }
+    }
+    suppDraft = {
+      id: sp ? sp.id : null,
+      emoji: sp ? sp.emoji : SUPP_EMOJIS[0],
+      time: sp ? (sp.time || '') : '',
+      meal: sp ? (sp.meal || '') : ''
+    };
+    sup.title.textContent = sp ? '✎ 영양제 편집' : '💊 영양제 추가';
+    sup.name.value = sp ? sp.name : '';
+    sup.timeEl.value = suppDraft.time;
+    sup.saveBtn.textContent = sp ? '저장하기' : '추가하기';
+    sup.delBtn.hidden = !sp;
+    buildEmojiChips(suppDraft.emoji);
+    buildMealChips(suppDraft.meal);
+    openSheet('sheetSupp');
+    if (!sp) setTimeout(function () { try { sup.name.focus(); } catch (e) {} }, 320);
+  }
+
+  function buildMealChips(sel) {
+    sup.mealBox.innerHTML = '';
+    var opts = ['', '공복', '식전', '식후', '취침 전'];
+    if (sel && opts.indexOf(sel) < 0) opts.push(sel);
+    opts.forEach(function (m) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = m === sel ? 'on' : '';
+      b.setAttribute('data-meal', m);
+      b.textContent = m || '없음';
+      b.addEventListener('click', function () {
+        suppDraft.meal = m;
+        Array.prototype.forEach.call(sup.mealBox.children, function (x) {
+          x.classList.toggle('on', x === b);
+        });
+      });
+      sup.mealBox.appendChild(b);
+    });
+  }
+
+  function buildEmojiChips(sel) {
+    sup.emojiBox.innerHTML = '';
+    var list = SUPP_EMOJIS.slice();
+    if (sel && list.indexOf(sel) < 0) list.unshift(sel);
+    list.forEach(function (em) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = em === sel ? 'on' : '';
+      b.setAttribute('data-emoji', em);
+      b.setAttribute('aria-label', em + ' 아이콘');
+      b.textContent = em;
+      b.addEventListener('click', function () {
+        suppDraft.emoji = em;
+        Array.prototype.forEach.call(sup.emojiBox.children, function (x) {
+          x.classList.toggle('on', x === b);
+        });
+      });
+      sup.emojiBox.appendChild(b);
+    });
+  }
+
+  sup.addBtn.addEventListener('click', function () { openSuppSheet(null); });
+
+  sup.name.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') { ev.preventDefault(); sup.saveBtn.click(); }
+  });
+
+  sup.saveBtn.addEventListener('click', function () {
+    var name = (sup.name.value || '').replace(/\s+/g, ' ').trim();
+    if (!name) { toast('영양제 이름을 적어 주세요'); sup.name.focus(); return; }
+    name = name.slice(0, 20);
+    var time = /^\d{1,2}:\d{2}$/.test(sup.timeEl.value || '') ? padTime(sup.timeEl.value) : '';
+    var meal = suppDraft.meal || '';
+
+    if (suppDraft.id) {
+      for (var i = 0; i < state.supps.length; i++) {
+        if (state.supps[i].id === suppDraft.id) {
+          state.supps[i].name = name;
+          state.supps[i].emoji = suppDraft.emoji;
+          state.supps[i].time = time;
+          state.supps[i].meal = meal;
+          break;
+        }
+      }
+      toast('영양제를 저장했어요');
+    } else {
+      var dup = state.supps.some(function (x) { return x.name === name; });
+      if (dup) { toast('이미 목록에 있는 영양제에요'); return; }
+      state.supps.push({ id: newId(), emoji: suppDraft.emoji, name: name, time: time, meal: meal });
+      toast('영양제를 추가했어요');
+    }
+
+    save();
+    closeSheet('sheetSupp');
+    renderSupps();
+    renderCal();
+  });
+
+  sup.delBtn.addEventListener('click', function () {
+    var id = suppDraft.id;
+    if (!id) return;
+    var sp = null;
+    for (var i = 0; i < state.supps.length; i++) { if (state.supps[i].id === id) { sp = state.supps[i]; break; } }
+    if (!sp) return;
+    if (!window.confirm('\'' + sp.name + '\' 영양제를 목록에서 지울까요?\n이 영양제의 복용 기록도 함께 지워져요.')) return;
+
+    state.supps = state.supps.filter(function (x) { return x.id !== id; });
+    Object.keys(state.days).forEach(function (k) {
+      var d = state.days[k];
+      if (d && d.s) delete d.s[id];
+    });
+
+    save();
+    closeSheet('sheetSupp');
+    renderSupps();
+    renderCal();
+    toast('영양제를 목록에서 지웠어요');
+  });
 
   /* ───────── 시작 ───────── */
   buildQuickButtons();

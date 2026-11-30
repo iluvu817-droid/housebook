@@ -417,6 +417,107 @@ input[type=range]::-moz-range-thumb{width:25px;height:25px;border:0;border-radiu
   100%{transform:translateY(320px) rotate(220deg) scale(1);opacity:0;}
 }
 
+/* ───────── 오늘의 영양제 ───────── */
+.suppcard{
+  margin-top:12px;background:#fff;border-radius:24px;padding:13px 13px 11px;
+  box-shadow:0 8px 22px -16px rgba(23,113,150,.55), 0 1px 3px rgba(23,113,150,.05);
+}
+.suphead{display:flex;align-items:center;justify-content:space-between;padding:0 3px 8px;}
+.suphead h2{font-family:'Jua',sans-serif;font-size:15.5px;font-weight:400;margin:0;color:#17506A;}
+.supcount{
+  font-size:11.5px;font-weight:800;color:#B98A2E;background:#FFF6E4;
+  border-radius:999px;padding:4px 9px;transition:background .2s,color .2s;
+}
+.supcount.alldone{color:#fff;background:linear-gradient(160deg,#FFC85C,#EE9E22);}
+.suplist{display:flex;flex-direction:column;gap:6px;}
+.suprow{display:flex;align-items:center;gap:6px;}
+.supmain{
+  flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:10px;
+  background:#F7FCFE;border:1.5px solid #E7F4FB;border-radius:16px;
+  padding:10px 11px;text-align:left;
+  transition:background .18s,border-color .18s,transform .08s;
+}
+.supmain:active{transform:scale(.99);}
+.supmain .semoji{font-size:19px;flex:0 0 auto;width:24px;text-align:center;filter:grayscale(.6);opacity:.72;transition:.18s;}
+.supmain .stxt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.supmain .sname{font-size:13.5px;font-weight:800;color:#3D7C97;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.supmain .ssub{display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden;}
+.supmain .stag{
+  flex:0 0 auto;font-size:10px;font-weight:800;color:#3E8FB0;background:#EAF7FD;
+  border-radius:6px;padding:1.5px 5px;letter-spacing:-.1px;white-space:nowrap;
+}
+.supmain.on .stag{color:#B07A16;background:#FFF0CF;}
+.supmain .stime{font-size:11px;font-weight:600;color:#A6C3D0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.supmain .scheck{
+  flex:0 0 auto;width:24px;height:24px;border-radius:50%;
+  background:#fff;box-shadow:inset 0 0 0 1.5px #D3EAF5;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800;color:transparent;transition:.18s;
+}
+.supmain.on{background:linear-gradient(180deg,#FFFAEF,#FFF3DA);border-color:#FFE0A6;}
+.supmain.on .semoji{filter:none;opacity:1;}
+.supmain.on .sname{color:#8A5F17;}
+.supmain.on .stime{color:#C39A4B;}
+.supmain.on .scheck{background:linear-gradient(180deg,#FFC85C,#F0A226);box-shadow:none;color:#fff;}
+.supedit{
+  flex:0 0 auto;width:32px;height:32px;border-radius:11px;background:#F4FAFD;color:#9FBECD;
+  font-size:13px;display:flex;align-items:center;justify-content:center;
+}
+.supedit:active{background:#E6F3FA;color:#5E95AC;}
+.suppadd{
+  width:100%;margin-top:8px;padding:10px;border-radius:14px;
+  border:1.5px dashed #CDE8F4;color:#57A0BC;font-size:12.5px;font-weight:800;background:#FAFDFF;
+}
+.suppadd:active{background:#F1FAFE;}
+.supempty{padding:13px 8px;text-align:center;font-size:12px;color:#93B5C5;line-height:1.5;}
+
+/* 달력 셀 — 영양제 표시 점 */
+.cell .supdot{
+  position:absolute;bottom:4px;left:50%;transform:translateX(-50%);
+  width:4px;height:4px;border-radius:50%;background:#F0A226;
+}
+.cell.l3 .supdot{background:#FFD37A;}
+
+/* 달력 상세 — 그날 영양제 */
+.daysup{
+  margin-top:8px;background:#fff;border-radius:18px;padding:12px 13px;
+  box-shadow:0 6px 16px -14px rgba(23,113,150,.7);
+}
+.daysuphead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.daysuphead span{font-family:'Jua',sans-serif;font-size:14.5px;color:#17506A;}
+.daysuphead b{font-size:11.5px;font-weight:800;color:#B98A2E;background:#FFF6E4;border-radius:999px;padding:3px 8px;}
+.supchips{display:flex;flex-wrap:wrap;gap:5px;}
+.supchip{
+  font-size:11.5px;font-weight:700;color:#A7C1CE;background:#F4FAFD;
+  border-radius:999px;padding:5px 9px;
+}
+.supchip.on{color:#8A5F17;background:#FFF3DA;}
+.supchip .ct{font-size:10.5px;font-weight:700;color:#C3A163;margin-left:4px;}
+
+/* 영양제 추가/편집 시트 */
+.flabel{display:block;font-size:11.5px;font-weight:800;color:#7FA6B7;margin:11px 2px 6px;}
+.finput{
+  width:100%;font-family:inherit;font-size:14.5px;font-weight:700;color:#14506A;
+  background:#F4FAFD;border:1.5px solid #E1F0F8;border-radius:14px;padding:12px 13px;
+}
+.finput:focus{outline:none;border-color:#8FD6F0;background:#fff;}
+.finput::placeholder{color:#AEC9D6;font-weight:600;}
+.emojichips{display:flex;flex-wrap:wrap;gap:6px;}
+.emojichips button{
+  width:40px;height:40px;border-radius:13px;background:#F4FAFD;font-size:19px;
+  display:flex;align-items:center;justify-content:center;transition:.15s;
+}
+.emojichips button.on{background:#FFF3DA;box-shadow:inset 0 0 0 1.5px #FFC85C;}
+.timerow{display:flex;align-items:center;gap:8px;}
+.finput-time{flex:0 0 auto;width:136px;text-align:center;}
+.timehint{font-size:11px;color:#A6C3D0;font-weight:700;}
+.mealchips{display:flex;flex-wrap:wrap;gap:6px;}
+.mealchips button{
+  padding:9px 12px;border-radius:12px;background:#F4FAFD;
+  font-size:12px;font-weight:800;color:#4C93B0;transition:.15s;
+}
+.mealchips button.on{background:#1E97C9;color:#fff;box-shadow:0 4px 10px -6px rgba(27,143,192,.9);}
+
 @media (max-height:700px){
   .gauge{height:224px;}
   .pct{font-size:46px;}

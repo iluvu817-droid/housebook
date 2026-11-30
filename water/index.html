@@ -91,6 +91,15 @@
         </div>
       </div>
 
+      <div class="suppcard" id="suppCard">
+        <div class="suphead">
+          <h2>💊 오늘의 영양제</h2>
+          <span class="supcount" id="suppCount">0/4</span>
+        </div>
+        <div class="suplist" id="suppList"></div>
+        <button class="suppadd" id="btnSuppAdd" type="button">＋ 영양제 추가</button>
+      </div>
+
       <div class="secttl">
         <h2>오늘의 기록</h2>
         <span class="count" id="todayCount">0잔</span>
@@ -230,6 +239,36 @@
     </div>
     <div class="pfoot">
       <button class="primarybtn" data-close="sheetAlarm">확인했어요</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 영양제 추가/편집 ══════════ -->
+<div class="sheet" id="sheetSupp" hidden>
+  <div class="backdrop" data-close="sheetSupp"></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="suppSheetTitle">
+    <div class="phead">
+      <h3 id="suppSheetTitle">💊 영양제 추가</h3>
+      <button class="pclose" data-close="sheetSupp" aria-label="닫기">✕</button>
+    </div>
+    <div class="pbody">
+      <label class="flabel" for="suppName">영양제 이름</label>
+      <input class="finput" id="suppName" type="text" maxlength="20" placeholder="예: 오메가3" autocomplete="off" enterkeyhint="done">
+      <div class="flabel">복용 시간 (선택)</div>
+      <div class="timerow">
+        <input class="finput finput-time" id="suppTime" type="time" step="60" aria-label="복용 시간">
+        <span class="timehint">예: 08:30</span>
+      </div>
+      <div class="flabel">식사 기준</div>
+      <div class="mealchips" id="suppMeal"></div>
+      <div class="flabel">아이콘</div>
+      <div class="emojichips" id="suppEmoji"></div>
+      <div class="pdivider"></div>
+      <button class="dangerbtn" id="btnSuppDelete" type="button" hidden>이 영양제 삭제</button>
+      <div class="phint">터치 한 번으로 오늘 먹은 영양제를 체크해요. 체크한 기록은 달력에서 날짜별로 볼 수 있어요.</div>
+    </div>
+    <div class="pfoot">
+      <button class="primarybtn" id="btnSuppSave">추가하기</button>
     </div>
   </div>
 </div>
