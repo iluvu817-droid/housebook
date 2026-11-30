@@ -2,7 +2,7 @@
  * 앱 껍데기(HTML/CSS/JS/아이콘)만 캐시하고, 구글시트(Apps Script) 요청은 절대 캐시하지 않는다.
  * 파일을 고치면 CACHE 버전을 올리면 새로 받는다.
  */
-const CACHE = 'housebook-v2.1.3';
+const CACHE = 'housebook-v2.1.4';
 const ASSETS = [
   './',
   './index.html',
@@ -15,10 +15,19 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (e) => {
+  // 캐시 버전을 올렸을 때는 브라우저 HTTP 캐시를 건너뛰고 새 파일을 받는다
   e.waitUntil(
     caches
       .open(CACHE)
-      .then((c) => c.addAll(ASSETS).catch(() => {}))
+      .then((c) =>
+        Promise.all(
+          ASSETS.map((u) =>
+            fetch(new Request(u, { cache: 'reload' }))
+              .then((res) => (res && res.ok ? c.put(u, res) : null))
+              .catch(() => null)
+          )
+        )
+      )
       .then(() => self.skipWaiting())
   );
 });
