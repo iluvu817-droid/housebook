@@ -1067,6 +1067,348 @@
     required: ['name', 'kcal', 'carbs', 'protein', 'fat', 'comment']
   };
 
+  /* ───────── 글(텍스트)로 먹은 음식 → 칼로리·탄단지 ───────── */
+  var AI_TEXT_PROMPT = [
+    '너는 한국 음식 영양소를 추정하는 도우미야.',
+    '사용자가 먹은 음식을 글로 적었어. 적힌 음식과 양(수량·단위·반 공기 같은 표현)을 그대로 반영해 칼로리와 탄단지를 추정해.',
+    '여러 음식이면 각각의 양을 따로 계산해 모두 합한 값을 내고, name에는 "현미밥 반 공기 + 삶은 달걀 2개"처럼 짧게 이어 붙여.',
+    '칼로리는 정수로. 탄단지는 소수 첫째 자리까지 써도 돼(예: 0.5). 모르면 한국 음식의 일반적인 값으로 합리적으로 추정해.',
+    'comment는 한국어 한 줄, 40자 이내로 무엇을 어떻게 계산했는지 적어.'
+  ].join('\n');
+
+  /* 내장 음식 사전 — [이름, 별칭(쉼표), 1인분 양(g), kcal, 탄수화물, 단백질, 지방]
+     1인분 양(g)은 '100g' 처럼 무게로 적었을 때 환산하는 데 쓴다.
+     값은 한국영양학회·식약처의 일반적인 1인분 기준을 반올림한 근사치다. */
+  var FOOD_ROWS = [
+    /* 밥·곡류 */
+    ['쌀밥', '흰쌀밥,공기밥,밥', 200, 300, 65.4, 5.4, 0.6],
+    ['현미밥', '현미 공기,현미', 200, 290, 61.5, 5.6, 1.6],
+    ['잡곡밥', '잡곡 공기', 200, 300, 63.0, 6.0, 1.5],
+    ['보리밥', '', 200, 280, 60.0, 6.0, 1.0],
+    ['흰죽', '쌀죽', 300, 150, 32.0, 3.0, 0.3],
+    ['전복죽', '', 300, 250, 45.0, 7.0, 4.0],
+    ['야채죽', '채소죽', 300, 190, 38.0, 4.5, 2.0],
+    ['김밥', '', 250, 430, 65.0, 12.0, 12.0],
+    ['삼각김밥', '', 110, 190, 38.0, 4.0, 2.0],
+    ['주먹밥', '', 100, 180, 36.0, 4.0, 2.0],
+    ['볶음밥', '', 300, 550, 80.0, 14.0, 18.0],
+    ['김치볶음밥', '', 300, 520, 75.0, 12.0, 17.0],
+    ['비빔밥', '', 450, 600, 95.0, 18.0, 16.0],
+    ['오므라이스', '오믈렛라이스', 400, 700, 90.0, 20.0, 25.0],
+    ['카레라이스', '카레밥,카레', 400, 650, 95.0, 18.0, 22.0],
+    ['짜장밥', '', 450, 700, 110.0, 18.0, 20.0],
+    ['덮밥', '', 400, 650, 95.0, 22.0, 20.0],
+    ['식빵', '흰빵,빵,토스트', 35, 95, 17.5, 3.0, 1.2],
+    ['통밀식빵', '통밀빵', 35, 85, 15.0, 4.0, 1.0],
+    ['베이글', '', 100, 270, 53.0, 10.0, 1.5],
+    ['크루아상', '크로와상', 65, 230, 26.0, 5.0, 12.0],
+    ['바게트', '', 50, 135, 27.0, 4.0, 0.7],
+    ['모닝빵', '', 30, 90, 16.0, 2.5, 2.0],
+    ['오트밀', '귀리', 40, 150, 27.0, 5.0, 3.0],
+    ['시리얼', '콘플레이크', 40, 160, 32.0, 3.0, 2.0],
+    ['그래놀라', '', 50, 220, 32.0, 5.0, 8.0],
+    /* 면 */
+    ['라면', '라면사리', 120, 500, 79.0, 10.0, 17.0],
+    ['짬뽕', '', 700, 680, 95.0, 25.0, 20.0],
+    ['우동', '', 600, 470, 80.0, 14.0, 8.0],
+    ['잔치국수', '국수', 500, 400, 75.0, 12.0, 5.0],
+    ['비빔국수', '', 400, 480, 80.0, 12.0, 8.0],
+    ['파스타', '스파게티', 350, 600, 80.0, 20.0, 20.0],
+    ['냉면', '물냉면', 550, 550, 100.0, 18.0, 6.0],
+    ['비빔냉면', '', 450, 600, 105.0, 18.0, 8.0],
+    ['막국수', '', 450, 480, 85.0, 14.0, 8.0],
+    ['칼국수', '', 600, 480, 85.0, 15.0, 7.0],
+    ['쫄면', '', 400, 520, 95.0, 12.0, 8.0],
+    ['당면', '잡채면', 200, 380, 85.0, 1.0, 1.0],
+    ['쌀국수', '베트남쌀국수', 600, 450, 70.0, 20.0, 8.0],
+    ['메밀국수', '소바', 400, 380, 72.0, 14.0, 4.0],
+    ['짜장면', '자장면', 650, 780, 120.0, 25.0, 22.0],
+    ['짜파게티', '', 250, 610, 95.0, 13.0, 20.0],
+    ['비빔면', '', 150, 430, 70.0, 9.0, 13.0],
+    ['콩국수', '', 600, 520, 60.0, 25.0, 20.0],
+    ['김치전', '', 150, 350, 45.0, 10.0, 14.0],
+    ['계란말이', '', 100, 150, 3.0, 11.0, 11.0],
+    ['어묵국', '오뎅국', 300, 90, 8.0, 7.0, 3.0],
+    ['떡국떡', '', 100, 230, 50.0, 4.0, 0.5],
+    /* 국·찌개 */
+    ['김치찌개', '김치 찌개', 300, 200, 8.0, 15.0, 12.0],
+    ['된장찌개', '된장 찌개', 300, 170, 12.0, 12.0, 8.0],
+    ['순두부찌개', '순두부 찌개', 400, 280, 14.0, 20.0, 15.0],
+    ['부대찌개', '부대 찌개', 400, 450, 25.0, 22.0, 28.0],
+    ['청국장찌개', '청국장', 300, 200, 13.0, 14.0, 9.0],
+    ['동태찌개', '동태 찌개', 400, 200, 10.0, 22.0, 8.0],
+    ['미역국', '미역 국', 300, 90, 5.0, 6.0, 5.0],
+    ['북엇국', '북어국', 300, 100, 4.0, 10.0, 3.0],
+    ['콩나물국', '콩나물 국', 300, 40, 3.0, 3.0, 1.5],
+    ['육개장', '', 400, 300, 15.0, 22.0, 16.0],
+    ['갈비탕', '', 600, 450, 20.0, 30.0, 26.0],
+    ['설렁탕', '', 600, 400, 10.0, 30.0, 25.0],
+    ['곰탕', '', 600, 380, 8.0, 28.0, 24.0],
+    ['삼계탕', '', 800, 800, 40.0, 70.0, 40.0],
+    ['감자탕', '뼈다귀해장국', 500, 550, 30.0, 40.0, 30.0],
+    ['닭곰탕', '', 500, 350, 12.0, 28.0, 20.0],
+    ['추어탕', '', 400, 300, 15.0, 25.0, 14.0],
+    ['해장국', '', 600, 400, 20.0, 28.0, 22.0],
+    ['크림수프', '크림스프', 250, 180, 15.0, 5.0, 10.0],
+    ['토마토수프', '토마토스프', 250, 120, 18.0, 3.0, 4.0],
+    ['떡국', '', 500, 450, 75.0, 15.0, 8.0],
+    ['만둣국', '만두국', 500, 430, 55.0, 20.0, 12.0],
+    ['계란국', '계란탕', 300, 70, 3.0, 6.0, 4.0],
+    /* 고기·생선·계란·두부 */
+    ['삼겹살', '삼겹', 200, 660, 0.0, 33.0, 58.0],
+    ['목살', '돼지목살', 200, 480, 0.0, 40.0, 34.0],
+    ['소고기등심', '등심,소고기', 200, 500, 0.0, 50.0, 30.0],
+    ['불고기', '소불고기', 200, 400, 18.0, 32.0, 20.0],
+    ['제육볶음', '제육', 200, 380, 15.0, 28.0, 22.0],
+    ['닭갈비', '', 250, 400, 20.0, 32.0, 20.0],
+    ['닭가슴살', '가슴살,닭가슴', 100, 110, 0.0, 23.0, 1.5],
+    ['닭다리살', '닭다리', 100, 180, 0.0, 20.0, 11.0],
+    ['치킨', '후라이드치킨,후라이드', 100, 270, 12.0, 20.0, 16.0],
+    ['양념치킨', '', 100, 290, 20.0, 19.0, 15.0],
+    ['닭강정', '', 100, 280, 25.0, 18.0, 14.0],
+    ['돈가스', '돈까스', 150, 450, 35.0, 22.0, 25.0],
+    ['탕수육', '', 200, 500, 55.0, 20.0, 22.0],
+    ['햄버거', '버거', 200, 500, 45.0, 25.0, 25.0],
+    ['소시지', '', 40, 110, 1.0, 5.0, 9.0],
+    ['베이컨', '', 15, 60, 0.0, 3.0, 5.0],
+    ['스테이크', '', 200, 500, 0.0, 50.0, 32.0],
+    ['연어', '훈제연어', 100, 200, 0.0, 20.0, 13.0],
+    ['고등어', '고등어구이', 100, 200, 0.0, 20.0, 13.0],
+    ['갈치', '', 100, 150, 0.0, 18.0, 8.0],
+    ['조기', '굴비', 100, 180, 0.0, 19.0, 11.0],
+    ['참치', '참치캔', 100, 130, 0.0, 25.0, 3.0],
+    ['오징어', '', 100, 90, 2.0, 16.0, 1.5],
+    ['새우', '', 100, 100, 0.0, 20.0, 1.0],
+    ['회', '사시미', 150, 200, 5.0, 30.0, 6.0],
+    ['계란', '달걀', 60, 78, 0.6, 6.3, 5.3],
+    ['삶은달걀', '삶은 계란,삶은계란,삶은 달걀,삶은달걀,삶은 계란', 60, 78, 0.6, 6.3, 5.3],
+    ['계란후라이', '달걀후라이,계란 프라이,후라이', 60, 90, 0.6, 6.3, 7.0],
+    ['두부', '', 150, 120, 3.0, 12.0, 7.0],
+    ['순두부', '', 200, 90, 3.0, 10.0, 4.0],
+    ['두부김치', '', 250, 300, 10.0, 20.0, 18.0],
+    ['콩자반', '', 50, 120, 12.0, 7.0, 5.0],
+    ['메추리알', '', 50, 80, 2.0, 7.0, 5.0],
+    /* 채소·반찬 */
+    ['김치', '배추김치,포기김치', 50, 15, 1.5, 1.0, 0.3],
+    ['깍두기', '', 50, 20, 2.0, 1.0, 0.3],
+    ['콩나물무침', '콩나물', 100, 40, 4.0, 3.0, 1.5],
+    ['시금치나물', '시금치', 100, 50, 4.0, 3.0, 2.0],
+    ['멸치볶음', '멸치', 30, 70, 8.0, 6.0, 2.0],
+    ['어묵', '오뎅,어묵볶음', 100, 90, 8.0, 6.0, 3.0],
+    ['햄', '', 50, 110, 2.0, 8.0, 7.0],
+    ['장조림', '', 50, 90, 3.0, 10.0, 4.0],
+    ['잡채', '', 200, 350, 50.0, 8.0, 12.0],
+    ['떡볶이', '', 300, 450, 80.0, 9.0, 10.0],
+    ['순대', '', 200, 380, 40.0, 15.0, 17.0],
+    ['김', '김자반,조미김', 5, 25, 1.0, 1.0, 2.0],
+    ['감자조림', '', 100, 110, 20.0, 2.0, 2.0],
+    ['오이무침', '오이', 100, 30, 5.0, 1.0, 0.5],
+    ['양배추', '', 100, 25, 6.0, 1.0, 0.1],
+    ['브로콜리', '', 100, 35, 6.0, 3.0, 0.4],
+    ['당근', '', 100, 40, 9.0, 1.0, 0.2],
+    ['단호박', '호박', 100, 60, 14.0, 1.5, 0.2],
+    ['샐러드', '야채샐러드,그린샐러드', 150, 120, 8.0, 3.0, 8.0],
+    /* 과일 */
+    ['바나나', '', 120, 105, 27.0, 1.3, 0.4],
+    ['사과', '', 200, 105, 28.0, 0.5, 0.3],
+    ['방울토마토', '방울 토마토,토마토', 150, 25, 5.0, 1.5, 0.2],
+    ['귤', '오렌지,한라봉', 100, 45, 11.0, 0.8, 0.2],
+    ['딸기', '', 150, 50, 12.0, 1.0, 0.5],
+    ['포도', '샤인머스캣', 150, 100, 26.0, 1.0, 0.2],
+    ['수박', '', 200, 60, 15.0, 1.0, 0.3],
+    ['블루베리', '', 100, 55, 14.0, 0.7, 0.3],
+    ['아보카도', '', 150, 240, 12.0, 3.0, 22.0],
+    ['고구마', '', 150, 200, 46.0, 2.0, 0.3],
+    ['군고구마', '', 150, 200, 46.0, 2.0, 0.3],
+    ['감자', '', 150, 115, 26.0, 3.0, 0.2],
+    ['키위', '', 100, 60, 14.0, 1.0, 0.5],
+    ['파인애플', '', 100, 50, 13.0, 0.5, 0.1],
+    ['복숭아', '', 200, 70, 18.0, 1.0, 0.2],
+    ['망고', '', 150, 100, 25.0, 1.0, 0.5],
+    /* 유제품·음료 */
+    ['우유', '흰우유', 200, 130, 10.0, 6.5, 7.0],
+    ['두유', '콩우유', 190, 120, 10.0, 7.0, 6.0],
+    ['그릭요거트', '그릭 요거트', 150, 130, 6.0, 15.0, 5.0],
+    ['요구르트', '요거트,요플레', 150, 100, 17.0, 3.0, 2.0],
+    ['치즈', '슬라이스치즈', 20, 75, 0.5, 4.5, 6.0],
+    ['아메리카노', '', 355, 10, 2.0, 0.5, 0.0],
+    ['카페라떼', '라떼,카페 라떼', 355, 180, 18.0, 9.0, 8.0],
+    ['카푸치노', '', 355, 120, 12.0, 6.0, 5.0],
+    ['바닐라라떼', '', 355, 250, 35.0, 7.0, 8.0],
+    ['콜드브루', '더치커피', 355, 10, 2.0, 0.5, 0.0],
+    ['녹차', '홍차,보리차', 200, 2, 0.5, 0.0, 0.0],
+    ['콜라', '', 355, 150, 40.0, 0.0, 0.0],
+    ['제로콜라', '제로 콜라', 355, 1, 0.2, 0.0, 0.0],
+    ['오렌지주스', '오렌지 주스,주스', 200, 90, 21.0, 1.5, 0.2],
+    ['맥주', '생맥주', 355, 150, 11.0, 1.5, 0.0],
+    ['소주', '', 360, 400, 0.0, 0.0, 0.0],
+    ['막걸리', '', 750, 400, 50.0, 5.0, 1.0],
+    ['와인', '', 150, 120, 4.0, 0.0, 0.0],
+    ['이온음료', '포카리,게토레이', 500, 60, 15.0, 0.0, 0.0],
+    ['단백질쉐이크', '프로틴,단백질 보충제', 30, 120, 3.0, 24.0, 1.5],
+    ['프로틴바', '', 60, 200, 20.0, 20.0, 7.0],
+    /* 간식·기타 */
+    ['피자', '', 100, 270, 28.0, 12.0, 12.0],
+    ['감자튀김', '프렌치프라이,후렌치후라이', 100, 310, 40.0, 4.0, 15.0],
+    ['샌드위치', '', 200, 400, 40.0, 18.0, 18.0],
+    ['떡', '가래떡', 50, 110, 24.0, 1.0, 0.3],
+    ['인절미', '', 40, 100, 21.0, 1.0, 0.3],
+    ['떡꼬치', '', 100, 250, 45.0, 5.0, 6.0],
+    ['만두', '군만두,찐만두', 100, 220, 25.0, 10.0, 9.0],
+    ['호떡', '', 80, 230, 40.0, 4.0, 8.0],
+    ['붕어빵', '', 80, 200, 38.0, 4.0, 4.0],
+    ['누룽지', '', 30, 110, 24.0, 2.0, 0.3],
+    ['과자', '스낵,칩', 60, 300, 40.0, 3.0, 15.0],
+    ['초콜릿', '초콜렛,초코', 30, 160, 17.0, 2.0, 10.0],
+    ['아이스크림', '젤라또', 100, 200, 24.0, 3.0, 11.0],
+    ['케이크', '', 100, 350, 45.0, 5.0, 17.0],
+    ['도넛', '', 60, 250, 30.0, 4.0, 13.0],
+    ['쿠키', '', 20, 100, 13.0, 1.0, 5.0],
+    ['견과류', '믹스넛', 30, 180, 6.0, 5.0, 16.0],
+    ['아몬드', '', 12, 70, 2.5, 2.5, 6.0],
+    ['호두', '', 15, 100, 2.0, 2.0, 10.0]
+  ];
+
+  var FOOD_DB = FOOD_ROWS.map(function (r) {
+    var a = [r[0]];
+    String(r[1] || '').split(',').forEach(function (x) {
+      x = x.trim();
+      if (x && a.indexOf(x) < 0) a.push(x);
+    });
+    return { n: r[0], a: a, g: r[2], kcal: r[3], c: r[4], p: r[5], f: r[6] };
+  });
+
+  var KO_QTY = {
+    '반': 0.5, '절반': 0.5, '하나': 1, '한': 1, '둘': 2, '두': 2, '셋': 3, '세': 3,
+    '넷': 4, '네': 4, '다섯': 5, '여섯': 6, '일곱': 7, '여덟': 8, '아홉': 9, '열': 10
+  };
+  var QTY_UNITS = '개|공기|그릇|알|장|잔|컵|병|캔|조각|봉지|팩|봉|인분|마리|접시|쪽|덩이|스푼|큰술|작은술|줄|모|판|정';
+
+  function normMealText(s) {
+    return String(s || '').replace(/\u3000/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  /* 글 안에서 사전에 있는 음식을 찾아낸다 — 긴 이름이 먼저라 '김치찌개'가 '김치'를 이긴다 */
+  function findFoodHits(text) {
+    var hits = [], i, k, idx, e, al;
+    for (i = 0; i < FOOD_DB.length; i++) {
+      e = FOOD_DB[i];
+      for (k = 0; k < e.a.length; k++) {
+        al = e.a[k];
+        if (!al) continue;
+        idx = text.indexOf(al);
+        while (idx >= 0) {
+          hits.push({ s: idx, e: idx + al.length, entry: e, alias: al });
+          idx = text.indexOf(al, idx + 1);
+        }
+      }
+    }
+    hits.sort(function (x, y) {
+      return ((y.e - y.s) - (x.e - x.s)) || (x.s - y.s);
+    });
+    var used = [], out = [], j;
+    for (i = 0; i < hits.length; i++) {
+      var h = hits[i], free = true;
+      for (j = h.s; j < h.e; j++) { if (used[j]) { free = false; break; } }
+      if (!free) continue;
+      for (j = h.s; j < h.e; j++) used[j] = true;
+      out.push(h);
+    }
+    out.sort(function (x, y) { return x.s - y.s; });
+    return out;
+  }
+
+  function qtyUnitAt(s) {
+    var m = s.match(new RegExp('^(' + QTY_UNITS + ')(?![가-힣])'));
+    return m ? m[1] : '';
+  }
+
+  /* 음식 이름 뒤에 붙은 수량을 읽는다 — '반 공기', '2개', '100g', '1/2', '두 알' */
+  function readQty(tail, entry) {
+    var s = String(tail || '').replace(/^[\s:：·,、]+/, '');
+    var m, unit;
+
+    /* '450칼로리' 처럼 직접 적은 칼로리는 수량이 아니다 */
+    if (/^\d+(?:\.\d+)?\s*(?:kcal|cal|칼로리|킬로칼로리|키로칼로리)/i.test(s)) return { mult: 1, label: '' };
+
+    /* g / ml / kg / L */
+    m = s.match(/^(\d+(?:\.\d+)?)\s*(kg|㎏|킬로그램|g|그램|ml|㎖|밀리리터|L|리터)(?![가-힣])/i);
+    if (m) {
+      var amt = Number(m[1]), u = String(m[2]).toLowerCase();
+      var grams = (u === 'kg' || u === '㎏' || u === '킬로그램' || u === 'l' || u === '리터') ? amt * 1000 : amt;
+      if (grams > 0 && entry.g > 0) return { mult: grams / entry.g, label: m[1] + m[2] };
+      return { mult: 1, label: '' };
+    }
+
+    /* 1/2, 2/3 */
+    m = s.match(/^(\d+)\s*\/\s*(\d+)\s*/);
+    if (m && Number(m[2]) > 0) {
+      unit = qtyUnitAt(s.slice(m[0].length));
+      return { mult: Number(m[1]) / Number(m[2]), label: m[1] + '/' + m[2] + (unit ? unit : '') };
+    }
+
+    /* 2개, 3알, 100 */
+    m = s.match(/^(\d+(?:\.\d+)?)\s*/);
+    if (m) {
+      unit = qtyUnitAt(s.slice(m[0].length));
+      return { mult: Number(m[1]), label: m[1] + (unit ? unit : '') };
+    }
+
+    /* 한 개, 두 알, 반 공기 */
+    m = s.match(/^(반|절반|하나|한|둘|두|셋|세|넷|네|다섯|여섯|일곱|여덟|아홉|열)\s*/);
+    if (m) {
+      unit = qtyUnitAt(s.slice(m[0].length));
+      return { mult: KO_QTY[m[1]] || 1, label: m[1] + (unit ? ' ' + unit : '') };
+    }
+    return { mult: 1, label: '' };
+  }
+
+  /* 음식 이름 앞에 온 수량 — '1/2 공기 밥', '2개 계란' */
+  function readPreQty(pre) {
+    var s = String(pre || '').replace(/\s+$/, '');
+    var m = s.match(new RegExp('(\\d+)\\s*/\\s*(\\d+)\\s*(?:(' + QTY_UNITS + '))?$'));
+    if (m && Number(m[2]) > 0) {
+      return { mult: Number(m[1]) / Number(m[2]), label: m[1] + '/' + m[2] + (m[3] ? ' ' + m[3] : '') };
+    }
+    m = s.match(new RegExp('(\\d+(?:\\.\\d+)?)\\s*(' + QTY_UNITS + ')$'));
+    if (m) return { mult: Number(m[1]), label: m[1] + ' ' + m[2] };
+    return null;
+  }
+
+  /* 글 → {name, kcal, c, p, f, items} / 못 찾으면 null */
+  function calcMealFromText(text) {
+    var t = normMealText(text);
+    if (!t) return null;
+    var hits = findFoodHits(t);
+    if (!hits.length) return null;
+
+    var tot = { kcal: 0, c: 0, p: 0, f: 0 }, items = [], names = [];
+    for (var i = 0; i < hits.length; i++) {
+      var h = hits[i];
+      var tail = t.slice(h.e, (i + 1 < hits.length) ? hits[i + 1].s : t.length);
+      var q = readQty(tail, h.entry);
+      if (!q.label) {
+        var pq = readPreQty(t.slice(i > 0 ? hits[i - 1].e : 0, h.s));
+        if (pq) q = pq;
+      }
+      var mult = Math.min(30, Math.max(0.05, q.mult || 1));
+      var e = h.entry;
+      var it = {
+        name: h.alias + (q.label ? ' ' + q.label : ''),
+        kcal: e.kcal * mult, c: e.c * mult, p: e.p * mult, f: e.f * mult
+      };
+      tot.kcal += it.kcal; tot.c += it.c; tot.p += it.p; tot.f += it.f;
+      items.push(it);
+      names.push(it.name);
+    }
+    return {
+      name: names.join(' + '),
+      kcal: Math.round(tot.kcal),
+      c: round1(tot.c), p: round1(tot.p), f: round1(tot.f),
+      items: items
+    };
+  }
+
   /* ───────── 숫자·끼니 도우미 ───────── */
   function num(v) { var n = Number(v); return (isFinite(n) && n > 0) ? n : 0; }
   /* 탄단지는 소수 첫째 자리(0.5g)까지 — 부동소수 오차를 정리해서 돌려준다 */
@@ -1369,6 +1711,10 @@
     ai: document.getElementById('btnAiCalc'),
     aiTxt: document.querySelector('#btnAiCalc .aitxt'),
     aiHint: document.getElementById('aiHint'),
+    txt: document.getElementById('mealText'),
+    txtBtn: document.getElementById('btnTextCalc'),
+    txtBtnTxt: document.querySelector('#btnTextCalc .aitxt'),
+    txtHint: document.getElementById('textHint'),
     keyRow: document.getElementById('aiKeyRow'),
     keyInline: document.getElementById('gemKeyInline'),
     keySaveBtn: document.getElementById('btnGemInlineSave'),
@@ -1406,6 +1752,7 @@
     ms.carb.value = tipNum(rec ? rec.c : (d && d.c));
     ms.prot.value = tipNum(rec ? rec.p : (d && d.p));
     ms.fat.value = tipNum(rec ? rec.f : (d && d.f));
+    ms.txt.value = rec ? (rec.name || '') : ((d && d.rawText) || '');
     ms.delBtn.hidden = !rec;
     ms.saveBtn.textContent = rec ? '저장하기' : '추가하기';
     ms.banner.hidden = !opts.banner;
@@ -1414,6 +1761,8 @@
     buildSlotChips(mdraft.slot);
     setAiHint('', '');
     setAiBusy(false);
+    setTextHint('', '');
+    setTextBusy(false);
     ms.keyRow.hidden = !!state.gem;
     ms.voiceHint.hidden = true;
     ms.voiceHint.textContent = '';
@@ -1535,6 +1884,136 @@
     ms.ai.classList.toggle('busy', !!on);
     if (ms.aiTxt) ms.aiTxt.textContent = on ? '계산하는 중…' : 'AI 칼로리 계산';
   }
+  function setTextHint(text, kind) {
+    if (!ms.txtHint) return;
+    ms.txtHint.textContent = text || '';
+    ms.txtHint.className = 'aihint' + (kind ? ' ' + kind : '');
+  }
+  function setTextBusy(on) {
+    if (!ms.txtBtn) return;
+    ms.txtBtn.disabled = !!on;
+    ms.txtBtn.classList.toggle('busy', !!on);
+    if (ms.txtBtnTxt) ms.txtBtnTxt.textContent = on ? '계산하는 중…' : '자동 계산';
+  }
+  /* 계산 결과(또는 AI 응답)를 칼로리·탄단지 칸에 채운다 */
+  function fillNutri(r, note, items) {
+    var carbs = (r.carbs != null) ? r.carbs : r.c;
+    var prot = (r.protein != null) ? r.protein : r.p;
+    var fat = (r.fat != null) ? r.fat : r.f;
+    if (r.name) ms.name.value = String(r.name).slice(0, 30);
+    if (num(r.kcal)) ms.kcal.value = String(Math.round(num(r.kcal)));
+    if (num(carbs)) ms.carb.value = String(round1(num(carbs)));
+    if (num(prot)) ms.prot.value = String(round1(num(prot)));
+    if (num(fat)) ms.fat.value = String(round1(num(fat)));
+
+    var bits = [];
+    if (items && items.length) {
+      bits = items.slice(0, 4).map(function (it) {
+        return it.name + ' ' + fmtNum(Math.round(it.kcal));
+      });
+    }
+    var line = '';
+    if (bits.length) {
+      line = '✨ ' + items.length + '가지를 더했어요 — ' + bits.join(' + ') +
+        (items.length > 4 ? ' 외' : '') + ' = ' + fmtNum(Math.round(num(r.kcal))) + ' kcal';
+    } else {
+      line = '✨ ' + (note ? String(note) : '계산했어요') + ' — 값이 다르면 고쳐 주세요.';
+    }
+    setTextHint(line, 'ok');
+    if (num(r.kcal)) toast('✨ ' + fmtNum(Math.round(num(r.kcal))) + ' kcal로 계산했어요');
+  }
+  /* 키 없이·오프라인에서도 도는 내장 사전 계산 */
+  function localTextCalc(text) {
+    var r = calcMealFromText(text);
+    if (!r) {
+      setTextHint('사전에서 음식을 찾지 못했어요. "현미밥 반 공기, 김치찌개, 삶은 달걀 2개"처럼 적어 보시거나 직접 입력해 주세요.', 'err');
+      return null;
+    }
+    fillNutri(r, '', r.items);
+    return r;
+  }
+  function callGeminiText(model, text, key) {
+    var url = 'https://generativelanguage.googleapis.com/v1beta/models/' +
+      model + ':generateContent?key=' + encodeURIComponent(key);
+    var body = {
+      contents: [{
+        parts: [{ text: AI_TEXT_PROMPT + '\n\n먹은 음식: ' + text }]
+      }],
+      generationConfig: {
+        temperature: 0.2,
+        responseMimeType: 'application/json',
+        responseSchema: AI_SCHEMA
+      }
+    };
+    var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 30000) : null;
+    var opt = {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    };
+    if (ctrl) opt.signal = ctrl.signal;
+    return fetch(url, opt).then(function (res) {
+      if (timer) clearTimeout(timer);
+      return res.text().then(function (txt) {
+        var data = null;
+        try { data = JSON.parse(txt); } catch (e) {}
+        if (!res.ok) {
+          var err = new Error('http_' + res.status);
+          err.status = res.status;
+          throw err;
+        }
+        return data;
+      });
+    }, function () {
+      if (timer) clearTimeout(timer);
+      throw new Error('network');
+    });
+  }
+  function textCalc() {
+    var raw = (ms.txt.value || '').replace(/\s+/g, ' ').trim();
+    if (!raw) {
+      if (mdraft.raw || mdraft.img) { aiCalc(); return; }
+      toast('먹은 음식을 먼저 적어 주세요');
+      try { ms.txt.focus(); } catch (e) {}
+      return;
+    }
+
+    /* 키가 없으면 바로 내장 사전으로 */
+    if (!state.gem) { localTextCalc(raw); return; }
+
+    setTextBusy(true);
+    setTextHint('AI가 글을 보고 계산하는 중… (3~8초)', '');
+    var key = state.gem, i = 0;
+    function next() {
+      callGeminiText(AI_MODELS[i], raw, key).then(function (data) {
+        var j = parseAiJson(data);
+        setTextBusy(false);
+        fillNutri({ name: j.name, kcal: j.kcal, carbs: j.carbs, protein: j.protein, fat: j.fat },
+          (j.comment ? String(j.comment) : 'AI가 계산했어요'), null);
+      }).catch(function (err) {
+        if (err && err.status === 404 && i < AI_MODELS.length - 1) { i++; next(); return; }
+        setTextBusy(false);
+        /* 어떤 실패든 키 없이 도는 내장 사전으로 넘어간다 */
+        var r = calcMealFromText(raw);
+        if (r) {
+          fillNutri(r, '', r.items);
+          setTextHint('✨ 내장 사전으로 계산했어요 (AI는 ' +
+            (err && err.status === 429 ? '오늘 사용량을 다 썼어요'
+              : err && (err.status === 400 || err.status === 403) ? '키가 맞지 않아요'
+              : err && err.message === 'timeout' ? '응답이 느려요'
+              : err && err.message === 'network' ? '연결이 안 돼요'
+              : '응답하지 않았어요') +
+            ') — ' + r.items.slice(0, 4).map(function (it) { return it.name + ' ' + fmtNum(Math.round(it.kcal)); }).join(' + ') +
+            (r.items.length > 4 ? ' 외' : '') + ' = ' + fmtNum(r.kcal) + ' kcal', 'ok');
+        } else {
+          setTextHint('계산이 잘 안 됐어요. 잠시 뒤 다시 누르거나 직접 입력해 주세요.', 'err');
+        }
+      });
+    }
+    next();
+  }
+  if (ms.txtBtn) ms.txtBtn.addEventListener('click', textCalc);
 
   /* ───────── Gemini Vision 호출 ───────── */
   function callGemini(model, b64, mime, key) {
@@ -1602,6 +2081,8 @@
   function aiCalc() {
     var photo = mdraft.raw || mdraft.img;
     if (!photo) {
+      /* 사진 없이 글만 적었으면 글 계산으로 넘긴다 */
+      if ((ms.txt.value || '').trim()) { textCalc(); return; }
       toast('사진을 먼저 골라 주세요');
       try { ms.file.click(); } catch (e) {}
       return;
@@ -1655,6 +2136,12 @@
   }
 
   ms.ai.addEventListener('click', aiCalc);
+  /* 글 입력란에서 엔터는 줄바꿈(음식 구분), Ctrl/⌘+Enter는 계산 */
+  if (ms.txt) {
+    ms.txt.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); textCalc(); }
+    });
+  }
 
   var setFromMeal = document.getElementById('btnOpenSetFromMeal');
   if (setFromMeal) setFromMeal.addEventListener('click', openSettings);

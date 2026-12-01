@@ -152,7 +152,7 @@
 
       <div class="mealday" id="mealDay"></div>
 
-      <p class="installhint">사진을 고르고 <b>✨ AI 칼로리 계산</b>을 누르면 음식 이름과 칼로리를 자동으로 채워요.</p>
+      <p class="installhint">사진을 고르거나, 먹은 음식을 <b>글로 적고 ✨ 자동 계산</b>을 누르면 칼로리·탄단지가 채워져요.</p>
     </section>
 
     <!-- ══════════ 달력 ══════════ -->
@@ -413,6 +413,13 @@
         </div>
       </div>
 
+      <div class="flabel">먹은 음식 적기</div>
+      <textarea class="finput mealtext" id="mealText" rows="2" maxlength="200" placeholder="예: 현미밥 반 공기, 김치찌개, 삶은 달걀 2개" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      <button class="aibtn textcalc" id="btnTextCalc" type="button">
+        <span class="aiico">✨</span><span class="aitxt">자동 계산</span>
+      </button>
+      <div class="aihint" id="textHint"></div>
+
       <div class="flabel">음식 이름</div>
       <input class="finput" id="mealName" type="text" maxlength="30" placeholder="예: 김치찌개 한 그릇" autocomplete="off" enterkeyhint="done">
 
@@ -443,7 +450,7 @@
 
       <div class="pdivider"></div>
       <button class="dangerbtn" id="btnMealDelete" type="button" hidden>이 기록 삭제</button>
-      <div class="phint">사진은 이 폰에만, 작게 줄여서 저장돼요. AI는 사진을 구글 Gemini로 한 번 보내 추정만 하고 저장하지 않아요.</div>
+      <div class="phint">사진은 이 폰에만, 작게 줄여서 저장돼요. AI는 사진을 구글 Gemini로 한 번 보내 추정만 하고 저장하지 않아요. 글자로 적은 음식은 폰 안의 음식 사전에서 계산하고, 다른 곳으로 보내지 않아요(키를 넣었다면 Gemini에 글자만 보내요).</div>
     </div>
     <div class="pfoot">
       <button class="primarybtn" id="btnMealSave">추가하기</button>

@@ -728,6 +728,14 @@ input[type=range]::-moz-range-thumb{width:25px;height:25px;border:0;border-radiu
 .ncell .nnum::-webkit-outer-spin-button,.ncell .nnum::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
 .ncell .nin i{font-style:normal;font-size:10px;font-weight:800;color:#B79B84;}
 
+.mealtext{
+  resize:none;line-height:1.5;min-height:62px;font-size:13.5px;
+}
+.aibtn.textcalc{margin-top:7px;}
+@media (max-width:360px){
+  .aibtn.textcalc{font-size:12.5px;}
+}
+
 .voicebtn{
   width:100%;margin-top:9px;display:flex;align-items:center;justify-content:center;gap:7px;
   padding:12px;border-radius:15px;background:#F2F9FD;border:1.5px solid #DCEFF8;

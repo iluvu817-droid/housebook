@@ -2,7 +2,7 @@
    ⚠ 같은 사이트의 다른 앱(가계부 등)과 캐시가 섞이지 않도록
    - 캐시 이름은 ddiane-water-* 만 사용
    - 정리(activate) 때도 ddiane-water-* 캐시만 지운다 */
-var CACHE = 'ddiane-water-v6';
+var CACHE = 'ddiane-water-v7';
 var PREFIX = 'ddiane-water-';
 var ASSETS = [
   './',
