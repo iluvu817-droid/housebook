@@ -1,4 +1,4 @@
-/* 냉동 집밥 레시피북 — 66가지 냉동 밀키트/밀프렙 */
+/* 냉동 집밥 레시피북 — 72가지 냉동 밀키트/밀프렙 */
 'use strict';
 
 const LS_CUSTOM = 'ddiane-freezer-custom-v1';

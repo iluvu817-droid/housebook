@@ -1,16 +1,17 @@
 {
  "meta": {
   "title": "냉동 집밥 레시피북",
-  "subtitle": "꺼내서 데우기만 하면 되는 66가지",
-  "version": "final-3",
+  "subtitle": "꺼내서 데우기만 하면 되는 72가지",
+  "version": "final-4",
   "status": "final",
-  "note": "챗GPT 48가지 PDF 48종 + 피클 12종 + 피클 큐브 6종 = 66종. 48종은 PDF에서 제목·재료·조리·보관·QR(원문/사진검색)을 그대로 추출했다. 큐브 6종은 만개의레시피 원문을 QR로 연결했다.",
+  "note": "챗GPT 48가지 PDF 48종 + 피클 12종 + 피클 큐브 6종 + 요오리(@cookduck) 6종 = 72종. 48종은 PDF에서 제목·재료·조리·보관·QR(원문/사진검색)을 그대로 추출했다. 큐브 6종은 만개의레시피 원문을 QR로 연결했다. 요오리 6종은 유튜브 영상의 재료·분량을 참고해 간결하게 재구성하고 영상으로 QR 연결했다.",
   "month": 12,
-  "count": 66,
+  "count": 72,
   "sources": {
    "chatgpt48": 48,
    "pickle12": 12,
-   "pickle_cubes": 6
+   "pickle_cubes": 6,
+   "cookduck": 6
   }
  },
  "categories": [
@@ -4392,6 +4393,421 @@
     "김치찌개",
     "라면",
     "계란말이"
+   ]
+  },
+  {
+   "id": "spinach-clam-block",
+   "category": "sauce",
+   "kids": false,
+   "title": "바지락 시금치 만능블록",
+   "subtitle": "제철 시금치와 바지락살을 볶아 얼린 4인분 블록",
+   "freeze": "냉동 2~4주",
+   "thaw": "냉장 해동 후 팬에 넣고 파스타·밥과 함께 데운다.",
+   "servings": "4인분 (4블록)",
+   "makeTime": "조리 25분",
+   "kind": "완성",
+   "storage": {
+    "container": "지퍼백 4장 또는 밀폐용기 4개",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (시금치 향 기준)"
+   },
+   "source": {
+    "channel": "간단한끼 요오리",
+    "platform": "YouTube",
+    "url": "https://youtu.be/NyBKoNLerkE",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%B0%94%EC%A7%80%EB%9D%BD%20%EC%8B%9C%EA%B8%88%EC%B9%98%20%ED%8C%8C%EC%8A%A4%ED%83%80"
+   },
+   "ingredients": [
+    {
+     "name": "시금치",
+     "amount": "750g",
+     "season": "11~2월"
+    },
+    {
+     "name": "바지락살",
+     "amount": "287g",
+     "season": "2~4월"
+    },
+    {
+     "name": "다진 마늘",
+     "amount": "3큰술",
+     "season": null
+    },
+    {
+     "name": "페퍼론치노",
+     "amount": "3~5개",
+     "season": null
+    },
+    {
+     "name": "굴소스",
+     "amount": "2큰술",
+     "season": null
+    },
+    {
+     "name": "멸치액젓",
+     "amount": "1큰술",
+     "season": null
+    },
+    {
+     "name": "설탕",
+     "amount": "1작은술",
+     "season": null
+    },
+    {
+     "name": "올리브유",
+     "amount": "2큰술",
+     "season": null
+    }
+   ],
+   "steps": [
+    "시금치는 뿌리를 다듬어 끓는 물에 줄기부터 30초 데친 뒤 찬물에 헹궈 물기를 꽉 짜고 4~5cm로 자른다.",
+    "바지락살은 소금물에 흔들어 씻어 체에 밭친다.",
+    "팬에 올리브유·다진 마늘·페퍼론치노를 넣고 약불에서 마늘 향을 낸 뒤 바지락살을 넣어 익힌다.",
+    "시금치를 넣고 굴소스·멸치액젓·설탕으로 간해 수분을 살짝 날린다.",
+    "한 김 식힌 뒤 4등분해 공기를 뺀 팩에 담고 납작하게 펴서 얼린다."
+   ],
+   "tips": [
+    "시금치는 물기를 세게 짜야 얼렸을 때 질척해지지 않는다.",
+    "액젓 간은 마지막에 맛을 보며 넣어야 짜지 않는다.",
+    "해동한 블록은 파스타 면수와 함께 풀면 그대로 소스가 된다."
+   ],
+   "book": {
+    "from": "cookduck-6",
+    "no": null
+   },
+   "uses": [
+    "바지락 시금치 파스타",
+    "바지락 시금치 덮밥"
+   ]
+  },
+  {
+   "id": "cream-salmon-spinach-block",
+   "category": "sauce",
+   "kids": false,
+   "title": "크림 연어 시금치 만능블록",
+   "subtitle": "생크림에 연어·시금치를 익혀 얼린 리조또 베이스",
+   "freeze": "냉동 2~3주",
+   "thaw": "냉장 해동 후 냄비에 붓고 밥·파스타와 함께 끓인다.",
+   "servings": "4인분 (4블록)",
+   "makeTime": "조리 25분",
+   "kind": "완성",
+   "storage": {
+    "container": "지퍼백 4장",
+    "note": "-18℃ 이하, 2~3주 이내 사용 (크림 분리 기준)"
+   },
+   "source": {
+    "channel": "간단한끼 요오리",
+    "platform": "YouTube",
+    "url": "https://youtu.be/NyBKoNLerkE",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EC%97%B0%EC%96%B4%20%ED%81%AC%EB%A6%BC%20%ED%8C%8C%EC%8A%A4%ED%83%80"
+   },
+   "ingredients": [
+    {
+     "name": "연어",
+     "amount": "430g",
+     "season": "9~10월"
+    },
+    {
+     "name": "시금치",
+     "amount": "750g",
+     "season": "11~2월"
+    },
+    {
+     "name": "생크림",
+     "amount": "500ml",
+     "season": null
+    },
+    {
+     "name": "양파",
+     "amount": "1개",
+     "season": "5~6월"
+    },
+    {
+     "name": "다진 마늘",
+     "amount": "2큰술",
+     "season": null
+    },
+    {
+     "name": "올리브유",
+     "amount": "1큰술",
+     "season": null
+    },
+    {
+     "name": "치킨스톡",
+     "amount": "1~2작은술",
+     "season": null
+    }
+   ],
+   "steps": [
+    "연어는 껍질과 잔가시를 정리해 한입 크기로 썰고 소금·후추로 밑간한다.",
+    "시금치는 끓는 물에 30초 데쳐 찬물에 헹구고 물기를 짜서 4cm로 자른다.",
+    "팬에 올리브유와 다진 마늘, 채 썬 양파를 넣고 투명해질 때까지 볶는다.",
+    "연어를 넣어 겉면만 익힌 뒤 생크림·치킨스톡을 넣고 약불에서 5분 끓인다.",
+    "시금치를 넣어 한 번 더 끓여 간하고, 식혀서 4등분해 납작하게 얼린다."
+   ],
+   "tips": [
+    "생크림은 끓어오르면 분리되므로 약불에서만 데운다.",
+    "연어는 반쯤만 익혀야 다시 데울 때 뻑뻑해지지 않는다.",
+    "녹인 블록에 우유 2~3큰술을 더하면 농도를 다시 잡을 수 있다."
+   ],
+   "book": {
+    "from": "cookduck-6",
+    "no": null
+   },
+   "uses": [
+    "연어 크림 리조또",
+    "연어 크림 파스타"
+   ]
+  },
+  {
+   "id": "salmon-papillote",
+   "category": "fish",
+   "kids": false,
+   "title": "연어 빠삐요트",
+   "subtitle": "종이에 싸서 얼려 두는 연어·채소 스팀 요리",
+   "freeze": "냉동 2주",
+   "thaw": "냉장 해동 후 팩째 에어프라이어 180℃ 15~20분 또는 찜기 12~18분.",
+   "servings": "3인분 (3팩)",
+   "makeTime": "준비 15분",
+   "kind": "생재료",
+   "storage": {
+    "container": "유산지 3장 + 지퍼백",
+    "note": "-18℃ 이하, 2주 이내 사용 (생선 신선도 기준)"
+   },
+   "source": {
+    "channel": "간단한끼 요오리",
+    "platform": "YouTube",
+    "url": "https://youtu.be/NyBKoNLerkE",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EC%97%B0%EC%96%B4%20%EB%B9%A0%EC%82%90%EC%9A%94%ED%8A%B8"
+   },
+   "ingredients": [
+    {
+     "name": "연어",
+     "amount": "520g",
+     "season": "9~10월"
+    },
+    {
+     "name": "양파",
+     "amount": "1.5개",
+     "season": "5~6월"
+    },
+    {
+     "name": "브로콜리",
+     "amount": "1/2송이",
+     "season": "10~4월"
+    },
+    {
+     "name": "방울토마토",
+     "amount": "9~12개",
+     "season": null
+    },
+    {
+     "name": "레몬",
+     "amount": "3슬라이스",
+     "season": null
+    },
+    {
+     "name": "버터",
+     "amount": "15g",
+     "season": null
+    },
+    {
+     "name": "올리브유",
+     "amount": "1큰술",
+     "season": null
+    },
+    {
+     "name": "소금·후추",
+     "amount": "약간",
+     "season": null
+    }
+   ],
+   "steps": [
+    "연어는 물기를 닦고 3등분해 소금·후추로 밑간한다.",
+    "양파는 얇게 채 썰고 브로콜리는 작은 송이로, 방울토마토는 꼭지를 뗀다.",
+    "유산지 가운데에 양파를 깔고 연어·브로콜리·토마토·레몬·버터를 올린다.",
+    "올리브유를 살짝 두르고 종이를 반달로 접어 가장자리를 여러 번 접어 밀봉한다.",
+    "팩째 지퍼백에 넣어 겹치지 않게 평평하게 얼린다."
+   ],
+   "tips": [
+    "양파를 바닥에 깔면 눌어붙지 않고 채소 수분으로 촉촉하게 익는다.",
+    "에어프라이어는 팩이 부풀면 거의 다 익은 것, 마지막 2분은 종이를 열어 겉을 마른다.",
+    "얼린 채로 익히면 속이 안 익으니 반드시 냉장 해동한다."
+   ],
+   "book": {
+    "from": "cookduck-6",
+    "no": null
+   }
+  },
+  {
+   "id": "pita-cheese-hotteok",
+   "category": "bowl",
+   "kids": true,
+   "title": "피타 치즈씨앗호떡",
+   "subtitle": "피타에 치즈·흑설탕·씨앗을 채워 얼린 아이 간식",
+   "freeze": "냉동 2~3주",
+   "thaw": "전자레인지 1분 해동 후 팬에 앞뒤로 굽는다.",
+   "servings": "3개",
+   "makeTime": "준비 10분",
+   "kind": "생재료",
+   "storage": {
+    "container": "호일 낱개 포장 + 지퍼백",
+    "note": "-18℃ 이하, 2~3주 이내 사용"
+   },
+   "source": {
+    "channel": "간단한끼 요오리",
+    "platform": "YouTube",
+    "url": "https://youtu.be/NyBKoNLerkE",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%ED%94%BC%ED%83%80%EB%B8%8C%EB%A0%88%EB%93%9C%20%EC%B9%98%EC%A6%88%20%ED%98%B8%EB%96%A1"
+   },
+   "ingredients": [
+    {
+     "name": "피타브레드",
+     "amount": "3개",
+     "season": null
+    },
+    {
+     "name": "모짜렐라·체다 치즈",
+     "amount": "90g",
+     "season": null
+    },
+    {
+     "name": "흑설탕",
+     "amount": "4큰술",
+     "season": null
+    },
+    {
+     "name": "씨앗믹스",
+     "amount": "2큰술",
+     "season": null
+    },
+    {
+     "name": "시나몬가루",
+     "amount": "1/2작은술",
+     "season": null
+    }
+   ],
+   "steps": [
+    "피타브레드는 반으로 갈라 주머니를 연다.",
+    "흑설탕·씨앗믹스·시나몬가루를 섞어 속을 만든다.",
+    "피타 안에 치즈와 속재료를 번갈아 채우고 입구를 살짝 접는다.",
+    "호일로 낱개 포장해 지퍼백에 담아 얼린다."
+   ],
+   "tips": [
+    "설탕이 녹아 흐르므로 입구를 아래로 두고 굽는다.",
+    "아이 몫은 흑설탕을 3큰술로 줄이고 치즈를 조금 더 넣어도 된다.",
+    "에어프라이어 170℃ 5~6분이면 겉이 바삭해진다."
+   ],
+   "book": {
+    "from": "cookduck-6",
+    "no": null
+   }
+  },
+  {
+   "id": "pita-cheese-pocket",
+   "category": "bowl",
+   "kids": true,
+   "title": "피타 치즈빵 (샌드위치용)",
+   "subtitle": "치즈만 채워 얼려 두고 꺼내 구워 먹는 피타",
+   "freeze": "냉동 2~3주",
+   "thaw": "냉장 해동 후 팬이나 에어프라이어에 앞뒤로 구워 속재료를 채운다.",
+   "servings": "3개",
+   "makeTime": "준비 10분",
+   "kind": "생재료",
+   "storage": {
+    "container": "지퍼백 1장",
+    "note": "-18℃ 이하, 2~3주 이내 사용"
+   },
+   "source": {
+    "channel": "간단한끼 요오리",
+    "platform": "YouTube",
+    "url": "https://youtu.be/NyBKoNLerkE",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%ED%94%BC%ED%83%80%20%EC%B9%98%EC%A6%88%20%EC%83%8C%EB%93%9C%EC%9C%84%EC%B9%98"
+   },
+   "ingredients": [
+    {
+     "name": "피타브레드",
+     "amount": "3개",
+     "season": null
+    },
+    {
+     "name": "모둠 치즈",
+     "amount": "120~150g",
+     "season": null
+    }
+   ],
+   "steps": [
+    "피타브레드는 반으로 갈라 주머니를 만든다.",
+    "모둠 치즈를 곱게 채 썰어 피타 안에 40~50g씩 채운다.",
+    "입구를 접어 지퍼백에 담고 납작하게 눌러 얼린다.",
+    "먹을 때는 해동 후 팬에 올려 치즈가 녹을 때까지 앞뒤로 굽는다."
+   ],
+   "tips": [
+    "얼린 채로 바로 구우면 겉만 타므로 냉장 해동을 먼저 한다.",
+    "양파·버섯을 볶아 발사믹글레이즈로 간해 두면 채워 넣기만 하면 된다.",
+    "아이 몫은 치즈를 반으로 줄이고 한입 크기로 잘라 준다."
+   ],
+   "book": {
+    "from": "cookduck-6",
+    "no": null
+   },
+   "uses": [
+    "양파·버섯 샌드위치",
+    "발사믹글레이즈 샌드위치",
+    "토마토 샌드위치"
+   ]
+  },
+  {
+   "id": "chuck-steak-portion",
+   "category": "meat",
+   "kids": false,
+   "title": "부채살 찹스테이크·카레용 소분",
+   "subtitle": "한입 크기로 썰어 기름 코팅한 215g 6팩",
+   "freeze": "냉동 1개월",
+   "thaw": "냉장 해동 후 물기를 닦고 바로 굽거나 카레에 넣는다.",
+   "servings": "6팩 (215~220g)",
+   "makeTime": "손질 25분",
+   "kind": "생재료",
+   "storage": {
+    "container": "진공팩 또는 지퍼백 6장",
+    "note": "-18℃ 이하, 1개월 이내 사용"
+   },
+   "source": {
+    "channel": "간단한끼 요오리",
+    "platform": "YouTube",
+    "url": "https://youtu.be/NyBKoNLerkE",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%B6%80%EC%B1%84%EC%82%B4%20%EC%86%8C%EB%B6%84%20%EB%83%89%EB%8F%99"
+   },
+   "ingredients": [
+    {
+     "name": "부채살",
+     "amount": "1.3kg",
+     "season": null
+    },
+    {
+     "name": "올리브유",
+     "amount": "2큰술",
+     "season": null
+    }
+   ],
+   "steps": [
+    "부채살은 키친타월로 핏물을 닦고 결 반대 방향으로 굵은 근막을 손질한다.",
+    "한입 크기로 썰어 볼에 담고 올리브유를 둘러 겉면에 고루 코팅한다.",
+    "215~220g씩 계량해 팩에 담고 공기를 빼서 밀착 포장한다.",
+    "납작하게 펴서 날짜를 적고 바로 얼린다."
+   ],
+   "tips": [
+    "기름 코팅이 얼었을 때 서로 붙는 것을 막고 표면이 마르는 것도 줄인다.",
+    "카레·덮밥용은 2~3cm 큐브, 찹스테이크용은 4~5cm로 나눠 포장하면 편하다.",
+    "해동한 고기는 다시 얼리지 않는다."
+   ],
+   "book": {
+    "from": "cookduck-6",
+    "no": null
+   },
+   "uses": [
+    "찹스테이크",
+    "카레",
+    "소고기덮밥"
    ]
   }
  ]
