@@ -363,22 +363,22 @@
     var h = '<div class="actcard">';
     h += '<div class="ahead"><p class="aname">' + esc(a.title) + '</p>' +
       '<button class="mini" data-act="editaction" data-g="' + g.id + '" data-a="' + a.id + '" aria-label="실행 행동 수정">⋯</button></div>';
-    h += '<div class="arow"><span class="alabel">실행 요일</span><div class="dchips">';
-    for (var i = 0; i < 7; i++) {
-      var on = a.days.indexOf(i) >= 0;
-      h += '<button class="dchip' + (on ? ' on' : '') + '" data-act="plan" data-g="' + g.id + '" data-a="' + a.id + '" data-d="' + i + '" ' +
-        'aria-pressed="' + on + '" aria-label="' + DAYS[i] + '요일 ' + (on ? '해제' : '배치') + '">' + DAYS[i] + '</button>';
-    }
-    h += '</div></div>';
     h += '<div class="arow"><span class="alabel">이번 주 완료' + (a.days.length ? ' <em>· 탭해서 체크</em>' : '') + '</span><div class="dchecks">';
     if (!a.days.length) {
-      h += '<span class="nodays">요일을 먼저 골라 주세요</span>';
+      h += '<span class="nodays">아래에서 요일을 먼저 골라 주세요</span>';
     } else {
       a.days.forEach(function (di) {
         var on = !!state.done[dkey(w, a.id, di)];
         h += '<button class="dcheck' + (on ? ' on' : '') + '" data-act="done" data-w="' + w + '" data-a="' + a.id + '" data-d="' + di + '" ' +
           'aria-pressed="' + on + '" aria-label="' + DAYS[di] + '요일 완료 체크">' + DAYS[di] + '</button>';
       });
+    }
+    h += '</div></div>';
+    h += '<div class="arow"><span class="alabel">실행 요일 <em>· 계획</em></span><div class="dchips">';
+    for (var i = 0; i < 7; i++) {
+      var pon = a.days.indexOf(i) >= 0;
+      h += '<button class="dchip' + (pon ? ' on' : '') + '" data-act="plan" data-g="' + g.id + '" data-a="' + a.id + '" data-d="' + i + '" ' +
+        'aria-pressed="' + pon + '" aria-label="' + DAYS[i] + '요일 ' + (pon ? '해제' : '배치') + '">' + DAYS[i] + '</button>';
     }
     h += '</div></div></div>';
     return h;

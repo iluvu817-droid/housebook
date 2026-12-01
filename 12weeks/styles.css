@@ -185,9 +185,9 @@ body.noscroll{overflow:hidden}
 .wdate{margin:0;font-size:12.5px;color:var(--muted);font-weight:600}
 
 /* ── 게이지 ── */
-.gaugecard{display:flex;align-items:center;gap:16px;padding:16px}
-.ring{position:relative;width:110px;height:110px;flex:0 0 auto}
-.ring svg{display:block;transform:rotate(-90deg)}
+.gaugecard{display:flex;align-items:center;gap:15px;padding:14px}
+.ring{position:relative;width:102px;height:102px;flex:0 0 auto}
+.ring svg{display:block;width:102px;height:102px;transform:rotate(-90deg)}
 .ring .val{
   position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   font-size:27px;font-weight:800;letter-spacing:-1px;color:var(--ink);
@@ -204,12 +204,12 @@ body.noscroll{overflow:hidden}
 .tinfo{margin-top:8px;font-size:11px;color:#A8BAB4}
 
 /* ── 오늘 ── */
-.todaycard{padding:14px 14px 8px}
+.todaycard{padding:13px 14px 6px}
 .todaylist{list-style:none;margin:0;padding:0}
-.todaylist li{display:flex;align-items:center;gap:11px;padding:9px 0;border-top:1px solid var(--line2)}
+.todaylist li{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line2)}
 .todaylist li.on .tinfo2 p{color:var(--muted);text-decoration:line-through}
 .tick{
-  width:30px;height:30px;flex:0 0 auto;border-radius:50%;border:1.6px solid #CFE4DC;
+  width:28px;height:28px;flex:0 0 auto;border-radius:50%;border:1.6px solid #CFE4DC;
   background:#fff;color:#fff;font-size:15px;font-weight:800;line-height:1;cursor:pointer;
   display:flex;align-items:center;justify-content:center;transition:background .12s,border-color .12s;
 }
@@ -237,13 +237,13 @@ body.noscroll{overflow:hidden}
 .alabel em{font-style:normal;color:#AFC4BC;font-weight:500}
 .dchips,.dchecks{display:flex;gap:5px}
 .dchip{
-  flex:1;height:34px;border-radius:10px;border:1.5px solid var(--line);background:#fff;
+  flex:1;height:32px;border-radius:10px;border:1.5px solid var(--line);background:#fff;
   color:#A6BAB3;font:inherit;font-size:12px;font-weight:800;cursor:pointer;
   display:flex;align-items:center;justify-content:center;transition:all .12s;
 }
 .dchip.on{border-color:var(--mint);background:var(--mint-s);color:var(--mint-d)}
 .dcheck{
-  flex:1;height:38px;border-radius:11px;border:1.5px solid #D9E9E3;background:#fff;
+  flex:1;height:42px;border-radius:11px;border:1.5px solid #D9E9E3;background:#fff;
   color:var(--ink2);font:inherit;font-size:12px;font-weight:800;cursor:pointer;
   position:relative;display:flex;align-items:center;justify-content:center;transition:all .12s;
 }
