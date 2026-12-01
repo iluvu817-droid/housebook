@@ -5,10 +5,12 @@
   var KEY = 'ddianeWater.v1';
   var DEFAULT_GOAL = 1500;
   var DEFAULT_KCAL = 1800;
+  /* 저장 데이터 판 — 올릴 때마다 load()에서 필요한 이전 값만 새 기본값으로 옮긴다 */
+  var MIG = 2;
 
   /* 빠른 버튼 3종 — 용량은 설정에서 바꿀 수 있고 state.presets 에 저장된다 */
   var PRESETS = [
-    { id: 'cup',     emoji: '🥤', label: '한 컵',  ml: 120 },
+    { id: 'cup',     emoji: '🥤', label: '한 컵',  ml: 150 },
     { id: 'glass',   emoji: '💧', label: '한 잔',  ml: 200 },
     { id: 'tumbler', emoji: '🫗', label: '텀블러', ml: 500 }
   ];
@@ -27,17 +29,31 @@
       var raw = localStorage.getItem(KEY);
       var o = raw ? JSON.parse(raw) : null;
       if (!o || typeof o !== 'object') o = {};
-      return {
+      var presets = readPresets(o.presets);
+      var from = Number(o.mig) || 1;
+
+      /* v2: '한 컵' 기본값 120 → 150. 예전 기본값(120)을 그대로 쓰던 기기만 옮기고,
+         다른 값으로 직접 바꾼 기기의 설정은 건드리지 않는다. 물 기록은 그대로 둔다. */
+      if (from < 2 && presets.cup === 120) presets.cup = 150;
+
+      var st = {
         goal: clampGoal(Number(o.goal) || DEFAULT_GOAL),
         days: (o.days && typeof o.days === 'object') ? o.days : {},
         supps: readSupps(o.supps),
-        presets: readPresets(o.presets),
+        presets: presets,
         kcal: clampKcal(Number(o.kcal)),
         gem: (typeof o.gem === 'string') ? o.gem : '',
-        autoai: !!o.autoai
+        autoai: !!o.autoai,
+        mig: MIG
       };
+
+      /* 옮긴 값은 바로 저장 — 나중에 120으로 되돌려도 다시 바뀌지 않게 */
+      if (from < MIG) {
+        try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e2) { /* 저장 실패는 무시 */ }
+      }
+      return st;
     } catch (e) {
-      return { goal: DEFAULT_GOAL, days: {}, supps: defaultSupps(), presets: defaultPresets(), kcal: DEFAULT_KCAL, gem: '', autoai: false };
+      return { goal: DEFAULT_GOAL, days: {}, supps: defaultSupps(), presets: defaultPresets(), kcal: DEFAULT_KCAL, gem: '', autoai: false, mig: MIG };
     }
   }
 
