@@ -2,7 +2,7 @@
  * 앱 껍데기와 레시피 데이터·사진을 미리 받아 두고, 오프라인에서도 열린다.
  * 파일을 고치면 CACHE 이름을 올리면 새로 받는다.
  */
-const CACHE = 'ddiane-freezer-v1';
+const CACHE = 'ddiane-freezer-v2';
 const SHELL = [
   './',
   './index.html',
@@ -17,9 +17,21 @@ const SHELL = [
 ];
 
 const IDS = [
-  'chadol-sukju', 'pad-krapow', 'duck-jumulleok', 'goguma-broccoli',
-  'tuna-cupbap', 'gungjung-tteokbokki', 'yubu-jorim', 'myeolchi-bokkeum',
-  'bajirak-suljjim', 'baby-chicken-sausage', 'egg-jidan', 'spam-budae',
+  'soy-bulgogi', 'gochujang-jeyuk', 'soy-pork-bulgogi', 'boneless-dakgalbi',
+  'soy-jjimdak', 'garlic-chicken-thigh', 'tteokgalbi', 'hambak-steak',
+  'tomato-meatballs', 'homemade-donkatsu', 'chadol-sukju', 'pad-krapow',
+  'duck-jumulleok', 'gungjung-tteokbokki', 'beef-radish-soup', 'beef-miyeokguk',
+  'hwangtae-radish-soup', 'pork-kimchi-jjigae', 'spinach-doenjang-guk', 'dakgomtang',
+  'ugeoji-doenjang-guk', 'zucchini-doenjang-base', 'yukgaejang', 'cod-radish-soup',
+  'bajirak-suljjim', 'spam-budae', 'kimchi-bokkeumbap', 'beef-veg-bokkeumbap',
+  'shrimp-egg-bokkeumbap', 'dakgalbi-bokkeumbap', 'mushroom-bulgogi-deopbap', 'beef-mushroom-jumeokbap',
+  'soy-chicken-deopbap', 'goguma-broccoli', 'tuna-cupbap', 'yubu-jorim',
+  'mackerel-radish-jorim', 'spanish-mackerel-gui', 'flounder-radish-jorim', 'stir-fried-squid',
+  'garlic-shrimp', 'cod-jeon', 'beef-jangjorim', 'burdock-jorim',
+  'lotus-jorim', 'zucchini-jeon', 'chive-seafood-jeon', 'beef-tofu-wanja',
+  'shiitake-beef-bokkeum', 'pork-curry', 'jjajang-sauce', 'bolognese-sauce',
+  'kabocha-soup', 'broccoli-soup', 'anchovy-kelp-stock', 'veg-cube',
+  'beef-soboro', 'myeolchi-bokkeum', 'baby-chicken-sausage', 'egg-jidan',
 ];
 const MEDIA = IDS.flatMap((id) => [`./assets/img/${id}.jpg`, `./assets/qr/${id}.png`]);
 

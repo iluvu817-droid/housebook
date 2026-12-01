@@ -1,11 +1,16 @@
 {
  "meta": {
   "title": "냉동 집밥 레시피북",
-  "subtitle": "꺼내서 데우기만 하면 되는 12가지",
-  "version": "final-1",
+  "subtitle": "꺼내서 데우기만 하면 되는 60가지",
+  "version": "final-2",
   "status": "final",
-  "note": "챗GPT 48가지 PDF와 중복 0건으로 확정된 12종.",
-  "month": 12
+  "note": "챗GPT 48가지 PDF 48종 + 피클 12종 = 60종. 48종은 PDF에서 제목·재료·조리·보관·QR(원문/사진검색)을 그대로 추출했다.",
+  "month": 12,
+  "count": 60,
+  "sources": {
+   "chatgpt48": 48,
+   "pickle12": 12
+  }
  },
  "categories": [
   {
@@ -24,12 +29,707 @@
    "emoji": "🍱"
   },
   {
+   "id": "fish",
+   "label": "생선·해산물",
+   "emoji": "🐟"
+  },
+  {
+   "id": "side",
+   "label": "반찬·전",
+   "emoji": "🥢"
+  },
+  {
+   "id": "sauce",
+   "label": "소스·수프·큐브",
+   "emoji": "🥫"
+  },
+  {
    "id": "baby",
    "label": "아이반찬",
    "emoji": "👶"
   }
  ],
  "recipes": [
+  {
+   "id": "soy-bulgogi",
+   "category": "meat",
+   "kids": false,
+   "title": "간장 소불고기",
+   "subtitle": "간장 양념으로 밑간한 달큰한 소불고기",
+   "freeze": "냉동 2~4주",
+   "thaw": "전날 냉장 해동 후 팬에서 완전히 익힌다.",
+   "servings": "약 2~3인분",
+   "kind": "생재료",
+   "storage": {
+    "container": "냉동용 지퍼백 2장",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "K-도감",
+    "platform": "K-도감",
+    "url": "https://kdogam.com/ko/recipes/bulgogi/",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EA%B0%84%EC%9E%A5%20%EC%86%8C%EB%B6%88%EA%B3%A0%EA%B8%B0"
+   },
+   "ingredients": [
+    {
+     "name": "소고기",
+     "amount": "400g",
+     "season": null
+    },
+    {
+     "name": "양파",
+     "amount": "100g",
+     "season": "5~6월"
+    },
+    {
+     "name": "대파",
+     "amount": "40g",
+     "season": "11~2월"
+    },
+    {
+     "name": "간장",
+     "amount": "3T",
+     "season": null
+    },
+    {
+     "name": "설탕",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "마늘",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "참기름",
+     "amount": "1t",
+     "season": null
+    },
+    {
+     "name": "물",
+     "amount": "3T",
+     "season": null
+    }
+   ],
+   "steps": [
+    "고기와 양념을 골고루 섞는다.",
+    "썬 양파와 대파를 별도 또는 함께 나눈다.",
+    "납작하게 밀봉해 즉시 냉동한다."
+   ],
+   "tips": [
+    "생고기용 도마와 조리식품용 도마를 구분한다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 18
+   }
+  },
+  {
+   "id": "gochujang-jeyuk",
+   "category": "meat",
+   "kids": true,
+   "title": "고추장 제육볶음",
+   "subtitle": "고추장 양념 돼지고기, 밥 위에 얹으면 제육",
+   "freeze": "냉동 2~4주",
+   "thaw": "냉장 해동 후 팬에서 속까지 완전히 볶는다.",
+   "servings": "약 2~3인분",
+   "kind": "생재료",
+   "storage": {
+    "container": "냉동용 지퍼백 2장",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/7080842",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EA%B3%A0%EC%B6%94%EC%9E%A5%20%EC%A0%9C%EC%9C%A1%EB%B3%B6%EC%9D%8C"
+   },
+   "ingredients": [
+    {
+     "name": "돼지고기 앞다리",
+     "amount": "400g",
+     "season": null
+    },
+    {
+     "name": "양파",
+     "amount": "100g",
+     "season": "5~6월"
+    },
+    {
+     "name": "대파",
+     "amount": "40g",
+     "season": "11~2월"
+    },
+    {
+     "name": "고추장",
+     "amount": "2T",
+     "season": null
+    },
+    {
+     "name": "간장",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "고춧가루",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "설탕",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "마늘",
+     "amount": "1T",
+     "season": null
+    }
+   ],
+   "steps": [
+    "돼지고기를 양념과 섞는다.",
+    "양파와 대파를 나누어 2팩을 만든다.",
+    "납작하게 펴 공기를 빼고 냉동한다."
+   ],
+   "tips": [
+    "아이 몫은 양념 전에 간장 버전으로 소분한다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 19
+   }
+  },
+  {
+   "id": "soy-pork-bulgogi",
+   "category": "meat",
+   "kids": true,
+   "title": "간장 돼지불고기",
+   "subtitle": "간장 맛으로 담백하게, 아이도 먹는 돼지불고기",
+   "freeze": "냉동 2~4주",
+   "thaw": "냉장 해동 후 충분히 익힌다.",
+   "servings": "약 2~3인분",
+   "kind": "생재료",
+   "storage": {
+    "container": "냉동용 지퍼백 2장",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/6868281",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EA%B0%84%EC%9E%A5%20%EB%8F%BC%EC%A7%80%EB%B6%88%EA%B3%A0%EA%B8%B0"
+   },
+   "ingredients": [
+    {
+     "name": "돼지고기 앞다리",
+     "amount": "400g",
+     "season": null
+    },
+    {
+     "name": "양파",
+     "amount": "100g",
+     "season": "5~6월"
+    },
+    {
+     "name": "당근",
+     "amount": "60g",
+     "season": "11~1월"
+    },
+    {
+     "name": "간장",
+     "amount": "3T",
+     "season": null
+    },
+    {
+     "name": "설탕",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "마늘",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "참기름",
+     "amount": "1t",
+     "season": null
+    }
+   ],
+   "steps": [
+    "고기와 양념을 섞는다.",
+    "채소를 얇게 썰어 팩에 나눈다.",
+    "공기를 빼고 납작하게 얼린다."
+   ],
+   "tips": [
+    "아이용은 단맛과 짠맛을 줄인다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 20
+   }
+  },
+  {
+   "id": "boneless-dakgalbi",
+   "category": "meat",
+   "kids": false,
+   "title": "순살 닭갈비",
+   "subtitle": "매콤한 양념에 재워 둔 순살 닭갈비",
+   "freeze": "냉동 2~4주",
+   "thaw": "냉장 해동해 닭과 채소를 완전히 익힌다.",
+   "servings": "약 2~3인분",
+   "kind": "생재료",
+   "storage": {
+    "container": "냉동용 지퍼백 4장",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "Samsung Food",
+    "platform": "삼성푸드",
+    "url": "https://app.samsungfood.com/recipes/10701936821bfe7794ebeb6404abb49da20",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EC%88%9C%EC%82%B4%20%EB%8B%AD%EA%B0%88%EB%B9%84"
+   },
+   "ingredients": [
+    {
+     "name": "닭다리살",
+     "amount": "400g",
+     "season": null
+    },
+    {
+     "name": "양배추",
+     "amount": "150g",
+     "season": "5~7월"
+    },
+    {
+     "name": "양파",
+     "amount": "80g",
+     "season": "5~6월"
+    },
+    {
+     "name": "고추장",
+     "amount": "2T",
+     "season": null
+    },
+    {
+     "name": "간장",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "설탕",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "마늘",
+     "amount": "1T",
+     "season": null
+    }
+   ],
+   "steps": [
+    "닭고기를 한입 크기로 썰어 양념한다.",
+    "채소는 별도 팩에 넣어 고기와 나눈다.",
+    "밀봉해 얼린다."
+   ],
+   "tips": [
+    "떡이나 고구마는 먹는 날 추가한다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 21
+   }
+  },
+  {
+   "id": "soy-jjimdak",
+   "category": "meat",
+   "kids": false,
+   "title": "간장 찜닭",
+   "subtitle": "부드러운 닭다리살에 간장 양념, 찜닭으로 한 상",
+   "freeze": "냉동 2~4주",
+   "thaw": "냉장 해동해 물을 넣고 닭이 완전히 익도록 끓인다.",
+   "servings": "약 2~3인분",
+   "kind": "생재료",
+   "storage": {
+    "container": "냉동용 지퍼백 4장",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/7076511",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EA%B0%84%EC%9E%A5%20%EC%B0%9C%EB%8B%AD"
+   },
+   "ingredients": [
+    {
+     "name": "닭다리살",
+     "amount": "400g",
+     "season": null
+    },
+    {
+     "name": "양파",
+     "amount": "100g",
+     "season": "5~6월"
+    },
+    {
+     "name": "당근",
+     "amount": "80g",
+     "season": "11~1월"
+    },
+    {
+     "name": "간장",
+     "amount": "3T",
+     "season": null
+    },
+    {
+     "name": "설탕",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "마늘",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "물",
+     "amount": "150mL",
+     "season": null
+    }
+   ],
+   "steps": [
+    "닭과 양념을 두 팩으로 나눈다.",
+    "당근과 양파를 별도 팩에 담는다.",
+    "밀봉하여 냉동한다."
+   ],
+   "tips": [
+    "감자와 당면은 당일 넣는다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 22
+   }
+  },
+  {
+   "id": "garlic-chicken-thigh",
+   "category": "meat",
+   "kids": true,
+   "title": "마늘 닭다리살 구이",
+   "subtitle": "마늘 향을 입혀 노릇하게 굽는 닭다리살",
+   "freeze": "냉동 2~4주",
+   "thaw": "냉장 해동 후 팬에 뚜껑을 덮어 속까지 익힌다.",
+   "servings": "약 2~3인분",
+   "kind": "생재료",
+   "storage": {
+    "container": "냉동용 지퍼백 2장",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/6958589",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%A7%88%EB%8A%98%20%EB%8B%AD%EB%8B%A4%EB%A6%AC%EC%82%B4%20%EA%B5%AC%EC%9D%B4"
+   },
+   "ingredients": [
+    {
+     "name": "닭다리살",
+     "amount": "400g",
+     "season": null
+    },
+    {
+     "name": "마늘",
+     "amount": "1T",
+     "season": "6월"
+    },
+    {
+     "name": "간장",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "올리브유",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "후추",
+     "amount": "약간",
+     "season": null
+    }
+   ],
+   "steps": [
+    "닭고기에 양념을 골고루 묻힌다.",
+    "한 끼 분량씩 평평하게 포장한다.",
+    "바로 냉동한다."
+   ],
+   "tips": [
+    "소스는 따로 곁들이고 아이용은 후추를 생략한다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 23
+   }
+  },
+  {
+   "id": "tteokgalbi",
+   "category": "meat",
+   "kids": true,
+   "title": "떡갈비",
+   "subtitle": "두툼하게 빚어 구워 내는 떡갈비",
+   "freeze": "냉동 2~4주",
+   "thaw": "냉장 해동 후 팬에서 속까지 충분히 데운다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "냉동용 지퍼백 2장",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/6837398",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%96%A1%EA%B0%88%EB%B9%84"
+   },
+   "ingredients": [
+    {
+     "name": "소고기 다짐육",
+     "amount": "250g",
+     "season": null
+    },
+    {
+     "name": "돼지고기 다짐육",
+     "amount": "150g",
+     "season": null
+    },
+    {
+     "name": "양파",
+     "amount": "60g",
+     "season": "5~6월"
+    },
+    {
+     "name": "간장",
+     "amount": "2T",
+     "season": null
+    },
+    {
+     "name": "마늘",
+     "amount": "1t",
+     "season": null
+    },
+    {
+     "name": "설탕",
+     "amount": "1t",
+     "season": null
+    },
+    {
+     "name": "전분",
+     "amount": "1T",
+     "season": null
+    }
+   ],
+   "steps": [
+    "양파를 잘게 다져 고기와 양념에 섞는다.",
+    "6개로 얇게 빚어 팬에서 속까지 익힌다.",
+    "유산지를 사이에 두고 소분한다."
+   ],
+   "tips": [
+    "아이에게 줄 때는 작게 잘라 준다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 24
+   }
+  },
+  {
+   "id": "hambak-steak",
+   "category": "meat",
+   "kids": false,
+   "title": "함박스테이크",
+   "subtitle": "고기 반죽을 미리 빚어 두는 함박스테이크",
+   "freeze": "냉동 2~4주",
+   "thaw": "냉장 해동 후 뚜껑 덮은 팬에서 충분히 데운다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "냉동용 지퍼백 2장",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/6845657",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%ED%95%A8%EB%B0%95%EC%8A%A4%ED%85%8C%EC%9D%B4%ED%81%AC"
+   },
+   "ingredients": [
+    {
+     "name": "소고기 다짐육",
+     "amount": "250g",
+     "season": null
+    },
+    {
+     "name": "돼지고기 다짐육",
+     "amount": "150g",
+     "season": null
+    },
+    {
+     "name": "양파",
+     "amount": "100g",
+     "season": "5~6월"
+    },
+    {
+     "name": "달걀",
+     "amount": "1개",
+     "season": null
+    },
+    {
+     "name": "빵가루",
+     "amount": "30g",
+     "season": null
+    },
+    {
+     "name": "소금",
+     "amount": "약간",
+     "season": null
+    }
+   ],
+   "steps": [
+    "양파를 볶아 식힌 뒤 고기와 재료를 섞는다.",
+    "4개로 빚고 팬에서 중심까지 완전히 익힌다.",
+    "낱개로 포장해 얼린다."
+   ],
+   "tips": [
+    "소스는 먹는 날 곁들인다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 25
+   }
+  },
+  {
+   "id": "tomato-meatballs",
+   "category": "meat",
+   "kids": true,
+   "title": "토마토 미트볼",
+   "subtitle": "토마토 소스에 끓여 내는 미트볼",
+   "freeze": "냉동 2~4주",
+   "thaw": "냄비에서 충분히 끓여 밥 또는 파스타와 먹는다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "400mL 2개",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/6892995",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%ED%86%A0%EB%A7%88%ED%86%A0%20%EB%AF%B8%ED%8A%B8%EB%B3%BC"
+   },
+   "ingredients": [
+    {
+     "name": "돼지고기 다짐육",
+     "amount": "200g",
+     "season": null
+    },
+    {
+     "name": "소고기 다짐육",
+     "amount": "200g",
+     "season": null
+    },
+    {
+     "name": "양파",
+     "amount": "80g",
+     "season": "5~6월"
+    },
+    {
+     "name": "달걀",
+     "amount": "1개",
+     "season": null
+    },
+    {
+     "name": "빵가루",
+     "amount": "25g",
+     "season": null
+    },
+    {
+     "name": "토마토소스",
+     "amount": "300g",
+     "season": null
+    }
+   ],
+   "steps": [
+    "고기, 양파, 달걀, 빵가루를 섞어 작게 빚는다.",
+    "팬에 익힌 뒤 토마토소스에 넣어 충분히 끓인다.",
+    "소스와 함께 나눈다."
+   ],
+   "tips": [
+    "아이용은 미트볼을 잘라 준다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 26
+   }
+  },
+  {
+   "id": "homemade-donkatsu",
+   "category": "meat",
+   "kids": false,
+   "title": "수제 돈가스",
+   "subtitle": "빵가루를 입혀 얼려 두는 수제 돈가스",
+   "freeze": "냉동 2~4주",
+   "thaw": "냉장 해동 후 팬에서 속까지 완전히 익힌다.",
+   "servings": "약 2~3인분",
+   "kind": "생재료",
+   "storage": {
+    "container": "냉동용 지퍼백 2장",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "헤모그리",
+    "platform": "헤모그리",
+    "url": "https://www.hemogry.com/recipes/f2265503-9051-4eec-9268-ca4f2f97ef52",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EC%88%98%EC%A0%9C%20%EB%8F%88%EA%B0%80%EC%8A%A4"
+   },
+   "ingredients": [
+    {
+     "name": "돼지 등심",
+     "amount": "400g",
+     "season": null
+    },
+    {
+     "name": "밀가루",
+     "amount": "40g",
+     "season": null
+    },
+    {
+     "name": "달걀",
+     "amount": "1개",
+     "season": null
+    },
+    {
+     "name": "빵가루",
+     "amount": "80g",
+     "season": null
+    },
+    {
+     "name": "소금",
+     "amount": "약간",
+     "season": null
+    }
+   ],
+   "steps": [
+    "고기를 얇게 펴고 간을 약하게 한다.",
+    "밀가루, 달걀, 빵가루 순으로 묻힌다.",
+    "유산지를 사이에 넣고 낱개 냉동한다."
+   ],
+   "tips": [
+    "빵가루와 달걀 접촉 도구를 바로 세척한다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 27
+   }
+  },
   {
    "id": "chadol-sukju",
    "category": "meat",
@@ -95,7 +795,11 @@
    "tips": [
     "숙주는 얼리면 물이 나서 뻣뻣해지니 넣지 않는다.",
     "찜으로 먹을 때는 냄비에 봉지째 붓고 뚜껑 덮어 5분."
-   ]
+   ],
+   "book": {
+    "from": "pickle-12",
+    "no": null
+   }
   },
   {
    "id": "pad-krapow",
@@ -157,7 +861,11 @@
    "tips": [
     "바질이 있으면 마지막에 한 줌 넣어 향을 살린다.",
     "계란 프라이를 올리면 5분 만에 태국식 한 상."
-   ]
+   ],
+   "book": {
+    "from": "pickle-12",
+    "no": null
+   }
   },
   {
    "id": "duck-jumulleok",
@@ -229,7 +937,1360 @@
    "tips": [
     "물기를 닦아야 잡내가 없고 얼었을 때 덩어리지지 않는다.",
     "기름이 많은 부위라 팬에 기름을 두르지 않는다."
-   ]
+   ],
+   "book": {
+    "from": "pickle-12",
+    "no": null
+   }
+  },
+  {
+   "id": "gungjung-tteokbokki",
+   "category": "meat",
+   "kids": false,
+   "title": "소불고기 궁중떡볶이 밀키트",
+   "subtitle": "간장 양념이라 아이도 같이 — 떡은 따로 얼려 쫀득하게",
+   "freeze": "냉동 2개월",
+   "thaw": "팬에 물 150ml 넣고 중약불 6분",
+   "servings": "2~3인분",
+   "makeTime": "조리 20분",
+   "source": {
+    "url": "https://www.hemogry.com/recipes/843c0f5b-f899-4606-8890-42b11e0ec9db",
+    "channel": "헤모그리",
+    "platform": "헤모그리"
+   },
+   "ingredients": [
+    {
+     "name": "소고기 불고기용",
+     "amount": "400g"
+    },
+    {
+     "name": "떡볶이떡",
+     "amount": "300g"
+    },
+    {
+     "name": "당근",
+     "amount": "1/3개",
+     "season": "10~12월"
+    },
+    {
+     "name": "양파",
+     "amount": "1개",
+     "season": "5~6월"
+    },
+    {
+     "name": "간장",
+     "amount": "3큰술"
+    },
+    {
+     "name": "설탕",
+     "amount": "1.5큰술"
+    },
+    {
+     "name": "맛술",
+     "amount": "2큰술"
+    },
+    {
+     "name": "참기름",
+     "amount": "1큰술"
+    },
+    {
+     "name": "통깨",
+     "amount": "약간"
+    }
+   ],
+   "steps": [
+    "떡은 미지근한 물에 10분 불렸다가 물기를 뺀다.",
+    "고기에 간장·설탕·맛술·참기름을 버무려 20분 재운다.",
+    "고기·채소·떡을 각각 봉지에 나눠 얼린다. 떡은 겉가루를 털어 얼린다.",
+    "먹을 때 고기와 채소를 먼저 3분 볶고 떡과 물을 넣어 3분 더."
+   ],
+   "tips": [
+    "떡을 고기와 같이 얼리면 서로 붙어 떡이 퍼진다.",
+    "떡은 30초 데친 뒤 얼리면 갈라지지 않는다."
+   ],
+   "book": {
+    "from": "pickle-12",
+    "no": null
+   }
+  },
+  {
+   "id": "beef-radish-soup",
+   "category": "soup",
+   "kids": false,
+   "title": "소고기 무국",
+   "subtitle": "무가 촉촉해진 맑은 소고기 국, 속이 따뜻",
+   "freeze": "냉동 2~4주",
+   "thaw": "냉장 해동 후 냄비에서 충분히 끓인다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "500mL 2~3개",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/6862655",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EC%86%8C%EA%B3%A0%EA%B8%B0%20%EB%AC%B4%EA%B5%AD"
+   },
+   "ingredients": [
+    {
+     "name": "소고기 국거리",
+     "amount": "200g",
+     "season": null
+    },
+    {
+     "name": "무",
+     "amount": "300g",
+     "season": "10~12월"
+    },
+    {
+     "name": "대파",
+     "amount": "30g",
+     "season": "11~2월"
+    },
+    {
+     "name": "물",
+     "amount": "1L",
+     "season": null
+    },
+    {
+     "name": "국간장",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "마늘",
+     "amount": "1t",
+     "season": null
+    }
+   ],
+   "steps": [
+    "고기를 볶은 뒤 무를 넣어 함께 볶는다.",
+    "물을 붓고 거품을 걷으며 무가 부드러워질 때까지 끓인다.",
+    "대파와 간장을 넣어 마무리한다."
+   ],
+   "tips": [
+    "무는 해동 후 부드러워지는 편이다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 8
+   }
+  },
+  {
+   "id": "beef-miyeokguk",
+   "category": "soup",
+   "kids": true,
+   "title": "소고기 미역국",
+   "subtitle": "미역과 소고기로 끓인 든든한 국",
+   "freeze": "냉동 2~4주",
+   "thaw": "냄비에서 충분히 끓여 먹는다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "500mL 2~3개",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/7078774",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EC%86%8C%EA%B3%A0%EA%B8%B0%20%EB%AF%B8%EC%97%AD%EA%B5%AD"
+   },
+   "ingredients": [
+    {
+     "name": "마른 미역",
+     "amount": "15g",
+     "season": null
+    },
+    {
+     "name": "소고기",
+     "amount": "180g",
+     "season": null
+    },
+    {
+     "name": "물",
+     "amount": "1L",
+     "season": null
+    },
+    {
+     "name": "국간장",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "참기름",
+     "amount": "1t",
+     "season": null
+    },
+    {
+     "name": "마늘",
+     "amount": "1t",
+     "season": null
+    }
+   ],
+   "steps": [
+    "미역을 불려 씻고 먹기 좋게 자른다.",
+    "고기와 미역을 볶고 물을 부어 푹 끓인다.",
+    "간을 맞추고 1끼씩 나눈다."
+   ],
+   "tips": [
+    "아이용은 미역을 짧게 자르고 간을 약하게 한다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 9
+   }
+  },
+  {
+   "id": "hwangtae-radish-soup",
+   "category": "soup",
+   "kids": false,
+   "title": "황태 무국",
+   "subtitle": "황태와 무로 낸 시원한 국물",
+   "freeze": "냉동 2~4주",
+   "thaw": "충분히 끓이고 달걀은 먹는 날 넣는다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "500mL 2개",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/6877243",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%ED%99%A9%ED%83%9C%20%EB%AC%B4%EA%B5%AD"
+   },
+   "ingredients": [
+    {
+     "name": "황태채",
+     "amount": "50g",
+     "season": null
+    },
+    {
+     "name": "무",
+     "amount": "250g",
+     "season": "10~12월"
+    },
+    {
+     "name": "대파",
+     "amount": "30g",
+     "season": "11~2월"
+    },
+    {
+     "name": "물",
+     "amount": "900mL",
+     "season": null
+    },
+    {
+     "name": "참기름",
+     "amount": "1t",
+     "season": null
+    },
+    {
+     "name": "국간장",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "마늘",
+     "amount": "1t",
+     "season": null
+    }
+   ],
+   "steps": [
+    "황태를 물에 적셔 물기를 짜고 가시를 확인한다.",
+    "무와 황태를 볶다가 물을 붓고 끓인다.",
+    "대파와 국간장을 넣고 나눈다."
+   ],
+   "tips": [
+    "황태의 잔가시를 꼼꼼히 제거한다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 10
+   }
+  },
+  {
+   "id": "pork-kimchi-jjigae",
+   "category": "soup",
+   "kids": true,
+   "title": "돼지고기 김치찌개",
+   "subtitle": "푹 익은 김치에 돼지고기, 끓이기만 하면 찌개",
+   "freeze": "냉동 2~4주",
+   "thaw": "해동 후 냄비에 끓이고 두부는 새로 넣는다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "500mL 2개",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/7071562",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%8F%BC%EC%A7%80%EA%B3%A0%EA%B8%B0%20%EA%B9%80%EC%B9%98%EC%B0%8C%EA%B0%9C"
+   },
+   "ingredients": [
+    {
+     "name": "돼지고기",
+     "amount": "200g",
+     "season": null
+    },
+    {
+     "name": "김치",
+     "amount": "250g",
+     "season": null
+    },
+    {
+     "name": "양파",
+     "amount": "80g",
+     "season": "5~6월"
+    },
+    {
+     "name": "대파",
+     "amount": "30g",
+     "season": "11~2월"
+    },
+    {
+     "name": "물",
+     "amount": "700mL",
+     "season": null
+    },
+    {
+     "name": "고춧가루",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "마늘",
+     "amount": "1t",
+     "season": null
+    }
+   ],
+   "steps": [
+    "고기와 김치를 볶다가 물을 붓는다.",
+    "양파와 양념을 넣고 고기가 완전히 익도록 끓인다.",
+    "두부 없이 소분한다."
+   ],
+   "tips": [
+    "아이용으로는 매운 김치찌개 대신 무국을 준비한다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 11
+   }
+  },
+  {
+   "id": "spinach-doenjang-guk",
+   "category": "soup",
+   "kids": false,
+   "title": "시금치 된장국",
+   "subtitle": "시금치와 된장으로 맑게 끓인 일상 국",
+   "freeze": "냉동 2~4주",
+   "thaw": "냄비에서 다시 충분히 끓인다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "400mL 2~3개",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/7070858",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EC%8B%9C%EA%B8%88%EC%B9%98%20%EB%90%9C%EC%9E%A5%EA%B5%AD"
+   },
+   "ingredients": [
+    {
+     "name": "시금치",
+     "amount": "150g",
+     "season": "10~2월"
+    },
+    {
+     "name": "양파",
+     "amount": "50g",
+     "season": "5~6월"
+    },
+    {
+     "name": "멸치 육수",
+     "amount": "800mL",
+     "season": "5월"
+    },
+    {
+     "name": "된장",
+     "amount": "1~2T",
+     "season": null
+    },
+    {
+     "name": "마늘",
+     "amount": "1t",
+     "season": null
+    }
+   ],
+   "steps": [
+    "시금치를 세척해 짧게 자른다.",
+    "육수에 된장을 풀고 양파를 넣어 끓인다.",
+    "시금치를 넣고 익힌 뒤 소분한다."
+   ],
+   "tips": [
+    "두부는 냉동하지 않고 먹는 날 추가한다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 12
+   }
+  },
+  {
+   "id": "dakgomtang",
+   "category": "soup",
+   "kids": true,
+   "title": "닭곰탕",
+   "subtitle": "닭을 푹 고아 낸 뽀얀 국물, 소금만 넣어 완성",
+   "freeze": "냉동 2~4주",
+   "thaw": "냄비에서 끓이고 파와 소금을 취향대로 넣는다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "500mL 3개",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "유튜브",
+    "platform": "유튜브",
+    "url": "https://www.youtube.com/watch?v=Zavmqgkvr6Y",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%8B%AD%EA%B3%B0%ED%83%95"
+   },
+   "ingredients": [
+    {
+     "name": "닭다리살",
+     "amount": "400g",
+     "season": null
+    },
+    {
+     "name": "대파",
+     "amount": "50g",
+     "season": "11~2월"
+    },
+    {
+     "name": "양파",
+     "amount": "100g",
+     "season": "5~6월"
+    },
+    {
+     "name": "마늘",
+     "amount": "5쪽",
+     "season": "6월"
+    },
+    {
+     "name": "물",
+     "amount": "1.2L",
+     "season": null
+    }
+   ],
+   "steps": [
+    "닭과 향채를 물에 넣어 속까지 완전히 익힌다.",
+    "닭을 건져 결대로 찢고 향채를 건진다.",
+    "국물과 고기를 나누어 담는다."
+   ],
+   "tips": [
+    "아이 몫은 간하기 전에 덜어낸다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 13
+   }
+  },
+  {
+   "id": "ugeoji-doenjang-guk",
+   "category": "soup",
+   "kids": true,
+   "title": "우거지 된장국",
+   "subtitle": "우거지의 깊은 맛을 살린 된장국",
+   "freeze": "냉동 2~4주",
+   "thaw": "냄비에서 충분히 끓인다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "500mL 2~3개",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/7007661",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EC%9A%B0%EA%B1%B0%EC%A7%80%20%EB%90%9C%EC%9E%A5%EA%B5%AD"
+   },
+   "ingredients": [
+    {
+     "name": "삶은 우거지",
+     "amount": "250g",
+     "season": "11~12월"
+    },
+    {
+     "name": "소고기",
+     "amount": "150g",
+     "season": null
+    },
+    {
+     "name": "멸치 육수",
+     "amount": "900mL",
+     "season": "5월"
+    },
+    {
+     "name": "된장",
+     "amount": "2T",
+     "season": null
+    },
+    {
+     "name": "마늘",
+     "amount": "1t",
+     "season": null
+    }
+   ],
+   "steps": [
+    "우거지 물기를 짜고 먹기 좋게 썬다.",
+    "고기를 볶고 우거지, 육수, 된장을 넣는다.",
+    "부드럽게 푹 익혀 나누어 담는다."
+   ],
+   "tips": [
+    "질긴 줄기는 아이용에서 제거한다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 14
+   }
+  },
+  {
+   "id": "zucchini-doenjang-base",
+   "category": "soup",
+   "kids": false,
+   "title": "애호박 된장찌개 베이스",
+   "subtitle": "애호박·버섯을 미리 볶아 두는 된장찌개 베이스",
+   "freeze": "냉동 2~4주",
+   "thaw": "냄비에 육수와 팩을 넣어 끓이고 두부를 추가한다.",
+   "servings": "약 2~3인분",
+   "kind": "손질",
+   "storage": {
+    "container": "냉동용 지퍼백 2장",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/7017387",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EC%95%A0%ED%98%B8%EB%B0%95%20%EB%90%9C%EC%9E%A5%EC%B0%8C%EA%B0%9C%20%EB%B2%A0%EC%9D%B4%EC%8A%A4"
+   },
+   "ingredients": [
+    {
+     "name": "애호박",
+     "amount": "180g",
+     "season": "7~8월"
+    },
+    {
+     "name": "양파",
+     "amount": "80g",
+     "season": "5~6월"
+    },
+    {
+     "name": "표고버섯",
+     "amount": "60g",
+     "season": "9~11월"
+    },
+    {
+     "name": "대파",
+     "amount": "30g",
+     "season": "11~2월"
+    },
+    {
+     "name": "된장",
+     "amount": "2T",
+     "season": null
+    },
+    {
+     "name": "마늘",
+     "amount": "1t",
+     "season": null
+    },
+    {
+     "name": "육수",
+     "amount": "600mL",
+     "season": null
+    }
+   ],
+   "steps": [
+    "채소를 씻고 한입 크기로 썬다.",
+    "채소와 된장, 마늘을 두 팩에 나눈다.",
+    "육수는 따로 준비하고 밀키트를 얼린다."
+   ],
+   "tips": [
+    "호박은 해동 시 무르므로 바로 끓인다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 15
+   }
+  },
+  {
+   "id": "yukgaejang",
+   "category": "soup",
+   "kids": true,
+   "title": "육개장",
+   "subtitle": "고사리와 양지를 넣어 매콤하게 끓인 국",
+   "freeze": "냉동 2~4주",
+   "thaw": "냄비에서 충분히 끓인다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "500mL 3개",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "KforAll",
+    "platform": "KforAll",
+    "url": "https://kforall.com/ko/recipe-yukgaejang",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EC%9C%A1%EA%B0%9C%EC%9E%A5"
+   },
+   "ingredients": [
+    {
+     "name": "소고기 양지",
+     "amount": "250g",
+     "season": null
+    },
+    {
+     "name": "삶은 고사리",
+     "amount": "100g",
+     "season": "4~5월"
+    },
+    {
+     "name": "대파",
+     "amount": "100g",
+     "season": "11~2월"
+    },
+    {
+     "name": "숙주",
+     "amount": "100g",
+     "season": null
+    },
+    {
+     "name": "물",
+     "amount": "1.2L",
+     "season": null
+    },
+    {
+     "name": "고춧가루",
+     "amount": "2T",
+     "season": null
+    },
+    {
+     "name": "국간장",
+     "amount": "2T",
+     "season": null
+    },
+    {
+     "name": "마늘",
+     "amount": "1T",
+     "season": null
+    }
+   ],
+   "steps": [
+    "양지를 푹 삶아 찢고 국물을 남긴다.",
+    "고기와 고사리, 대파를 양념해 국물에 끓인다.",
+    "숙주를 넣어 익히고 나눈다."
+   ],
+   "tips": [
+    "아이 몫은 고춧가루 넣기 전 맑은 국으로 덜어낸다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 16
+   }
+  },
+  {
+   "id": "cod-radish-soup",
+   "category": "soup",
+   "kids": false,
+   "title": "대구 무탕",
+   "subtitle": "대구와 무로 낸 맑고 시원한 탕",
+   "freeze": "냉동 2~4주",
+   "thaw": "냄비에서 충분히 끓여 먹는다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "500mL 2개",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/7087478",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%8C%80%EA%B5%AC%20%EB%AC%B4%ED%83%95"
+   },
+   "ingredients": [
+    {
+     "name": "대구 순살",
+     "amount": "300g",
+     "season": "12~1월"
+    },
+    {
+     "name": "무",
+     "amount": "200g",
+     "season": "10~12월"
+    },
+    {
+     "name": "대파",
+     "amount": "30g",
+     "season": "11~2월"
+    },
+    {
+     "name": "물",
+     "amount": "800mL",
+     "season": null
+    },
+    {
+     "name": "국간장",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "마늘",
+     "amount": "1t",
+     "season": null
+    }
+   ],
+   "steps": [
+    "무와 물을 먼저 끓인다.",
+    "대구를 넣고 충분히 익혀 가시를 확인한다.",
+    "대파와 간장을 넣고 소분한다."
+   ],
+   "tips": [
+    "생선은 가시를 손으로 한 번 더 확인한다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 17
+   }
+  },
+  {
+   "id": "bajirak-suljjim",
+   "category": "soup",
+   "kids": false,
+   "title": "바지락 술찜 (파스타 겸용) 밀키트",
+   "subtitle": "국물까지 얼려 두면 술찜도 파스타도 5분",
+   "freeze": "냉동 1개월",
+   "thaw": "냄비에 봉지째 붓고 5분 끓이기",
+   "servings": "2인분",
+   "makeTime": "손질 15분 + 해감 2시간",
+   "source": {
+    "url": "https://goodsea-fresh.co.kr/%eb%b0%94%eb%a5%b8%ec%94%a8-%eb%b0%94%ec%a7%80%eb%9d%bd-%ec%88%a0%ec%b0%9c/",
+    "channel": "굿씨프레시",
+    "platform": "굿씨프레시"
+   },
+   "ingredients": [
+    {
+     "name": "바지락",
+     "amount": "1kg",
+     "season": "2~4월"
+    },
+    {
+     "name": "대파",
+     "amount": "1대",
+     "season": "11~3월"
+    },
+    {
+     "name": "마늘",
+     "amount": "4쪽",
+     "season": "6월"
+    },
+    {
+     "name": "청양고추",
+     "amount": "2개"
+    },
+    {
+     "name": "백포도주(또는 소주)",
+     "amount": "200ml"
+    },
+    {
+     "name": "버터",
+     "amount": "1큰술"
+    },
+    {
+     "name": "물",
+     "amount": "100ml"
+    }
+   ],
+   "steps": [
+    "바지락은 소금물에 2시간 해감하고 껍질을 문질러 씻는다.",
+    "팬에 바지락·술·물을 넣고 입이 벌어질 때까지 3분 데친다.",
+    "바지락을 건지고 국물은 체에 걸러 냄새를 잡는다.",
+    "국물·바지락·채소를 봉지에 담아 얼린다. 먹을 때 끓여 버터를 넣는다."
+   ],
+   "tips": [
+    "해감한 뒤 물기를 털고 얼려야 껍질이 서로 붙지 않는다.",
+    "파스타는 면 삶은 물 3큰술을 더해 졸이면 국물이 진해진다."
+   ],
+   "book": {
+    "from": "pickle-12",
+    "no": null
+   }
+  },
+  {
+   "id": "spam-budae",
+   "category": "soup",
+   "kids": false,
+   "title": "초간단 스팸 부대찌개 밀키트",
+   "subtitle": "냄비에 붓고 7분 — 라면사리는 먹을 때",
+   "freeze": "냉동 1~2개월",
+   "thaw": "냄비에 물 500ml 붓고 7분 끓이기",
+   "servings": "2인분",
+   "makeTime": "조리 15분",
+   "source": {
+    "url": "https://tteunda.kr/tteunda/samples/52510",
+    "channel": "뜬다",
+    "platform": "뜬다"
+   },
+   "ingredients": [
+    {
+     "name": "스팸",
+     "amount": "200g"
+    },
+    {
+     "name": "김치",
+     "amount": "1/4포기"
+    },
+    {
+     "name": "대파",
+     "amount": "1대",
+     "season": "11~3월"
+    },
+    {
+     "name": "양파",
+     "amount": "1/2개",
+     "season": "5~6월"
+    },
+    {
+     "name": "두부",
+     "amount": "1/2모"
+    },
+    {
+     "name": "고춧가루",
+     "amount": "1큰술"
+    },
+    {
+     "name": "다진 마늘",
+     "amount": "1/2큰술"
+    },
+    {
+     "name": "육수",
+     "amount": "500ml"
+    }
+   ],
+   "steps": [
+    "스팸은 도톰하게, 김치는 2cm 폭으로 썬다. 두부는 따로 둔다.",
+    "냄비에 김치·스팸·양파를 담고 고춧가루·마늘을 얹는다.",
+    "육수를 부어 봉지에 담아 얼린다.",
+    "먹을 때 물 500ml와 함께 끓이고 마지막에 두부·대파·라면사리."
+   ],
+   "tips": [
+    "김치를 볶지 않고 담아야 다시 끓여도 신맛이 덜하다.",
+    "라면사리는 넣지 말고 먹을 때 넣어야 불지 않는다."
+   ],
+   "book": {
+    "from": "pickle-12",
+    "no": null
+   }
+  },
+  {
+   "id": "kimchi-bokkeumbap",
+   "category": "bowl",
+   "kids": true,
+   "title": "김치볶음밥",
+   "subtitle": "잘 익은 김치에 고기·계란까지, 데우면 볶음밥 한 그릇",
+   "freeze": "냉동 2~4주",
+   "thaw": "전자레인지에서 중간에 섞으며 충분히 데우고 달걀프라이는 새로 부친다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "전자레인지용 350mL 2개",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/6912441",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EA%B9%80%EC%B9%98%EB%B3%B6%EC%9D%8C%EB%B0%A5"
+   },
+   "ingredients": [
+    {
+     "name": "밥",
+     "amount": "400g",
+     "season": null
+    },
+    {
+     "name": "김치",
+     "amount": "150g",
+     "season": null
+    },
+    {
+     "name": "돼지고기 다짐육",
+     "amount": "100g",
+     "season": null
+    },
+    {
+     "name": "대파",
+     "amount": "30g",
+     "season": "11~2월"
+    },
+    {
+     "name": "간장",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "참기름",
+     "amount": "1t",
+     "season": null
+    }
+   ],
+   "steps": [
+    "김치를 잘게 썰고 대파와 고기를 볶아 익힌다.",
+    "김치와 밥, 간장을 넣어 수분을 날리며 볶는다.",
+    "참기름을 섞고 얕은 용기에 소분한다."
+   ],
+   "tips": [
+    "아이용은 김치 대신 잘게 썬 채소를 사용한다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 1
+   }
+  },
+  {
+   "id": "beef-veg-bokkeumbap",
+   "category": "bowl",
+   "kids": true,
+   "title": "소고기 채소볶음밥",
+   "subtitle": "소고기와 다진 채소를 넣어 담백하게 볶은 밥",
+   "freeze": "냉동 2~4주",
+   "thaw": "전자레인지에서 중간에 섞어 속까지 데운다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "전자레인지용 350mL 2개",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/6937208",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EC%86%8C%EA%B3%A0%EA%B8%B0%20%EC%B1%84%EC%86%8C%EB%B3%B6%EC%9D%8C%EB%B0%A5"
+   },
+   "ingredients": [
+    {
+     "name": "밥",
+     "amount": "400g",
+     "season": null
+    },
+    {
+     "name": "소고기 다짐육",
+     "amount": "120g",
+     "season": null
+    },
+    {
+     "name": "당근",
+     "amount": "50g",
+     "season": "11~1월"
+    },
+    {
+     "name": "양파",
+     "amount": "60g",
+     "season": "5~6월"
+    },
+    {
+     "name": "애호박",
+     "amount": "60g",
+     "season": "7~8월"
+    },
+    {
+     "name": "간장",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "식용유",
+     "amount": "1T",
+     "season": null
+    }
+   ],
+   "steps": [
+    "채소를 잘게 다지고 고기를 먼저 익힌다.",
+    "채소를 넣어 수분을 날린 뒤 밥과 간장을 볶는다.",
+    "얕게 펴서 빠르게 식혀 소분한다."
+   ],
+   "tips": [
+    "아이 몫은 간장 넣기 전에 덜어낸다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 2
+   }
+  },
+  {
+   "id": "shrimp-egg-bokkeumbap",
+   "category": "bowl",
+   "kids": true,
+   "title": "새우 달걀볶음밥",
+   "subtitle": "탱글한 새우와 달걀, 아이도 잘 먹는 볶음밥",
+   "freeze": "냉동 2~4주",
+   "thaw": "중간에 섞으면서 골고루 충분히 가열한다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "350mL 2개",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/7073484",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EC%83%88%EC%9A%B0%20%EB%8B%AC%EA%B1%80%EB%B3%B6%EC%9D%8C%EB%B0%A5"
+   },
+   "ingredients": [
+    {
+     "name": "밥",
+     "amount": "400g",
+     "season": null
+    },
+    {
+     "name": "손질 새우",
+     "amount": "120g",
+     "season": "9~10월"
+    },
+    {
+     "name": "달걀",
+     "amount": "2개",
+     "season": null
+    },
+    {
+     "name": "당근",
+     "amount": "40g",
+     "season": "11~1월"
+    },
+    {
+     "name": "대파",
+     "amount": "30g",
+     "season": "11~2월"
+    },
+    {
+     "name": "간장",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "기름",
+     "amount": "1T",
+     "season": null
+    }
+   ],
+   "steps": [
+    "새우를 작게 썰어 완전히 익히고 따로 둔다.",
+    "달걀과 채소를 볶고 밥, 새우, 간장을 섞는다.",
+    "완성 후 얕은 통에 나누어 빠르게 식힌다."
+   ],
+   "tips": [
+    "갑각류 알레르기를 확인하고 아이는 잘게 썬다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 3
+   }
+  },
+  {
+   "id": "dakgalbi-bokkeumbap",
+   "category": "bowl",
+   "kids": true,
+   "title": "닭갈비 볶음밥",
+   "subtitle": "고추장 양념 닭갈비 맛을 밥에 그대로",
+   "freeze": "냉동 2~4주",
+   "thaw": "전자레인지 또는 팬에서 완전히 재가열한다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "350mL 2개",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/6947213",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%8B%AD%EA%B0%88%EB%B9%84%20%EB%B3%B6%EC%9D%8C%EB%B0%A5"
+   },
+   "ingredients": [
+    {
+     "name": "밥",
+     "amount": "400g",
+     "season": null
+    },
+    {
+     "name": "닭다리살",
+     "amount": "150g",
+     "season": null
+    },
+    {
+     "name": "양배추",
+     "amount": "80g",
+     "season": "5~7월"
+    },
+    {
+     "name": "양파",
+     "amount": "50g",
+     "season": "5~6월"
+    },
+    {
+     "name": "고추장",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "간장",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "설탕",
+     "amount": "1t",
+     "season": null
+    }
+   ],
+   "steps": [
+    "닭고기를 잘게 썰어 충분히 익힌다.",
+    "채소와 양념을 넣고 볶은 뒤 밥을 섞는다.",
+    "수분을 날리고 소분한다."
+   ],
+   "tips": [
+    "아이용은 고추장을 빼고 간장을 줄인다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 4
+   }
+  },
+  {
+   "id": "mushroom-bulgogi-deopbap",
+   "category": "bowl",
+   "kids": false,
+   "title": "버섯 불고기덮밥",
+   "subtitle": "버섯과 불고기를 한 번에, 국물까지 밥에",
+   "freeze": "냉동 2~4주",
+   "thaw": "냄비에서 끓여 따뜻한 밥 위에 얹는다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "300mL 2개",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "네이버 레시피 검색",
+    "platform": "네이버 검색",
+    "url": "https://search.naver.com/search.naver?query=%EB%B2%84%EC%84%AF%20%EB%B6%88%EA%B3%A0%EA%B8%B0%EB%8D%AE%EB%B0%A5%20%EB%A0%88%EC%8B%9C%ED%94%BC",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%B2%84%EC%84%AF%20%EB%B6%88%EA%B3%A0%EA%B8%B0%EB%8D%AE%EB%B0%A5"
+   },
+   "ingredients": [
+    {
+     "name": "소고기 불고기용",
+     "amount": "250g",
+     "season": null
+    },
+    {
+     "name": "양파",
+     "amount": "80g",
+     "season": "5~6월"
+    },
+    {
+     "name": "표고버섯",
+     "amount": "60g",
+     "season": "9~11월"
+    },
+    {
+     "name": "대파",
+     "amount": "30g",
+     "season": "11~2월"
+    },
+    {
+     "name": "간장",
+     "amount": "2T",
+     "season": null
+    },
+    {
+     "name": "물",
+     "amount": "4T",
+     "season": null
+    },
+    {
+     "name": "설탕",
+     "amount": "1t",
+     "season": null
+    },
+    {
+     "name": "마늘",
+     "amount": "1t",
+     "season": null
+    }
+   ],
+   "steps": [
+    "고기를 양념에 버무리고 팬에서 익힌다.",
+    "채소와 물을 넣어 부드럽게 볶는다.",
+    "덮밥 소스만 소분한다."
+   ],
+   "tips": [
+    "가족용 밥은 따로 냉동하면 식감이 좋다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 5
+   }
+  },
+  {
+   "id": "beef-mushroom-jumeokbap",
+   "category": "bowl",
+   "kids": true,
+   "title": "소고기 버섯 주먹밥",
+   "subtitle": "데워서 바로 먹는 소고기 버섯 주먹밥",
+   "freeze": "냉동 2~4주",
+   "thaw": "랩을 제거하고 전자레인지용 접시에 충분히 데운다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "냉동용 지퍼백 + 개별 랩",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "Samsung Food",
+    "platform": "삼성푸드",
+    "url": "https://app.samsungfood.com/recipes/1018991b3d52bdb1a808567e7ef0ffb92534aabf6dc",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EC%86%8C%EA%B3%A0%EA%B8%B0%20%EB%B2%84%EC%84%AF%20%EC%A3%BC%EB%A8%B9%EB%B0%A5"
+   },
+   "ingredients": [
+    {
+     "name": "밥",
+     "amount": "400g",
+     "season": null
+    },
+    {
+     "name": "소고기 다짐육",
+     "amount": "100g",
+     "season": null
+    },
+    {
+     "name": "표고버섯",
+     "amount": "60g",
+     "season": "9~11월"
+    },
+    {
+     "name": "당근",
+     "amount": "40g",
+     "season": "11~1월"
+    },
+    {
+     "name": "간장",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "참기름",
+     "amount": "1t",
+     "season": null
+    },
+    {
+     "name": "김가루",
+     "amount": "1T",
+     "season": null
+    }
+   ],
+   "steps": [
+    "다진 고기와 채소를 완전히 익힌다.",
+    "밥과 양념을 섞고 6개로 작게 빚는다.",
+    "낱개 포장해 겹치지 않게 얼린다."
+   ],
+   "tips": [
+    "어린아이는 둥근 덩어리 대신 작게 풀어 준다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 6
+   }
+  },
+  {
+   "id": "soy-chicken-deopbap",
+   "category": "bowl",
+   "kids": false,
+   "title": "간장 닭고기덮밥",
+   "subtitle": "간장 양념 닭고기, 밥만 있으면 덮밥 완성",
+   "freeze": "냉동 2~4주",
+   "thaw": "냄비에서 충분히 끓인 뒤 밥에 얹는다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "300mL 2개",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/7040551",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EA%B0%84%EC%9E%A5%20%EB%8B%AD%EA%B3%A0%EA%B8%B0%EB%8D%AE%EB%B0%A5"
+   },
+   "ingredients": [
+    {
+     "name": "닭다리살",
+     "amount": "300g",
+     "season": null
+    },
+    {
+     "name": "양파",
+     "amount": "100g",
+     "season": "5~6월"
+    },
+    {
+     "name": "대파",
+     "amount": "30g",
+     "season": "11~2월"
+    },
+    {
+     "name": "간장",
+     "amount": "2T",
+     "season": null
+    },
+    {
+     "name": "물",
+     "amount": "100mL",
+     "season": null
+    },
+    {
+     "name": "설탕",
+     "amount": "1t",
+     "season": null
+    },
+    {
+     "name": "마늘",
+     "amount": "1t",
+     "season": null
+    }
+   ],
+   "steps": [
+    "닭고기를 한입 크기로 썰어 볶는다.",
+    "양파와 양념을 넣고 닭이 속까지 익도록 끓인다.",
+    "소스와 고기를 같이 나눈다."
+   ],
+   "tips": [
+    "달걀은 먹는 날 완전히 익혀 추가한다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 7
+   }
   },
   {
    "id": "goguma-broccoli",
@@ -287,7 +2348,11 @@
    "tips": [
     "밥 대신 고구마를 넣으면 데워도 냄새가 적다.",
     "달걀은 반숙보다 완숙이 얼렸다 데울 때 좋다."
-   ]
+   ],
+   "book": {
+    "from": "pickle-12",
+    "no": null
+   }
   },
   {
    "id": "tuna-cupbap",
@@ -359,73 +2424,11 @@
    "tips": [
     "아이용은 고추장을 빼고 간장만으로 간한다.",
     "김가루와 마요네즈는 먹을 때 올려야 고소하다."
-   ]
-  },
-  {
-   "id": "gungjung-tteokbokki",
-   "category": "meat",
-   "kids": false,
-   "title": "소불고기 궁중떡볶이 밀키트",
-   "subtitle": "간장 양념이라 아이도 같이 — 떡은 따로 얼려 쫀득하게",
-   "freeze": "냉동 2개월",
-   "thaw": "팬에 물 150ml 넣고 중약불 6분",
-   "servings": "2~3인분",
-   "makeTime": "조리 20분",
-   "source": {
-    "url": "https://www.hemogry.com/recipes/843c0f5b-f899-4606-8890-42b11e0ec9db",
-    "channel": "헤모그리",
-    "platform": "헤모그리"
-   },
-   "ingredients": [
-    {
-     "name": "소고기 불고기용",
-     "amount": "400g"
-    },
-    {
-     "name": "떡볶이떡",
-     "amount": "300g"
-    },
-    {
-     "name": "당근",
-     "amount": "1/3개",
-     "season": "10~12월"
-    },
-    {
-     "name": "양파",
-     "amount": "1개",
-     "season": "5~6월"
-    },
-    {
-     "name": "간장",
-     "amount": "3큰술"
-    },
-    {
-     "name": "설탕",
-     "amount": "1.5큰술"
-    },
-    {
-     "name": "맛술",
-     "amount": "2큰술"
-    },
-    {
-     "name": "참기름",
-     "amount": "1큰술"
-    },
-    {
-     "name": "통깨",
-     "amount": "약간"
-    }
    ],
-   "steps": [
-    "떡은 미지근한 물에 10분 불렸다가 물기를 뺀다.",
-    "고기에 간장·설탕·맛술·참기름을 버무려 20분 재운다.",
-    "고기·채소·떡을 각각 봉지에 나눠 얼린다. 떡은 겉가루를 털어 얼린다.",
-    "먹을 때 고기와 채소를 먼저 3분 볶고 떡과 물을 넣어 3분 더."
-   ],
-   "tips": [
-    "떡을 고기와 같이 얼리면 서로 붙어 떡이 퍼진다.",
-    "떡은 30초 데친 뒤 얼리면 갈라지지 않는다."
-   ]
+   "book": {
+    "from": "pickle-12",
+    "no": null
+   }
   },
   {
    "id": "yubu-jorim",
@@ -478,7 +2481,1321 @@
    "tips": [
     "조림장까지 얼려야 데울 때 마르지 않는다.",
     "초밥용은 밥을 채우기 전에 살짝 데워 물기를 털어 쓴다."
-   ]
+   ],
+   "book": {
+    "from": "pickle-12",
+    "no": null
+   }
+  },
+  {
+   "id": "mackerel-radish-jorim",
+   "category": "fish",
+   "kids": true,
+   "title": "고등어 무조림",
+   "subtitle": "무를 깔고 조려 낸 고등어, 밥에 딱",
+   "freeze": "냉동 2주",
+   "thaw": "냄비에서 충분히 끓인다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "400mL 2개",
+    "note": "-18℃ 이하, 2주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/3276132",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EA%B3%A0%EB%93%B1%EC%96%B4%20%EB%AC%B4%EC%A1%B0%EB%A6%BC"
+   },
+   "ingredients": [
+    {
+     "name": "고등어 손질",
+     "amount": "300g",
+     "season": "9~11월"
+    },
+    {
+     "name": "무",
+     "amount": "250g",
+     "season": "10~12월"
+    },
+    {
+     "name": "양파",
+     "amount": "80g",
+     "season": "5~6월"
+    },
+    {
+     "name": "간장",
+     "amount": "2T",
+     "season": null
+    },
+    {
+     "name": "고춧가루",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "마늘",
+     "amount": "1t",
+     "season": null
+    },
+    {
+     "name": "물",
+     "amount": "300mL",
+     "season": null
+    }
+   ],
+   "steps": [
+    "무와 물, 양념을 먼저 끓인다.",
+    "고등어와 양파를 올려 속까지 익힌다.",
+    "조림 국물과 함께 나누어 냉동한다."
+   ],
+   "tips": [
+    "가시 제거, 아이는 맵지 않게 별도 조리한다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 28
+   }
+  },
+  {
+   "id": "spanish-mackerel-gui",
+   "category": "fish",
+   "kids": false,
+   "title": "삼치 간장구이",
+   "subtitle": "간장을 발라 노릇하게 구운 삼치",
+   "freeze": "냉동 2주",
+   "thaw": "냉장 해동 후 팬에서 충분히 데운다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "250mL 2개",
+    "note": "-18℃ 이하, 2주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "유튜브",
+    "platform": "유튜브",
+    "url": "https://www.youtube.com/watch?v=QZwLvg61jgg",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EC%82%BC%EC%B9%98%20%EA%B0%84%EC%9E%A5%EA%B5%AC%EC%9D%B4"
+   },
+   "ingredients": [
+    {
+     "name": "삼치 순살",
+     "amount": "300g",
+     "season": "10~11월"
+    },
+    {
+     "name": "간장",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "물",
+     "amount": "2T",
+     "season": null
+    },
+    {
+     "name": "설탕",
+     "amount": "1t",
+     "season": null
+    },
+    {
+     "name": "마늘",
+     "amount": "1t",
+     "season": null
+    },
+    {
+     "name": "기름",
+     "amount": "1t",
+     "season": null
+    }
+   ],
+   "steps": [
+    "생선을 키친타월로 닦고 가시를 제거한다.",
+    "팬에서 생선을 충분히 익힌 뒤 양념을 넣어 졸인다.",
+    "한 토막씩 소분한다."
+   ],
+   "tips": [
+    "살을 잘게 부수며 가시를 재확인한다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 29
+   }
+  },
+  {
+   "id": "flounder-radish-jorim",
+   "category": "fish",
+   "kids": true,
+   "title": "가자미 무조림",
+   "subtitle": "가자미와 무를 함께 조린 담백한 반찬",
+   "freeze": "냉동 2주",
+   "thaw": "냄비에서 충분히 끓인다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "400mL 2개",
+    "note": "-18℃ 이하, 2주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/7066961",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EA%B0%80%EC%9E%90%EB%AF%B8%20%EB%AC%B4%EC%A1%B0%EB%A6%BC"
+   },
+   "ingredients": [
+    {
+     "name": "가자미 손질",
+     "amount": "300g",
+     "season": "1월"
+    },
+    {
+     "name": "무",
+     "amount": "200g",
+     "season": "10~12월"
+    },
+    {
+     "name": "대파",
+     "amount": "30g",
+     "season": "11~2월"
+    },
+    {
+     "name": "간장",
+     "amount": "2T",
+     "season": null
+    },
+    {
+     "name": "마늘",
+     "amount": "1t",
+     "season": null
+    },
+    {
+     "name": "물",
+     "amount": "300mL",
+     "season": null
+    }
+   ],
+   "steps": [
+    "무와 물, 양념을 먼저 끓인다.",
+    "가자미를 넣어 완전히 익힌다.",
+    "국물과 함께 소분한다."
+   ],
+   "tips": [
+    "아이용은 가시를 완전히 제거한다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 30
+   }
+  },
+  {
+   "id": "stir-fried-squid",
+   "category": "fish",
+   "kids": true,
+   "title": "오징어 볶음 밀키트",
+   "subtitle": "매콤한 양념에 재운 오징어 볶음 밀키트",
+   "freeze": "냉동 2주",
+   "thaw": "냉장 해동 후 센 불에서 충분히 익힌다.",
+   "servings": "약 2~3인분",
+   "kind": "생재료",
+   "storage": {
+    "container": "냉동용 지퍼백 4장",
+    "note": "-18℃ 이하, 2주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "헤모그리",
+    "platform": "헤모그리",
+    "url": "https://www.hemogry.com/recipes/5c48a631-aea5-4183-a4dc-74d9d1c55d4f",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EC%98%A4%EC%A7%95%EC%96%B4%20%EB%B3%B6%EC%9D%8C%20%EB%B0%80%ED%82%A4%ED%8A%B8"
+   },
+   "ingredients": [
+    {
+     "name": "오징어 손질",
+     "amount": "300g",
+     "season": "6~7월"
+    },
+    {
+     "name": "양파",
+     "amount": "100g",
+     "season": "5~6월"
+    },
+    {
+     "name": "양배추",
+     "amount": "100g",
+     "season": "5~7월"
+    },
+    {
+     "name": "고추장",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "고춧가루",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "간장",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "설탕",
+     "amount": "1t",
+     "season": null
+    }
+   ],
+   "steps": [
+    "오징어를 손질해 물기를 닦고 자른다.",
+    "양념과 함께 팩에 넣고 채소는 별도 포장한다.",
+    "밀봉해 바로 냉동한다."
+   ],
+   "tips": [
+    "질긴 오징어는 어린아이에게 주의한다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 31
+   }
+  },
+  {
+   "id": "garlic-shrimp",
+   "category": "fish",
+   "kids": false,
+   "title": "마늘 새우볶음",
+   "subtitle": "마늘·버터로 볶아 내는 새우 한 접시",
+   "freeze": "냉동 2주",
+   "thaw": "냉장 해동해 새우와 채소를 충분히 익힌다.",
+   "servings": "약 2~3인분",
+   "kind": "생재료",
+   "storage": {
+    "container": "냉동용 지퍼백 2~4장",
+    "note": "-18℃ 이하, 2주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "레시피노트",
+    "platform": "레시피노트",
+    "url": "https://tablenote.kr/recipes/garlic-shrimp-pan/",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%A7%88%EB%8A%98%20%EC%83%88%EC%9A%B0%EB%B3%B6%EC%9D%8C"
+   },
+   "ingredients": [
+    {
+     "name": "손질 새우",
+     "amount": "250g",
+     "season": "9~10월"
+    },
+    {
+     "name": "브로콜리",
+     "amount": "100g",
+     "season": "11월"
+    },
+    {
+     "name": "마늘",
+     "amount": "1T",
+     "season": "6월"
+    },
+    {
+     "name": "올리브유",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "소금",
+     "amount": "약간",
+     "season": null
+    }
+   ],
+   "steps": [
+    "새우의 내장을 제거하고 물기를 닦는다.",
+    "브로콜리는 데쳐 물기를 제거한다.",
+    "마늘과 새우를 팩에, 채소는 별도 포장한다."
+   ],
+   "tips": [
+    "갑각류 알레르기를 확인한다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 32
+   }
+  },
+  {
+   "id": "cod-jeon",
+   "category": "fish",
+   "kids": false,
+   "title": "대구 순살전",
+   "subtitle": "대구 순살에 달걀옷을 입혀 부친 전",
+   "freeze": "냉동 2주",
+   "thaw": "팬에서 속까지 충분히 데운다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "냉동용 지퍼백 2장",
+    "note": "-18℃ 이하, 2주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/7034582",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%8C%80%EA%B5%AC%20%EC%88%9C%EC%82%B4%EC%A0%84"
+   },
+   "ingredients": [
+    {
+     "name": "대구 순살",
+     "amount": "300g",
+     "season": "12~1월"
+    },
+    {
+     "name": "달걀",
+     "amount": "2개",
+     "season": null
+    },
+    {
+     "name": "밀가루",
+     "amount": "40g",
+     "season": null
+    },
+    {
+     "name": "기름",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "소금",
+     "amount": "약간",
+     "season": null
+    }
+   ],
+   "steps": [
+    "생선 가시를 확인하고 물기를 닦는다.",
+    "밀가루와 달걀을 묻혀 양면과 속을 충분히 익힌다.",
+    "유산지를 사이에 두어 냉동한다."
+   ],
+   "tips": [
+    "가시는 반드시 다시 확인한다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 33
+   }
+  },
+  {
+   "id": "beef-jangjorim",
+   "category": "side",
+   "kids": false,
+   "title": "소고기 장조림",
+   "subtitle": "간장에 조려 두면 든든한 소고기 장조림",
+   "freeze": "냉동 2~4주",
+   "thaw": "냄비에 물을 조금 더해 충분히 끓인다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "200mL 3개",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/7085925",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EC%86%8C%EA%B3%A0%EA%B8%B0%20%EC%9E%A5%EC%A1%B0%EB%A6%BC"
+   },
+   "ingredients": [
+    {
+     "name": "소고기 홍두깨살",
+     "amount": "350g",
+     "season": null
+    },
+    {
+     "name": "물",
+     "amount": "700mL",
+     "season": null
+    },
+    {
+     "name": "간장",
+     "amount": "4T",
+     "season": null
+    },
+    {
+     "name": "설탕",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "마늘",
+     "amount": "5쪽",
+     "season": "6월"
+    }
+   ],
+   "steps": [
+    "고기를 물에 넣어 완전히 익을 때까지 삶는다.",
+    "결대로 찢어 간장과 마늘을 넣고 졸인다.",
+    "국물과 고기를 함께 소분한다."
+   ],
+   "tips": [
+    "메추리알은 먹는 날 넣는다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 34
+   }
+  },
+  {
+   "id": "burdock-jorim",
+   "category": "side",
+   "kids": true,
+   "title": "우엉조림",
+   "subtitle": "우엉을 길게 채 썰어 조린 밑반찬",
+   "freeze": "냉동 2~4주",
+   "thaw": "냉장 해동 후 팬에서 충분히 데운다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "150mL 2~3개",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/6964590",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EC%9A%B0%EC%97%89%EC%A1%B0%EB%A6%BC"
+   },
+   "ingredients": [
+    {
+     "name": "우엉",
+     "amount": "250g",
+     "season": "10~1월"
+    },
+    {
+     "name": "간장",
+     "amount": "2T",
+     "season": null
+    },
+    {
+     "name": "설탕",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "물",
+     "amount": "150mL",
+     "season": null
+    },
+    {
+     "name": "참기름",
+     "amount": "1t",
+     "season": null
+    }
+   ],
+   "steps": [
+    "우엉을 얇게 채 썰고 세척한다.",
+    "물과 간장, 설탕을 넣어 부드럽게 졸인다.",
+    "참기름을 넣고 소분한다."
+   ],
+   "tips": [
+    "아이용은 질기지 않게 잘게 썬다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 35
+   }
+  },
+  {
+   "id": "lotus-jorim",
+   "category": "side",
+   "kids": false,
+   "title": "연근조림",
+   "subtitle": "연근을 동글게 썰어 조린 쫀득한 반찬",
+   "freeze": "냉동 2~4주",
+   "thaw": "냉장 해동 후 충분히 재가열한다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "150mL 2~3개",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/7070801",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EC%97%B0%EA%B7%BC%EC%A1%B0%EB%A6%BC"
+   },
+   "ingredients": [
+    {
+     "name": "연근",
+     "amount": "300g",
+     "season": "11~1월"
+    },
+    {
+     "name": "물",
+     "amount": "200mL",
+     "season": null
+    },
+    {
+     "name": "간장",
+     "amount": "2T",
+     "season": null
+    },
+    {
+     "name": "설탕",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "참기름",
+     "amount": "1t",
+     "season": null
+    }
+   ],
+   "steps": [
+    "연근을 얇게 썰고 물에 데친다.",
+    "간장과 설탕을 넣어 부드럽게 조린다.",
+    "국물 약간과 함께 소분한다."
+   ],
+   "tips": [
+    "아삭한 식감은 냉동 후 약해질 수 있다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 36
+   }
+  },
+  {
+   "id": "zucchini-jeon",
+   "category": "side",
+   "kids": false,
+   "title": "애호박전",
+   "subtitle": "애호박에 달걀옷을 입혀 부친 전",
+   "freeze": "냉동 2~4주",
+   "thaw": "팬에서 충분히 데워 수분을 날린다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "냉동용 지퍼백 2장",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/6910999",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EC%95%A0%ED%98%B8%EB%B0%95%EC%A0%84"
+   },
+   "ingredients": [
+    {
+     "name": "애호박",
+     "amount": "250g",
+     "season": "7~8월"
+    },
+    {
+     "name": "달걀",
+     "amount": "2개",
+     "season": null
+    },
+    {
+     "name": "밀가루",
+     "amount": "30g",
+     "season": null
+    },
+    {
+     "name": "기름",
+     "amount": "1T",
+     "season": null
+    }
+   ],
+   "steps": [
+    "호박을 얇게 썰고 물기를 닦는다.",
+    "밀가루와 달걀을 묻혀 양면을 익힌다.",
+    "한 겹씩 유산지 사이에 포장한다."
+   ],
+   "tips": [
+    "해동 후 식감이 부드러워진다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 37
+   }
+  },
+  {
+   "id": "chive-seafood-jeon",
+   "category": "side",
+   "kids": false,
+   "title": "부추 해물전",
+   "subtitle": "부추와 해물로 부쳐 낸 바삭한 전",
+   "freeze": "냉동 2~4주",
+   "thaw": "팬에서 양면과 중심을 충분히 데운다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "냉동용 지퍼백 2장",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/6904112",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%B6%80%EC%B6%94%20%ED%95%B4%EB%AC%BC%EC%A0%84"
+   },
+   "ingredients": [
+    {
+     "name": "부추",
+     "amount": "120g",
+     "season": "4~7월"
+    },
+    {
+     "name": "손질 오징어",
+     "amount": "100g",
+     "season": "6~7월"
+    },
+    {
+     "name": "부침가루",
+     "amount": "100g",
+     "season": null
+    },
+    {
+     "name": "물",
+     "amount": "130mL",
+     "season": null
+    },
+    {
+     "name": "기름",
+     "amount": "2T",
+     "season": null
+    }
+   ],
+   "steps": [
+    "부추와 오징어를 잘게 썬다.",
+    "반죽을 섞어 얇고 작게 부치고 속까지 익힌다.",
+    "완성 후 겹치지 않게 포장한다."
+   ],
+   "tips": [
+    "해산물을 작게 썰고 알레르기를 확인한다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 38
+   }
+  },
+  {
+   "id": "beef-tofu-wanja",
+   "category": "side",
+   "kids": false,
+   "title": "소고기 두부완자",
+   "subtitle": "두부와 소고기로 빚어 낸 담백한 완자",
+   "freeze": "냉동 2~4주",
+   "thaw": "냉장 해동 후 팬에서 충분히 재가열한다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "냉동용 지퍼백 2장",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/7001333",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EC%86%8C%EA%B3%A0%EA%B8%B0%20%EB%91%90%EB%B6%80%EC%99%84%EC%9E%90"
+   },
+   "ingredients": [
+    {
+     "name": "소고기 다짐육",
+     "amount": "250g",
+     "season": null
+    },
+    {
+     "name": "두부",
+     "amount": "150g",
+     "season": null
+    },
+    {
+     "name": "당근",
+     "amount": "40g",
+     "season": "11~1월"
+    },
+    {
+     "name": "양파",
+     "amount": "50g",
+     "season": "5~6월"
+    },
+    {
+     "name": "달걀",
+     "amount": "1개",
+     "season": null
+    },
+    {
+     "name": "전분",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "간장",
+     "amount": "1t",
+     "season": null
+    }
+   ],
+   "steps": [
+    "두부 물기를 꽉 짜고 채소를 잘게 다진다.",
+    "모든 재료를 섞어 얇은 완자로 빚는다.",
+    "팬에서 속까지 익히고 낱개 포장한다."
+   ],
+   "tips": [
+    "두부는 그대로 얼리지 않고 완자에 섞는다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 39
+   }
+  },
+  {
+   "id": "shiitake-beef-bokkeum",
+   "category": "side",
+   "kids": true,
+   "title": "표고버섯 소고기볶음",
+   "subtitle": "표고버섯과 소고기를 볶아 낸 반찬",
+   "freeze": "냉동 2~4주",
+   "thaw": "팬에서 충분히 데우고 수분을 날린다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "200mL 2개",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/7080614",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%ED%91%9C%EA%B3%A0%EB%B2%84%EC%84%AF%20%EC%86%8C%EA%B3%A0%EA%B8%B0%EB%B3%B6%EC%9D%8C"
+   },
+   "ingredients": [
+    {
+     "name": "표고버섯",
+     "amount": "200g",
+     "season": "9~11월"
+    },
+    {
+     "name": "소고기 다짐육",
+     "amount": "100g",
+     "season": null
+    },
+    {
+     "name": "대파",
+     "amount": "20g",
+     "season": "11~2월"
+    },
+    {
+     "name": "간장",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "참기름",
+     "amount": "1t",
+     "season": null
+    }
+   ],
+   "steps": [
+    "버섯을 얇게 썰고 고기를 볶는다.",
+    "버섯과 간장을 넣어 수분을 날리며 볶는다.",
+    "참기름으로 마무리하고 소분한다."
+   ],
+   "tips": [
+    "어린아이는 버섯을 더 작게 자른다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 40
+   }
+  },
+  {
+   "id": "pork-curry",
+   "category": "sauce",
+   "kids": false,
+   "title": "돼지고기 카레",
+   "subtitle": "돼지고기 카레, 데워서 밥에 붓기만",
+   "freeze": "냉동 2~4주",
+   "thaw": "냄비에서 충분히 끓여 밥과 먹는다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "400mL 3개",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/7067345",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%8F%BC%EC%A7%80%EA%B3%A0%EA%B8%B0%20%EC%B9%B4%EB%A0%88"
+   },
+   "ingredients": [
+    {
+     "name": "돼지고기",
+     "amount": "250g",
+     "season": null
+    },
+    {
+     "name": "양파",
+     "amount": "150g",
+     "season": "5~6월"
+    },
+    {
+     "name": "당근",
+     "amount": "100g",
+     "season": "11~1월"
+    },
+    {
+     "name": "카레가루",
+     "amount": "80g",
+     "season": null
+    },
+    {
+     "name": "물",
+     "amount": "700mL",
+     "season": null
+    }
+   ],
+   "steps": [
+    "고기와 채소를 볶고 물을 넣어 충분히 익힌다.",
+    "카레가루를 풀어 저으면서 끓인다.",
+    "감자는 제외하고 소스만 소분한다."
+   ],
+   "tips": [
+    "감자는 먹는 날 익혀 추가하면 식감이 좋다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 41
+   }
+  },
+  {
+   "id": "jjajang-sauce",
+   "category": "sauce",
+   "kids": true,
+   "title": "유니짜장 소스",
+   "subtitle": "채소 듬뿍 유니짜장 소스, 면만 삶으면",
+   "freeze": "냉동 2~4주",
+   "thaw": "저으면서 충분히 끓여 밥이나 면에 곁들인다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "300mL 3개",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/6965783",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EC%9C%A0%EB%8B%88%EC%A7%9C%EC%9E%A5%20%EC%86%8C%EC%8A%A4"
+   },
+   "ingredients": [
+    {
+     "name": "돼지고기 다짐육",
+     "amount": "200g",
+     "season": null
+    },
+    {
+     "name": "양파",
+     "amount": "200g",
+     "season": "5~6월"
+    },
+    {
+     "name": "애호박",
+     "amount": "100g",
+     "season": "7~8월"
+    },
+    {
+     "name": "춘장",
+     "amount": "3T",
+     "season": null
+    },
+    {
+     "name": "기름",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "물",
+     "amount": "250mL",
+     "season": null
+    },
+    {
+     "name": "전분",
+     "amount": "1T",
+     "season": null
+    }
+   ],
+   "steps": [
+    "고기와 채소를 잘게 다져 볶는다.",
+    "춘장을 기름에 볶고 물을 더해 충분히 끓인다.",
+    "전분물로 농도를 맞춰 소분한다."
+   ],
+   "tips": [
+    "춘장은 짜므로 아이용은 양을 줄인다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 42
+   }
+  },
+  {
+   "id": "bolognese-sauce",
+   "category": "sauce",
+   "kids": false,
+   "title": "볼로네제 소스",
+   "subtitle": "볼로네제 소스 한 팩으로 파스타 한 접시",
+   "freeze": "냉동 2~4주",
+   "thaw": "냄비에서 끓여 당일 삶은 면과 섞는다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "250mL 3개",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "우리의식탁",
+    "platform": "우리의식탁",
+    "url": "https://wtable.co.kr/recipes/H7EQrdoi54fpdYsCNaPAwanj",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%B3%BC%EB%A1%9C%EB%84%A4%EC%A0%9C%20%EC%86%8C%EC%8A%A4"
+   },
+   "ingredients": [
+    {
+     "name": "소고기 다짐육",
+     "amount": "250g",
+     "season": null
+    },
+    {
+     "name": "양파",
+     "amount": "100g",
+     "season": "5~6월"
+    },
+    {
+     "name": "당근",
+     "amount": "60g",
+     "season": "11~1월"
+    },
+    {
+     "name": "토마토 통조림",
+     "amount": "400g",
+     "season": null
+    },
+    {
+     "name": "마늘",
+     "amount": "1t",
+     "season": "6월"
+    },
+    {
+     "name": "올리브유",
+     "amount": "1T",
+     "season": null
+    }
+   ],
+   "steps": [
+    "고기와 다진 채소를 충분히 볶는다.",
+    "토마토와 마늘을 넣어 걸쭉하게 끓인다.",
+    "소스만 나누어 얼린다."
+   ],
+   "tips": [
+    "면을 따로 삶으면 불어나는 것을 줄인다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 43
+   }
+  },
+  {
+   "id": "kabocha-soup",
+   "category": "sauce",
+   "kids": true,
+   "title": "단호박 수프",
+   "subtitle": "단호박을 갈아 넣은 달큰한 수프",
+   "freeze": "냉동 2~4주",
+   "thaw": "냄비에 우유를 추가해 저으면서 충분히 끓인다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "300mL 2~3개",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/5571602",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%8B%A8%ED%98%B8%EB%B0%95%20%EC%88%98%ED%94%84"
+   },
+   "ingredients": [
+    {
+     "name": "단호박",
+     "amount": "400g",
+     "season": "7~8월"
+    },
+    {
+     "name": "양파",
+     "amount": "80g",
+     "season": "5~6월"
+    },
+    {
+     "name": "물",
+     "amount": "350mL",
+     "season": null
+    },
+    {
+     "name": "버터",
+     "amount": "10g",
+     "season": null
+    },
+    {
+     "name": "우유",
+     "amount": "100mL(당일)",
+     "season": null
+    }
+   ],
+   "steps": [
+    "단호박 씨와 껍질을 제거하고 익힌다.",
+    "양파를 볶고 호박, 물과 함께 곱게 간다.",
+    "끓인 뒤 우유 없이 소분한다."
+   ],
+   "tips": [
+    "아이용은 소금과 설탕을 추가하지 않아도 된다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 44
+   }
+  },
+  {
+   "id": "broccoli-soup",
+   "category": "sauce",
+   "kids": false,
+   "title": "브로콜리 수프",
+   "subtitle": "브로콜리로 만든 부드러운 수프",
+   "freeze": "냉동 2~4주",
+   "thaw": "우유를 넣고 저으면서 충분히 끓인다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "300mL 2~3개",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/6857859",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%B8%8C%EB%A1%9C%EC%BD%9C%EB%A6%AC%20%EC%88%98%ED%94%84"
+   },
+   "ingredients": [
+    {
+     "name": "브로콜리",
+     "amount": "250g",
+     "season": "11월"
+    },
+    {
+     "name": "양파",
+     "amount": "80g",
+     "season": "5~6월"
+    },
+    {
+     "name": "감자",
+     "amount": "80g",
+     "season": "6~8월"
+    },
+    {
+     "name": "물",
+     "amount": "350mL",
+     "season": null
+    },
+    {
+     "name": "버터",
+     "amount": "10g",
+     "season": null
+    },
+    {
+     "name": "우유",
+     "amount": "100mL(당일)",
+     "season": null
+    }
+   ],
+   "steps": [
+    "채소를 손질하고 양파를 버터에 볶는다.",
+    "물과 채소를 넣어 부드럽게 익힌 뒤 간다.",
+    "다시 끓여 우유 없이 소분한다."
+   ],
+   "tips": [
+    "퓌레 형태의 감자는 덩어리보다 냉동 식감이 낫다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 45
+   }
+  },
+  {
+   "id": "anchovy-kelp-stock",
+   "category": "sauce",
+   "kids": false,
+   "title": "멸치 다시마 육수",
+   "subtitle": "멸치와 다시마·무로 우린 기본 육수",
+   "freeze": "냉동 2~4주",
+   "thaw": "필요한 만큼 냄비에 넣고 끓인다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "250mL 4~5개 또는 큐브틀",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/6927717",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%A9%B8%EC%B9%98%20%EB%8B%A4%EC%8B%9C%EB%A7%88%20%EC%9C%A1%EC%88%98"
+   },
+   "ingredients": [
+    {
+     "name": "국물멸치",
+     "amount": "30g",
+     "season": null
+    },
+    {
+     "name": "다시마",
+     "amount": "10g",
+     "season": null
+    },
+    {
+     "name": "무",
+     "amount": "150g",
+     "season": "10~12월"
+    },
+    {
+     "name": "물",
+     "amount": "1.5L",
+     "season": null
+    }
+   ],
+   "steps": [
+    "멸치 내장을 손질하고 다시마와 무를 준비한다.",
+    "물에 다시마를 넣고 끓기 직전 건진다.",
+    "멸치와 무를 15~20분 끓여 체에 거른다."
+   ],
+   "tips": [
+    "간하지 않은 육수로 여러 국에 활용한다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 46
+   }
+  },
+  {
+   "id": "veg-cube",
+   "category": "sauce",
+   "kids": false,
+   "title": "만능 다진 채소 큐브",
+   "subtitle": "당근·양파·애호박을 다져 얼린 만능 큐브",
+   "freeze": "냉동 2~4주",
+   "thaw": "볶음밥, 국, 전 반죽에 넣고 충분히 가열한다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "실리콘 30mL 큐브틀 + 지퍼백",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "네이버 레시피 검색",
+    "platform": "네이버 검색",
+    "url": "https://search.naver.com/search.naver?query=%EB%A7%8C%EB%8A%A5%20%EB%8B%A4%EC%A7%84%20%EC%B1%84%EC%86%8C%20%ED%81%90%EB%B8%8C%20%EB%A0%88%EC%8B%9C%ED%94%BC",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%A7%8C%EB%8A%A5%20%EB%8B%A4%EC%A7%84%20%EC%B1%84%EC%86%8C%20%ED%81%90%EB%B8%8C"
+   },
+   "ingredients": [
+    {
+     "name": "당근",
+     "amount": "150g",
+     "season": "11~1월"
+    },
+    {
+     "name": "양파",
+     "amount": "150g",
+     "season": "5~6월"
+    },
+    {
+     "name": "애호박",
+     "amount": "150g",
+     "season": "7~8월"
+    },
+    {
+     "name": "기름",
+     "amount": "1t",
+     "season": null
+    }
+   ],
+   "steps": [
+    "채소를 씻어 잘게 다진다.",
+    "각각 볶아 수분을 날리고 충분히 익힌다.",
+    "20~30g씩 큐브틀에 담아 냉동한다."
+   ],
+   "tips": [
+    "얼린 뒤 큐브를 지퍼백에 옮겨 보관한다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 47
+   }
+  },
+  {
+   "id": "beef-soboro",
+   "category": "sauce",
+   "kids": true,
+   "title": "만능 소고기 소보로",
+   "subtitle": "간장에 볶아 두는 만능 소고기 소보로",
+   "freeze": "냉동 2~4주",
+   "thaw": "밥이나 국에 넣고 충분히 재가열한다.",
+   "servings": "약 2~3인분",
+   "kind": "완성",
+   "storage": {
+    "container": "100mL 용기 4~5개",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/7042506",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%A7%8C%EB%8A%A5%20%EC%86%8C%EA%B3%A0%EA%B8%B0%20%EC%86%8C%EB%B3%B4%EB%A1%9C"
+   },
+   "ingredients": [
+    {
+     "name": "소고기 다짐육",
+     "amount": "300g",
+     "season": null
+    },
+    {
+     "name": "양파",
+     "amount": "80g",
+     "season": "5~6월"
+    },
+    {
+     "name": "당근",
+     "amount": "60g",
+     "season": "11~1월"
+    },
+    {
+     "name": "간장",
+     "amount": "1T",
+     "season": null
+    },
+    {
+     "name": "마늘",
+     "amount": "1t",
+     "season": null
+    },
+    {
+     "name": "기름",
+     "amount": "1t",
+     "season": null
+    }
+   ],
+   "steps": [
+    "고기를 잘게 풀며 볶아 완전히 익힌다.",
+    "다진 채소와 간장을 넣고 수분을 날린다.",
+    "50~100g씩 얇게 나누어 얼린다."
+   ],
+   "tips": [
+    "아이용은 간장 넣기 전에 분리한다."
+   ],
+   "book": {
+    "from": "chatgpt-48",
+    "no": 48
+   }
   },
   {
    "id": "myeolchi-bokkeum",
@@ -541,66 +3858,11 @@
    "tips": [
     "마른 팬에 먼저 볶아야 양념이 겉만 묻어 딱딱해지지 않는다.",
     "물엿 대신 올리고당을 쓰면 아이가 먹기 부드럽다."
-   ]
-  },
-  {
-   "id": "bajirak-suljjim",
-   "category": "soup",
-   "kids": false,
-   "title": "바지락 술찜 (파스타 겸용) 밀키트",
-   "subtitle": "국물까지 얼려 두면 술찜도 파스타도 5분",
-   "freeze": "냉동 1개월",
-   "thaw": "냄비에 봉지째 붓고 5분 끓이기",
-   "servings": "2인분",
-   "makeTime": "손질 15분 + 해감 2시간",
-   "source": {
-    "url": "https://goodsea-fresh.co.kr/%eb%b0%94%eb%a5%b8%ec%94%a8-%eb%b0%94%ec%a7%80%eb%9d%bd-%ec%88%a0%ec%b0%9c/",
-    "channel": "굿씨프레시",
-    "platform": "굿씨프레시"
-   },
-   "ingredients": [
-    {
-     "name": "바지락",
-     "amount": "1kg",
-     "season": "2~4월"
-    },
-    {
-     "name": "대파",
-     "amount": "1대",
-     "season": "11~3월"
-    },
-    {
-     "name": "마늘",
-     "amount": "4쪽",
-     "season": "6월"
-    },
-    {
-     "name": "청양고추",
-     "amount": "2개"
-    },
-    {
-     "name": "백포도주(또는 소주)",
-     "amount": "200ml"
-    },
-    {
-     "name": "버터",
-     "amount": "1큰술"
-    },
-    {
-     "name": "물",
-     "amount": "100ml"
-    }
    ],
-   "steps": [
-    "바지락은 소금물에 2시간 해감하고 껍질을 문질러 씻는다.",
-    "팬에 바지락·술·물을 넣고 입이 벌어질 때까지 3분 데친다.",
-    "바지락을 건지고 국물은 체에 걸러 냄새를 잡는다.",
-    "국물·바지락·채소를 봉지에 담아 얼린다. 먹을 때 끓여 버터를 넣는다."
-   ],
-   "tips": [
-    "해감한 뒤 물기를 털고 얼려야 껍질이 서로 붙지 않는다.",
-    "파스타는 면 삶은 물 3큰술을 더해 졸이면 국물이 진해진다."
-   ]
+   "book": {
+    "from": "pickle-12",
+    "no": null
+   }
   },
   {
    "id": "baby-chicken-sausage",
@@ -659,7 +3921,11 @@
    "tips": [
     "랩에 싸서 찌면 모양이 예쁘고 촉촉하다.",
     "데친 시금치를 쓰면 아린 맛이 없다."
-   ]
+   ],
+   "book": {
+    "from": "pickle-12",
+    "no": null
+   }
   },
   {
    "id": "egg-jidan",
@@ -707,69 +3973,11 @@
    "tips": [
     "체에 거르면 기포 없이 고르게 부쳐진다.",
     "완전히 식힌 뒤 얼려야 얼음 결정이 생기지 않는다."
-   ]
-  },
-  {
-   "id": "spam-budae",
-   "category": "soup",
-   "kids": false,
-   "title": "초간단 스팸 부대찌개 밀키트",
-   "subtitle": "냄비에 붓고 7분 — 라면사리는 먹을 때",
-   "freeze": "냉동 1~2개월",
-   "thaw": "냄비에 물 500ml 붓고 7분 끓이기",
-   "servings": "2인분",
-   "makeTime": "조리 15분",
-   "source": {
-    "url": "https://tteunda.kr/tteunda/samples/52510",
-    "channel": "뜬다",
-    "platform": "뜬다"
-   },
-   "ingredients": [
-    {
-     "name": "스팸",
-     "amount": "200g"
-    },
-    {
-     "name": "김치",
-     "amount": "1/4포기"
-    },
-    {
-     "name": "대파",
-     "amount": "1대",
-     "season": "11~3월"
-    },
-    {
-     "name": "양파",
-     "amount": "1/2개",
-     "season": "5~6월"
-    },
-    {
-     "name": "두부",
-     "amount": "1/2모"
-    },
-    {
-     "name": "고춧가루",
-     "amount": "1큰술"
-    },
-    {
-     "name": "다진 마늘",
-     "amount": "1/2큰술"
-    },
-    {
-     "name": "육수",
-     "amount": "500ml"
-    }
    ],
-   "steps": [
-    "스팸은 도톰하게, 김치는 2cm 폭으로 썬다. 두부는 따로 둔다.",
-    "냄비에 김치·스팸·양파를 담고 고춧가루·마늘을 얹는다.",
-    "육수를 부어 봉지에 담아 얼린다.",
-    "먹을 때 물 500ml와 함께 끓이고 마지막에 두부·대파·라면사리."
-   ],
-   "tips": [
-    "김치를 볶지 않고 담아야 다시 끓여도 신맛이 덜하다.",
-    "라면사리는 넣지 말고 먹을 때 넣어야 불지 않는다."
-   ]
+   "book": {
+    "from": "pickle-12",
+    "no": null
+   }
   }
  ]
 }

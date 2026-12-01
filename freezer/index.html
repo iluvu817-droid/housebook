@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>❄️ 냉동 집밥 레시피북</title>
-<meta name="description" content="꺼내서 데우기만 하면 되는 냉동 집밥 12가지 — 재료·조리법·해동 팁을 한눈에.">
+<meta name="description" content="꺼내서 데우기만 하면 되는 냉동 집밥 60가지 — 재료·조리법·해동 팁을 한눈에.">
 <meta name="theme-color" content="#EAF4F8">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -21,7 +21,7 @@
       <span class="brand-mark">❄️</span>
       <div class="brand-txt">
         <h1>냉동 집밥</h1>
-        <p id="subline">꺼내서 데우기만 하면 되는 12가지</p>
+        <p id="subline">꺼내서 데우기만 하면 되는 60가지</p>
       </div>
     </div>
     <button id="printBtn" class="round-btn" title="A4에 A5 카드 2개씩 인쇄" aria-label="인쇄">🖨️</button>
@@ -75,11 +75,8 @@
 
       <label>메뉴 이름 <input name="title" required maxlength="30" placeholder="예: 엄마표 제육볶음 밀키트"></label>
       <label>카테고리
-        <select name="category">
+        <select name="category" id="fCat">
           <option value="meat">🥩 고기·메인</option>
-          <option value="soup">🍲 국·찌개</option>
-          <option value="bowl">🍱 한그릇·도시락</option>
-          <option value="baby">👶 아이반찬</option>
         </select>
       </label>
       <div class="two">

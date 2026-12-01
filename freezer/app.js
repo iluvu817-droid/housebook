@@ -1,11 +1,11 @@
-/* 냉동 집밥 레시피북 — 12가지 냉동 밀키트/밀프렙 */
+/* 냉동 집밥 레시피북 — 60가지 냉동 밀키트/밀프렙 */
 'use strict';
 
 const LS_CUSTOM = 'ddiane-freezer-custom-v1';
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
-const CAT_EMOJI = { meat: '🥩', soup: '🍲', bowl: '🍱', baby: '👶' };
+const CAT_EMOJI = { meat: '🥩', soup: '🍲', bowl: '🍱', fish: '🐟', side: '🥢', sauce: '🥫', baby: '👶' };
 
 const state = {
   q: '',
@@ -166,6 +166,7 @@ function openDetail(id) {
       ${tips ? `<div class="tipbox"><b>꿀팁</b>${tips}</div>` : ''}
       <div class="source">
         ${srcUrl ? `<a class="btn primary" href="${esc(srcUrl)}" target="_blank" rel="noopener">원문 레시피 열기 ↗</a>` : ''}
+        ${r.source && r.source.photo ? `<a class="btn" href="${esc(r.source.photo)}" target="_blank" rel="noopener">사진 더 보기 ↗</a>` : ''}
         ${hasQR ? '<button class="btn" id="qrToggle">QR 보기</button>' : ''}
       </div>
       ${hasQR ? `<div class="qr-box" id="qrBox" hidden>
@@ -387,6 +388,9 @@ async function init() {
     return;
   }
   $('#subline').textContent = `꺼내서 데우기만 하면 되는 ${state.data.recipes.length}가지`;
+  const sel = $('#fCat');
+  if (sel) sel.innerHTML = state.data.categories.map((c) =>
+    `<option value="${esc(c.id)}">${c.emoji ? c.emoji + ' ' : ''}${esc(c.label)}</option>`).join('');
   renderChips();
   renderGrid();
 }
