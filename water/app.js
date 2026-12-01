@@ -1051,17 +1051,17 @@
     '너는 한국 음식 사진을 보고 영양소를 추정하는 도우미야.',
     '사진에 담긴 음식을 알아보고 사진에 보이는 양(1인분 기준)으로 추정해.',
     '여러 음식이면 "김치찌개 + 밥"처럼 짧게 이어 붙여.',
-    '숫자는 모두 정수. 모르면 한국 음식의 일반적인 값으로 합리적으로 추정해.',
+    '칼로리는 정수로. 탄단지는 소수 첫째 자리까지 써도 돼(예: 0.5). 모르면 한국 음식의 일반적인 값으로 합리적으로 추정해.',
     'comment는 한국어 한 줄, 30자 이내로 무엇을 보고 그렇게 봤는지 적어.'
   ].join('\n');
   var AI_SCHEMA = {
     type: 'OBJECT',
     properties: {
       name:    { type: 'STRING' },
-      kcal:    { type: 'INTEGER' },
-      carbs:   { type: 'INTEGER' },
-      protein: { type: 'INTEGER' },
-      fat:     { type: 'INTEGER' },
+      kcal:    { type: 'NUMBER' },
+      carbs:   { type: 'NUMBER' },
+      protein: { type: 'NUMBER' },
+      fat:     { type: 'NUMBER' },
       comment: { type: 'STRING' }
     },
     required: ['name', 'kcal', 'carbs', 'protein', 'fat', 'comment']
@@ -1069,10 +1069,18 @@
 
   /* ───────── 숫자·끼니 도우미 ───────── */
   function num(v) { var n = Number(v); return (isFinite(n) && n > 0) ? n : 0; }
+  /* 탄단지는 소수 첫째 자리(0.5g)까지 — 부동소수 오차를 정리해서 돌려준다 */
+  function round1(n) { return Math.round(n * 10) / 10; }
+  function fmtG(n) { return fmtNum(round1(n)); }
   function clampNum(v, min, max) {
     var n = Number(v);
     if (!isFinite(n)) return 0;
     return Math.min(max, Math.max(min, Math.round(n)));
+  }
+  function clampDec(v, min, max) {
+    var n = Number(v);
+    if (!isFinite(n)) return 0;
+    return Math.min(max, Math.max(min, round1(n)));
   }
   function clampKcal(n) {
     if (!n || isNaN(n)) return DEFAULT_KCAL;
@@ -1110,7 +1118,7 @@
     list.forEach(function (m) {
       t.kcal += num(m.kcal); t.c += num(m.c); t.p += num(m.p); t.f += num(m.f);
     });
-    t.kcal = Math.round(t.kcal); t.c = Math.round(t.c); t.p = Math.round(t.p); t.f = Math.round(t.f);
+    t.kcal = Math.round(t.kcal); t.c = round1(t.c); t.p = round1(t.p); t.f = round1(t.f);
     return t;
   }
   function hasMeals(key) { return mealsOf(key).length > 0; }
@@ -1203,9 +1211,9 @@
     }
 
     var tg = macroTargets(goal);
-    mealEl.carb.textContent = t.c + 'g';
-    mealEl.prot.textContent = t.p + 'g';
-    mealEl.fat.textContent = t.f + 'g';
+    mealEl.carb.textContent = fmtG(t.c) + 'g';
+    mealEl.prot.textContent = fmtG(t.p) + 'g';
+    mealEl.fat.textContent = fmtG(t.f) + 'g';
     mealEl.tgtCarb.textContent = tg.c + 'g';
     mealEl.tgtProt.textContent = tg.p + 'g';
     mealEl.tgtFat.textContent = tg.f + 'g';
@@ -1292,9 +1300,9 @@
     var mac = document.createElement('span');
     mac.className = 'mmac';
     var bits = [];
-    if (num(m.c)) bits.push('탄 ' + Math.round(num(m.c)));
-    if (num(m.p)) bits.push('단 ' + Math.round(num(m.p)));
-    if (num(m.f)) bits.push('지 ' + Math.round(num(m.f)));
+    if (num(m.c)) bits.push('탄 ' + fmtG(num(m.c)));
+    if (num(m.p)) bits.push('단 ' + fmtG(num(m.p)));
+    if (num(m.f)) bits.push('지 ' + fmtG(num(m.f)));
     mac.textContent = bits.length ? bits.join(' · ') + ' g' : (m.t ? fmtTime(m.t) : '영양소 미입력');
     mid.appendChild(nm); mid.appendChild(mac);
 
@@ -1331,7 +1339,7 @@
 
     var mac = document.createElement('div');
     mac.className = 'daymacro';
-    mac.innerHTML = '<span>탄 ' + t.c + 'g</span><span>단 ' + t.p + 'g</span><span>지 ' + t.f + 'g</span>';
+    mac.innerHTML = '<span>탄 ' + fmtG(t.c) + 'g</span><span>단 ' + fmtG(t.p) + 'g</span><span>지 ' + fmtG(t.f) + 'g</span>';
     box.appendChild(mac);
 
     SLOTS.forEach(function (sl) {
@@ -1412,7 +1420,7 @@
     openSheet('sheetMeal');
   }
 
-  function tipNum(v) { var n = num(v); return n ? String(Math.round(n)) : ''; }
+  function tipNum(v) { var n = num(v); return n ? String(round1(n)) : ''; }
 
   function setPhoto(src) {
     mdraft.img = src || '';
@@ -1620,9 +1628,9 @@
         setAiBusy(false);
         if (j.name) ms.name.value = String(j.name).slice(0, 30);
         if (num(j.kcal)) ms.kcal.value = String(Math.round(num(j.kcal)));
-        if (num(j.carbs)) ms.carb.value = String(Math.round(num(j.carbs)));
-        if (num(j.protein)) ms.prot.value = String(Math.round(num(j.protein)));
-        if (num(j.fat)) ms.fat.value = String(Math.round(num(j.fat)));
+        if (num(j.carbs)) ms.carb.value = String(round1(num(j.carbs)));
+        if (num(j.protein)) ms.prot.value = String(round1(num(j.protein)));
+        if (num(j.fat)) ms.fat.value = String(round1(num(j.fat)));
         setAiHint('✨ ' + (j.comment ? String(j.comment) : '사진으로 계산했어요') + ' — 값이 다르면 고쳐 주세요.', 'ok');
         if (num(j.kcal)) toast('AI가 ' + fmtNum(Math.round(num(j.kcal))) + 'kcal로 봤어요');
       }).catch(function (err) {
@@ -1735,11 +1743,11 @@
     }
     /* 탄단지 */
     m = t.match(/탄수화물?\s*(?:은|는|이|가|:)?\s*(\d+(?:\.\d+)?)/);
-    if (m) { ms.carb.value = String(Math.round(Number(m[1]))); t = t.replace(m[0], ' '); got.push('탄수화물'); }
+    if (m) { ms.carb.value = String(round1(Number(m[1]))); t = t.replace(m[0], ' '); got.push('탄수화물'); }
     m = t.match(/단백질\s*(?:은|는|이|가|:)?\s*(\d+(?:\.\d+)?)/);
-    if (m) { ms.prot.value = String(Math.round(Number(m[1]))); t = t.replace(m[0], ' '); got.push('단백질'); }
+    if (m) { ms.prot.value = String(round1(Number(m[1]))); t = t.replace(m[0], ' '); got.push('단백질'); }
     m = t.match(/지방\s*(?:은|는|이|가|:)?\s*(\d+(?:\.\d+)?)/);
-    if (m) { ms.fat.value = String(Math.round(Number(m[1]))); t = t.replace(m[0], ' '); got.push('지방'); }
+    if (m) { ms.fat.value = String(round1(Number(m[1]))); t = t.replace(m[0], ' '); got.push('지방'); }
 
     /* 남은 말 = 음식 이름 */
     var name = t.replace(/[,。.!?~·]/g, ' ')
@@ -1763,9 +1771,9 @@
   ms.saveBtn.addEventListener('click', function () {
     var name = (ms.name.value || '').replace(/\s+/g, ' ').trim().slice(0, 30);
     var kcal = clampNum(ms.kcal.value, 0, 5000);
-    var c = clampNum(ms.carb.value, 0, 1000);
-    var p = clampNum(ms.prot.value, 0, 1000);
-    var f = clampNum(ms.fat.value, 0, 1000);
+    var c = clampDec(ms.carb.value, 0, 1000);
+    var p = clampDec(ms.prot.value, 0, 1000);
+    var f = clampDec(ms.fat.value, 0, 1000);
     if (!name && !kcal) {
       toast('음식 이름이나 칼로리를 넣어 주세요');
       try { ms.name.focus(); } catch (e) {}
@@ -1958,9 +1966,9 @@
         slot: normSlotParam(q.get('slot')),
         name: mealName.slice(0, 30),
         kcal: mealKcal,
-        c: clampNum(q.get('carbs') || q.get('carb'), 0, 1000),
-        p: clampNum(q.get('protein') || q.get('prot'), 0, 1000),
-        f: clampNum(q.get('fat'), 0, 1000)
+        c: clampDec(q.get('carbs') || q.get('carb'), 0, 1000),
+        p: clampDec(q.get('protein') || q.get('prot'), 0, 1000),
+        f: clampDec(q.get('fat'), 0, 1000)
       };
       var auto = q.get('auto');
       if (auto === '1' || auto === 'true') {
