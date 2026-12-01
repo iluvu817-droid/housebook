@@ -1,0 +1,38 @@
+{
+  "name": "위대한 12주",
+  "short_name": "12주",
+  "description": "12주 목표와 주간 실행 계획, 실행률 스코어보드 — 톡 누르면 체크되는 12주 플래너",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "/housebook/12weeks/",
+  "scope": "/housebook/12weeks/",
+  "id": "/housebook/12weeks/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6FBF8",
+  "theme_color": "#F6FBF8",
+  "categories": [
+    "productivity",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

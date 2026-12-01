@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>위대한 12주</title>
+<meta name="description" content="12주 목표와 주간 실행, 실행률 스코어보드 — 톡 누르면 체크되는 12주 계획 앱">
+<meta name="theme-color" content="#F6FBF8">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="위대한 12주">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">12</span>
+      <div class="brand-text">
+        <h1>위대한 12주</h1>
+        <p id="brandSub">나의 12주 실행 계획</p>
+      </div>
+    </div>
+    <button class="icon-btn" data-act="tab" data-tab="set" aria-label="설정 열기">⚙️</button>
+  </header>
+
+  <main id="main">
+    <section id="view-goal" class="view" aria-label="목표"></section>
+    <section id="view-week" class="view" aria-label="이번 주 실행"></section>
+    <section id="view-all" class="view" aria-label="12주 스코어보드"></section>
+    <section id="view-set" class="view" aria-label="설정"></section>
+  </main>
+
+  <nav class="tabbar" id="tabbar" aria-label="주요 화면">
+    <button data-act="tab" data-tab="goal"><span class="ticon">🎯</span>목표</button>
+    <button data-act="tab" data-tab="week"><span class="ticon">✅</span>이번 주</button>
+    <button data-act="tab" data-tab="all"><span class="ticon">📊</span>12주</button>
+    <button data-act="tab" data-tab="set"><span class="ticon">⚙️</span>설정</button>
+  </nav>
+</div>
+
+<div class="sheet-wrap" id="sheetWrap" hidden>
+  <div class="sheet-backdrop" data-act="closesheet"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <h2 id="sheetTitle"></h2>
+    <div id="sheetBody"></div>
+    <div id="sheetFoot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js?v=1"></script>
+</body>
+</html>
