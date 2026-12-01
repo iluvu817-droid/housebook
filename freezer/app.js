@@ -6,6 +6,15 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
 const CAT_EMOJI = { meat: '🥩', soup: '🍲', bowl: '🍱', fish: '🐟', side: '🥢', sauce: '🥫', baby: '👶' };
+const CAT_COLOR = { meat: '#C8452C', soup: '#1F6E8C', bowl: '#8A6C1F', fish: '#146B66', side: '#586B3C', sauce: '#9A3A62', baby: '#6B4E9E' };
+/* 인쇄 표지 앞면 사진 (PDF 표지와 같은 6장) */
+const COVER_PHOTOS = ['goguma-broccoli', 'kimchi-bokkeumbap', 'garlic-shrimp', 'boneless-dakgalbi', 'yubu-jorim', 'kabocha-soup'];
+const COVER_TIPS = [
+  '조리한 요리는 완전히 식힌 뒤 한 끼 분량으로 소분해 얼립니다.',
+  '해동은 전날 냉장 해동이 기본, 급하면 전자레인지로 데운 뒤 바로 조리합니다.',
+  '국·찌개는 국물까지 얼려야 맛이 살고, 2~4주 안에 먹는 게 좋습니다.',
+  '이번 달 제철 재료는 초록 배지로, 원문 레시피는 QR로 바로 열 수 있습니다.',
+];
 
 const state = {
   q: '',
@@ -301,11 +310,50 @@ function submitForm(e) {
 }
 
 /* ---------- 인쇄 (A4 가로 · A5 × 2) ---------- */
+/* 표지 1장: 오른쪽 A5 = 앞표지, 왼쪽 A5 = 목차·뒤표지 (A4 반 접어 쓰는 구조) */
+function coverSheet() {
+  const recs = state.data.recipes || [];
+  const cats = state.data.categories || [];
+  if (!recs.length) return '';
+  const groups = cats.map((c) => {
+    const items = recs.map((r, i) => ({ r, n: i + 1 })).filter((x) => x.r.category === c.id);
+    if (!items.length) return '';
+    return `<div class="cv-group" style="--ac:${CAT_COLOR[c.id] || '#586B3C'}">
+      <h4><i></i>${esc(c.label)}<span>${items.length}</span></h4>
+      <ul>${items.map((x) => `<li><b>${String(x.n).padStart(2, '0')}</b>${esc(x.r.title)}</li>`).join('')}</ul>
+    </div>`;
+  }).join('');
+  return `<div class="print-sheet cover">
+    <div class="cover-pane back">
+      <p class="cv-kicker">냉동 집밥 레시피북</p>
+      <h2 class="cv-title">목차</h2>
+      <p class="cv-meta">${recs.length}가지 · 카테고리별</p>
+      <div class="cv-line"></div>
+      <div class="cv-index">${groups}</div>
+      <div class="cv-tips">
+        <b>냉동 보관 · 해동 기본 팁</b>
+        ${COVER_TIPS.map((t) => `<p>${esc(t)}</p>`).join('')}
+      </div>
+      <p class="cv-foot">냉동 집밥 레시피북 · A4 반 접어 쓰는 A5 레시피북</p>
+    </div>
+    <div class="cover-pane front">
+      <div class="cv-grid">${COVER_PHOTOS.map((id) => `<img src="./assets/img/${id}.jpg" alt="">`).join('')}</div>
+      <div class="cv-front-text">
+        <h1>냉동&nbsp;집밥<br>레시피북</h1>
+        <p class="cv-sub">${recs.length}가지 밀프랩 &amp; 아이반찬</p>
+        <div class="cv-rule"></div>
+        <p class="cv-desc">주말에 만들어 두고, 꺼내서 데우기만 하면 되는 한 끼</p>
+        <div class="cv-chips"><span class="c1">제철 재료 표시</span><span class="c2">원문 QR ${recs.length}개</span><span class="c3">보관·해동 팁</span></div>
+      </div>
+    </div>
+  </div>`;
+}
+
 function buildPrint() {
   const list = all().filter(matches);
   const pages = [];
   for (let i = 0; i < list.length; i += 2) pages.push(list.slice(i, i + 2));
-  $('#printRoot').innerHTML = pages.map((pair) => `<div class="print-sheet">${pair.map((r) => {
+  $('#printRoot').innerHTML = coverSheet() + pages.map((pair) => `<div class="print-sheet">${pair.map((r) => {
     const cat = catOf(r);
     const img = r.image || (!r.custom ? `./assets/img/${r.id}.jpg` : '');
     return `<section class="print-card">
@@ -344,7 +392,19 @@ function buildPrint() {
 
 function doPrint() {
   buildPrint();
-  setTimeout(() => window.print(), 120);
+  // 표지·카드 사진이 다 그려진 뒤에 인쇄 창을 연다
+  let fired = false;
+  const fire = () => { if (!fired) { fired = true; window.print(); } };
+  const imgs = $$('#printRoot img');
+  let pending = imgs.length;
+  if (!pending) { setTimeout(fire, 120); return; }
+  const done = () => { if (--pending <= 0) setTimeout(fire, 80); };
+  imgs.forEach((im) => {
+    if (im.complete && im.naturalWidth) { done(); return; }
+    im.addEventListener('load', done, { once: true });
+    im.addEventListener('error', done, { once: true });
+  });
+  setTimeout(fire, 2500);
 }
 
 /* ---------- 시작 ---------- */
