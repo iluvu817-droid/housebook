@@ -258,6 +258,7 @@ body{
     position:relative;
   }
   .print-sheet:last-child{page-break-after:auto;break-after:auto}
+  .print-sheet .print-card+.print-card{border-left:.3mm dashed #C9C2B4}
   .print-card{
     width:148.5mm;height:210mm;display:flex;flex-direction:column;overflow:hidden;
     background:#FFFDF8;color:#1B2B26;font-size:8pt;
