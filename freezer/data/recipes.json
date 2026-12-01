@@ -1,15 +1,16 @@
 {
  "meta": {
   "title": "냉동 집밥 레시피북",
-  "subtitle": "꺼내서 데우기만 하면 되는 60가지",
-  "version": "final-2",
+  "subtitle": "꺼내서 데우기만 하면 되는 66가지",
+  "version": "final-3",
   "status": "final",
-  "note": "챗GPT 48가지 PDF 48종 + 피클 12종 = 60종. 48종은 PDF에서 제목·재료·조리·보관·QR(원문/사진검색)을 그대로 추출했다.",
+  "note": "챗GPT 48가지 PDF 48종 + 피클 12종 + 피클 큐브 6종 = 66종. 48종은 PDF에서 제목·재료·조리·보관·QR(원문/사진검색)을 그대로 추출했다. 큐브 6종은 만개의레시피 원문을 QR로 연결했다.",
   "month": 12,
-  "count": 60,
+  "count": 66,
   "sources": {
    "chatgpt48": 48,
-   "pickle12": 12
+   "pickle12": 12,
+   "pickle_cubes": 6
   }
  },
  "categories": [
@@ -3976,6 +3977,385 @@
    ],
    "book": {
     "from": "pickle-12",
+    "no": null
+   }
+  },
+  {
+   "id": "garlic-cube",
+   "category": "sauce",
+   "kids": false,
+   "title": "만능 다진 마늘 큐브",
+   "subtitle": "올리브유에 버무려 얼린 한 숟갈 마늘",
+   "freeze": "냉동 1개월",
+   "thaw": "해동 없이 약불 팬이나 끓는 국물에 바로 넣는다.",
+   "servings": "1큰술 20~24개",
+   "makeTime": "손질 20분",
+   "kind": "완성",
+   "storage": {
+    "container": "1큰술 실리콘 큐브틀 + 지퍼백",
+    "note": "-18℃ 이하, 2~4주 안에 사용 (향 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피 · 용주부",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/7042033",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%8B%A4%EC%A7%84%20%EB%A7%88%EB%8A%98%20%ED%81%90%EB%B8%8C%20%EB%83%89%EB%8F%99"
+   },
+   "ingredients": [
+    {
+     "name": "마늘",
+     "amount": "200g",
+     "season": "5~6월"
+    },
+    {
+     "name": "올리브유",
+     "amount": "2큰술",
+     "season": null
+    },
+    {
+     "name": "소금",
+     "amount": "1/3작은술",
+     "season": null
+    }
+   ],
+   "steps": [
+    "마늘 꼭지를 떼고 믹서나 다지기로 곱게 다진다. 물은 넣지 않는다.",
+    "올리브유와 소금을 넣고 마늘 표면에 고루 코팅되게 버무린다.",
+    "1큰술씩 큐브틀에 담아 숟가락으로 평평하게 누른다.",
+    "굳으면 틀에서 빼 지퍼백에 모아 담고 날짜를 적어 다시 얼린다."
+   ],
+   "tips": [
+    "생마늘과 기름을 섞은 것은 상온에 두지 말고 만든 즉시 얼린다.",
+    "지퍼백에 납작하게 펴고 칼등으로 칸을 그어도 같은 방법이 된다.",
+    "볶음은 차가운 팬에 넣고 약불부터 올려야 기름이 튀지 않는다."
+   ],
+   "book": {
+    "from": "pickle-cubes",
+    "no": null
+   }
+  },
+  {
+   "id": "friedrice-veg-cube",
+   "category": "sauce",
+   "kids": true,
+   "title": "볶음밥용 대파·당근·애호박 큐브",
+   "subtitle": "볶아서 얼려 두고 밥 한 공기에 하나씩",
+   "freeze": "냉동 2~4주",
+   "thaw": "해동 없이 팬에 넣고 밥과 함께 볶는다.",
+   "servings": "30g 8~10개",
+   "makeTime": "조리 15분",
+   "kind": "완성",
+   "storage": {
+    "container": "30g 실리콘 큐브틀 + 지퍼백",
+    "note": "-18℃ 이하, 2~4주 이내 사용 (품질 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피 · 야채큐브",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/7053147",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%B3%B6%EC%9D%8C%EB%B0%A5%20%EC%95%BC%EC%B1%84%20%ED%81%90%EB%B8%8C%20%EB%83%89%EB%8F%99"
+   },
+   "ingredients": [
+    {
+     "name": "대파",
+     "amount": "1대",
+     "season": "11~2월"
+    },
+    {
+     "name": "당근",
+     "amount": "1/2개",
+     "season": "11~1월"
+    },
+    {
+     "name": "애호박",
+     "amount": "1/2개",
+     "season": "7~8월"
+    },
+    {
+     "name": "양파",
+     "amount": "1/2개",
+     "season": "5~6월"
+    },
+    {
+     "name": "올리브유",
+     "amount": "1큰술",
+     "season": null
+    },
+    {
+     "name": "소금",
+     "amount": "1꼬집",
+     "season": null
+    }
+   ],
+   "steps": [
+    "대파·당근·애호박·양파를 아이가 먹을 입자로 잘게 다진다.",
+    "기름 두른 팬에 당근을 먼저 볶고 나머지 채소를 넣어 수분이 날아가게 볶는다.",
+    "소금으로 약하게 간하고 한 김 식힌다.",
+    "30g씩 큐브틀에 담아 얼리고, 굳으면 지퍼백에 옮겨 담는다."
+   ],
+   "tips": [
+    "수분을 바싹 날려야 얼었을 때 한 덩어리로 붙지 않는다.",
+    "밥 1공기에 큐브 1~2개면 아이 볶음밥 반찬이 바로 된다.",
+    "대파는 파기름을 내듯 볶으면 향이 살아난다."
+   ],
+   "book": {
+    "from": "pickle-cubes",
+    "no": null
+   }
+  },
+  {
+   "id": "kabocha-cube",
+   "category": "sauce",
+   "kids": true,
+   "title": "찐 단호박·고구마 큐브",
+   "subtitle": "쪄서 으깬 달큰한 간식·수프용 큐브",
+   "freeze": "냉동 2주",
+   "thaw": "냉장 해동해 데우거나, 죽·이유식에 얼린 채 넣는다.",
+   "servings": "30g 12개",
+   "makeTime": "조리 30분",
+   "kind": "완성",
+   "storage": {
+    "container": "30g 이유식 큐브틀 + 지퍼백",
+    "note": "-18℃ 이하, 1~2주 안에 사용"
+   },
+   "source": {
+    "channel": "만개의레시피 · 단호박 큐브",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/7034605",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%8B%A8%ED%98%B8%EB%B0%95%20%ED%81%90%EB%B8%8C%20%EC%9D%B4%EC%9C%A0%EC%8B%9D"
+   },
+   "ingredients": [
+    {
+     "name": "단호박",
+     "amount": "1/2통",
+     "season": "9~12월"
+    },
+    {
+     "name": "고구마",
+     "amount": "1개",
+     "season": "9~11월"
+    },
+    {
+     "name": "물",
+     "amount": "2~4큰술",
+     "season": null
+    }
+   ],
+   "steps": [
+    "단호박은 꼭지를 아래로 두고 전자레인지에 3~4분 돌려 반으로 가른다.",
+    "씨를 숟가락으로 파내고 찜기에 넣어 15~20분 푹 찐다.",
+    "껍질을 벗겨 고구마(삶아 익힌 것)와 함께 매셔로 곱게 으깬다.",
+    "되직하면 물로 농도를 맞추고 30g씩 큐브틀에 담아 얼린다."
+   ],
+   "tips": [
+    "단호박은 삶기보다 쪄야 단맛이 빠지지 않는다.",
+    "퍽퍽하면 분유물이나 우유로 농도를 맞춰 준다.",
+    "굳은 큐브는 틀에서 빼 지퍼백에 모아 두면 한 달이 편하다."
+   ],
+   "book": {
+    "from": "pickle-cubes",
+    "no": null
+   }
+  },
+  {
+   "id": "beef-veg-stock-cube",
+   "category": "sauce",
+   "kids": true,
+   "title": "소고기·채소 진한 육수 큐브",
+   "subtitle": "핏물 뺀 소고기와 채소로 우린 국물 베이스",
+   "freeze": "냉동 2~4주",
+   "thaw": "얼린 채 냄비에 넣고 끓인다.",
+   "servings": "200mL 6~7개",
+   "makeTime": "조리 70분",
+   "kind": "완성",
+   "storage": {
+    "container": "200mL 용기 또는 30mL 큐브틀",
+    "note": "-18℃ 이하, 2~4주 이내 사용"
+   },
+   "source": {
+    "channel": "만개의레시피 · 소고기 육수",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/7036332",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EC%86%8C%EA%B3%A0%EA%B8%B0%20%EC%9C%A1%EC%88%98%20%ED%81%90%EB%B8%8C"
+   },
+   "ingredients": [
+    {
+     "name": "소고기 우둔살",
+     "amount": "300g",
+     "season": null
+    },
+    {
+     "name": "무",
+     "amount": "1/4개",
+     "season": "10~12월"
+    },
+    {
+     "name": "양파",
+     "amount": "1/2개",
+     "season": "5~6월"
+    },
+    {
+     "name": "대파",
+     "amount": "1대",
+     "season": "11~2월"
+    },
+    {
+     "name": "표고버섯",
+     "amount": "3개",
+     "season": null
+    },
+    {
+     "name": "물",
+     "amount": "2L",
+     "season": null
+    }
+   ],
+   "steps": [
+    "소고기는 찬물에 20~30분 담가 핏물을 빼고 키친타월로 물기를 닦는다.",
+    "냄비에 고기·채소·물을 넣고 센불에서 끓인다.",
+    "끓어오르면 거품을 걷고 중불에서 50~60분 더 끓인다.",
+    "체에 걸러 한 김 식힌 뒤 200mL씩 나눠 얼린다."
+   ],
+   "tips": [
+    "간은 하지 않고, 국·리조또에 넣고 마지막에 맞춘다.",
+    "건져낸 소고기는 다져 소분하면 아이 죽·국에 함께 쓸 수 있다.",
+    "기름은 식힌 뒤 위에 굳은 것을 걷어 내면 국물이 깔끔하다."
+   ],
+   "book": {
+    "from": "pickle-cubes",
+    "no": null
+   }
+  },
+  {
+   "id": "shiitake-kelp-stock-cube",
+   "category": "sauce",
+   "kids": false,
+   "title": "표고·다시마 만능 육수 큐브",
+   "subtitle": "표고 향 가득, 찌개·계란찜에 한 칸씩",
+   "freeze": "냉동 1개월",
+   "thaw": "얼린 채 국물에 넣고 끓인다.",
+   "servings": "30mL 20칸",
+   "makeTime": "조리 30분",
+   "kind": "완성",
+   "storage": {
+    "container": "30mL 큐브틀 + 지퍼백",
+    "note": "-18℃ 이하, 2~4주 이내 사용"
+   },
+   "source": {
+    "channel": "만개의레시피 · 만능육수",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/7014198",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%ED%91%9C%EA%B3%A0%20%EB%8B%A4%EC%8B%9C%EB%A7%88%20%EC%9C%A1%EC%88%98%20%ED%81%90%EB%B8%8C"
+   },
+   "ingredients": [
+    {
+     "name": "건표고버섯",
+     "amount": "5개",
+     "season": null
+    },
+    {
+     "name": "다시마",
+     "amount": "10×10cm 2장",
+     "season": null
+    },
+    {
+     "name": "국물멸치",
+     "amount": "20g",
+     "season": null
+    },
+    {
+     "name": "무",
+     "amount": "150g",
+     "season": "10~12월"
+    },
+    {
+     "name": "양파",
+     "amount": "1/2개",
+     "season": "5~6월"
+    },
+    {
+     "name": "대파",
+     "amount": "1대",
+     "season": "11~2월"
+    },
+    {
+     "name": "물",
+     "amount": "2L",
+     "season": null
+    }
+   ],
+   "steps": [
+    "다시마는 마른 행주로 흰 가루를 닦고, 표고는 물에 살짝 불려 기둥을 뗀다.",
+    "찬물에 다시마를 넣고 끓기 직전에 건진다.",
+    "표고·멸치·무·양파·대파를 넣고 중약불에서 15분 우리고 멸치를 건진다.",
+    "체에 걸러 식힌 뒤 큐브틀에 부어 얼린다."
+   ],
+   "tips": [
+    "다시마는 끓어오르면 바로 빼야 쓴맛과 끈적임이 없다.",
+    "1칸(30mL)이 계란찜 1개, 찌개 2칸 정도의 분량이다.",
+    "표고 기둥을 모아 넣으면 감칠맛이 더 진해진다."
+   ],
+   "book": {
+    "from": "pickle-cubes",
+    "no": null
+   }
+  },
+  {
+   "id": "scallion-chili-cube",
+   "category": "sauce",
+   "kids": false,
+   "title": "찌개용 대파·청양고추 큐브",
+   "subtitle": "송송 썰어 기름 코팅한 1회분 향신 큐브",
+   "freeze": "냉동 1개월",
+   "thaw": "해동 없이 국·라면·찌개에 바로 넣는다.",
+   "servings": "1회분 10~12개",
+   "makeTime": "손질 15분",
+   "kind": "완성",
+   "storage": {
+    "container": "1회분 큐브틀 + 지퍼백",
+    "note": "-18℃ 이하, 2~4주 안에 사용 (향 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피 · 대파 보관법",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/7081272",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%8C%80%ED%8C%8C%20%EC%B2%AD%EC%96%91%EA%B3%A0%EC%B6%94%20%EB%83%89%EB%8F%99%20%ED%81%90%EB%B8%8C"
+   },
+   "ingredients": [
+    {
+     "name": "대파",
+     "amount": "2대",
+     "season": "11~2월"
+    },
+    {
+     "name": "청양고추",
+     "amount": "5개",
+     "season": "7~10월"
+    },
+    {
+     "name": "식용유",
+     "amount": "1큰술",
+     "season": null
+    },
+    {
+     "name": "소금",
+     "amount": "약간",
+     "season": null
+    }
+   ],
+   "steps": [
+    "대파는 씻어 키친타월로 물기를 완전히 닦고 송송 썬다.",
+    "청양고추는 꼭지를 떼고 0.5cm로 잘게 썬다.",
+    "식용유를 살짝 버무려 큐브틀에 1회분씩 담는다.",
+    "굳으면 지퍼백에 옮겨 담아 얼린다."
+   ],
+   "tips": [
+    "물기를 닦아야 얼었을 때 서로 붙지 않는다.",
+    "매운맛을 줄이려면 고추씨를 털어 내고 쓴다.",
+    "라면에는 불을 끄기 직전에 넣어야 향이 살아 있다."
+   ],
+   "book": {
+    "from": "pickle-cubes",
     "no": null
    }
   }
