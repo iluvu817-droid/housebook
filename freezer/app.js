@@ -156,7 +156,7 @@ function openDetail(id) {
         ${r.custom ? '<span class="tag">내가 추가한 레시피</span>' : ''}
       </div>
       <div class="facts">
-        <div class="fact freeze"><b>냉동 보관</b><span>${esc(r.freeze || '-')}</span></div>
+        <div class="fact freeze"><b>냉동 보관</b><span>${esc((r.freeze || '-').replace(/^냉동\s*/, ''))}</span></div>
         <div class="fact thaw"><b>해동 방법</b><span>${esc(r.thaw || '-')}</span></div>
       </div>
       <h3>재료 <em>${esc(r.servings || '')}</em></h3>
