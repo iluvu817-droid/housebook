@@ -1776,7 +1776,7 @@
       };
       if (mdraft.img) rec.img = mdraft.img;
       d.m.push(rec);
-      toast('🍽️ ' + name + ' ' + fmtNum(kcal) + 'kcal 기록!');
+      toast(name + ' ' + fmtNum(kcal) + 'kcal 기록!');
     }
 
     save();
