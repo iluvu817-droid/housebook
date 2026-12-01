@@ -394,7 +394,7 @@ function buildPrint() {
 
 function doPrint() {
   buildPrint();
-  // 표지·카드 사진이 다 그려진 뒤에 인쇄 창을 연다
+  // 표지·카드 사진이 다 그려진 뒤에 인쇄 창을 연다 (이미지가 늦어도 1.5초에 반드시 연다)
   let fired = false;
   const fire = () => { if (!fired) { fired = true; window.print(); } };
   const imgs = $$('#printRoot img');
@@ -406,7 +406,39 @@ function doPrint() {
     im.addEventListener('load', done, { once: true });
     im.addEventListener('error', done, { once: true });
   });
-  setTimeout(fire, 2500);
+  setTimeout(fire, 1500);
+}
+
+/* ---------- 인쇄 메뉴 (iOS 홈 화면 앱 대응) ---------- */
+const PDF_URL = () => new URL('./assets/pdf/freezer-recipes-a5x2.pdf', location.href).href;
+const isStandalone = () => !!(window.navigator.standalone ||
+  (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+
+function openPrintMenu() {
+  const m = $('#printModal');
+  if (!m) { doPrint(); return; }
+  m.hidden = false;
+  document.body.style.overflow = 'hidden';
+  const copy = $('#copyPdfUrl');
+  if (copy) copy.textContent = '🔗 PDF 주소 복사';
+}
+
+function closePrintMenu() {
+  const m = $('#printModal');
+  if (!m) return;
+  m.hidden = true;
+  if ($('#modal').hidden && $('#formModal').hidden) document.body.style.overflow = '';
+}
+
+function copyPdfUrl() {
+  const btn = $('#copyPdfUrl');
+  const url = PDF_URL();
+  const ok = () => { if (btn) btn.textContent = '✅ 주소를 복사했습니다 — 사파리 주소창에 붙여넣기'; };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(ok).catch(() => { window.prompt('이 주소를 복사해 사파리에 붙여넣어 주세요', url); });
+  } else {
+    window.prompt('이 주소를 복사해 사파리에 붙여넣어 주세요', url);
+  }
 }
 
 /* ---------- 시작 ---------- */
@@ -430,13 +462,20 @@ function bind() {
     renderGrid();
   });
   $('#addBtn').addEventListener('click', () => openForm());
-  $('#printBtn').addEventListener('click', doPrint);
+  // 🖨️ 를 누르면 먼저 인쇄 메뉴(아이폰·홈 화면 앱에서도 동작)를 띄운다
+  $('#printBtn').addEventListener('click', openPrintMenu);
+  $$('[data-close-print]').forEach((el) => el.addEventListener('click', closePrintMenu));
+  $('#webPrint').addEventListener('click', () => { closePrintMenu(); setTimeout(doPrint, 60); });
+  $('#copyPdfUrl').addEventListener('click', copyPdfUrl);
+  const pdfLink = $('#pdfOpen');
+  if (pdfLink) pdfLink.addEventListener('click', () => setTimeout(closePrintMenu, 30));
   $('#recipeForm').addEventListener('submit', submitForm);
   $$('[data-close]').forEach((el) => el.addEventListener('click', closeModal));
   $$('[data-close-form]').forEach((el) => el.addEventListener('click', closeForm));
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    if (!$('#formModal').hidden) closeForm();
+    if (!$('#printModal').hidden) closePrintMenu();
+    else if (!$('#formModal').hidden) closeForm();
     else if (!$('#modal').hidden) closeModal();
   });
   window.addEventListener('beforeprint', () => {

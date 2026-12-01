@@ -2,7 +2,7 @@
  * 앱 껍데기와 레시피 데이터·사진을 미리 받아 두고, 오프라인에서도 열린다.
  * 파일을 고치면 CACHE 이름을 올리면 새로 받는다.
  */
-const CACHE = 'ddiane-freezer-v9';
+const CACHE = 'ddiane-freezer-v10';
 const SHELL = [
   './',
   './index.html',
@@ -92,6 +92,9 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
+
+  // 대용량 인쇄용 PDF(약 45MB)는 캐시에 담지 않고 네트워크에서 바로 흘린다
+  if (url.pathname.toLowerCase().endsWith('.pdf')) return;
 
   // 페이지 이동은 네트워크 우선, 실패하면 캐시된 index
   if (req.mode === 'navigate') {

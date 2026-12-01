@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="냉동 집밥">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./styles.css?v=10">
 </head>
 <body>
 
@@ -104,7 +104,44 @@
   </div>
 </div>
 
+<!-- 인쇄 메뉴 (아이폰 홈 화면 앱에서도 열리도록) -->
+<div class="modal" id="printModal" hidden>
+  <div class="modal-backdrop" data-close-print></div>
+  <div class="sheet pm-sheet" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+    <button class="sheet-close" data-close-print aria-label="닫기">✕</button>
+    <div class="sheet-scroll pm-body">
+      <h2 id="pmTitle">🖨️ 인쇄하기</h2>
+      <p class="pm-hint">178가지를 A4 한 장에 A5 카드 2개씩 담았어요.</p>
+
+      <a class="pm-item pdf" id="pdfOpen"
+         href="./assets/pdf/freezer-recipes-a5x2.pdf" target="_blank" rel="noopener">
+        <span class="pm-ico" aria-hidden="true">📄</span>
+        <span class="pm-txt">
+          <b>178종 인쇄용 PDF 열기</b>
+          <em>91쪽 완성본 · 아이폰은 <b>↑ 공유 → 프린트</b> 또는 <b>파일에 저장</b></em>
+        </span>
+        <span class="pm-go" aria-hidden="true">↗</span>
+      </a>
+
+      <button class="pm-item" id="webPrint" type="button">
+        <span class="pm-ico" aria-hidden="true">🖨️</span>
+        <span class="pm-txt">
+          <b>이 화면 바로 인쇄</b>
+          <em>PC·일반 사파리 · 지금 보고 있는 검색·필터 결과만 인쇄</em>
+        </span>
+        <span class="pm-go" aria-hidden="true">→</span>
+      </button>
+
+      <p class="pm-note">
+        홈 화면 앱에서는 인쇄 창이 열리지 않는 경우가 있어요.<br>
+        그때는 <b>📄 PDF 열기</b>를 누른 뒤 <b>↑ 공유 → 프린트</b>, 또는 아래 <b>주소 복사</b>로 사파리에 붙여넣어 주세요.
+      </p>
+      <button class="pm-copy" id="copyPdfUrl" type="button">🔗 PDF 주소 복사</button>
+    </div>
+  </div>
+</div>
+
 <div id="printRoot" class="print-root" aria-hidden="true"></div>
-<script src="./app.js"></script>
+<script src="./app.js?v=10"></script>
 </body>
 </html>
