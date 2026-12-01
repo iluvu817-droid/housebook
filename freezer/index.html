@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>❄️ 냉동 집밥 레시피북</title>
+<meta name="description" content="꺼내서 데우기만 하면 되는 냉동 집밥 12가지 — 재료·조리법·해동 팁을 한눈에.">
+<meta name="theme-color" content="#EAF4F8">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="냉동 집밥">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<header class="top" id="top">
+  <div class="top-row">
+    <div class="brand">
+      <span class="brand-mark">❄️</span>
+      <div class="brand-txt">
+        <h1>냉동 집밥</h1>
+        <p id="subline">꺼내서 데우기만 하면 되는 12가지</p>
+      </div>
+    </div>
+    <button id="printBtn" class="round-btn" title="A4에 A5 카드 2개씩 인쇄" aria-label="인쇄">🖨️</button>
+  </div>
+
+  <div class="search">
+    <span class="search-ico" aria-hidden="true">🔍</span>
+    <input id="q" type="search" inputmode="search" autocomplete="off"
+           placeholder="메뉴·재료로 찾기 (예: 대파, 5분, 전자레인지)" aria-label="검색">
+    <button id="clearQ" class="clear" aria-label="검색어 지우기" hidden>✕</button>
+  </div>
+
+  <nav class="chips" id="cats" aria-label="카테고리"></nav>
+
+  <div class="subrow">
+    <button id="seasonal" class="chip chip-season" aria-pressed="false">
+      ❄️ 이번 달(<span id="monLabel">12</span>월) 제철 재료
+    </button>
+    <span class="count" id="count"></span>
+  </div>
+</header>
+
+<main class="grid" id="grid" aria-live="polite"></main>
+
+<p class="foot-note">
+  사진은 요리를 이해하기 쉽게 만든 이미지예요. QR을 찍으면 원문 레시피로 이동합니다.<br>
+  <a href="./assets/pdf/freezer-recipes-a5x2.pdf" target="_blank" rel="noopener">🖨️ 인쇄용 PDF(A4·A5 2개) 내려받기</a>
+</p>
+
+<button id="addBtn" class="fab" aria-label="내 레시피 추가">
+  <span aria-hidden="true">＋</span> 내 레시피
+</button>
+
+<!-- 상세 -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <button class="sheet-close" data-close aria-label="닫기">✕</button>
+    <div class="sheet-scroll" id="sheetBody"></div>
+  </div>
+</div>
+
+<!-- 추가/수정 폼 -->
+<div class="modal" id="formModal" hidden>
+  <div class="modal-backdrop" data-close-form></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fTitle">
+    <button class="sheet-close" data-close-form aria-label="닫기">✕</button>
+    <form class="sheet-scroll form" id="recipeForm">
+      <h2 id="fTitle">내 레시피 추가</h2>
+      <p class="hint">저장하면 이 기기에만 보관돼요(브라우저 저장소).</p>
+
+      <label>메뉴 이름 <input name="title" required maxlength="30" placeholder="예: 엄마표 제육볶음 밀키트"></label>
+      <label>카테고리
+        <select name="category">
+          <option value="meat">🥩 고기·메인</option>
+          <option value="soup">🍲 국·찌개</option>
+          <option value="bowl">🍱 한그릇·도시락</option>
+          <option value="baby">👶 아이반찬</option>
+        </select>
+      </label>
+      <div class="two">
+        <label>냉동 보관 <input name="freeze" maxlength="20" placeholder="예: 2개월"></label>
+        <label>해동 방법 <input name="thaw" maxlength="40" placeholder="예: 전자레인지 3분"></label>
+      </div>
+      <label>인분 <input name="servings" maxlength="12" placeholder="예: 2인분"></label>
+      <label>재료 <textarea name="ingredients" rows="5" placeholder="한 줄에 하나씩
+대파 1대 (11~3월)
+당근 1/3개 (10~12월)
+간장 2큰술"></textarea></label>
+      <label>만들기 <textarea name="steps" rows="5" placeholder="한 줄에 하나씩
+재료를 손질한다
+양념에 버무려 소분한다
+한 번씩 얼린다"></textarea></label>
+      <label>꿀팁 <textarea name="tips" rows="2" placeholder="한 줄에 하나씩 (선택)"></textarea></label>
+      <label>원문 링크 <input name="url" type="url" placeholder="https:// (선택)"></label>
+      <label>사진 링크 <input name="image" type="url" placeholder="https:// (선택, 없으면 기본 그림)"></label>
+      <label class="check"><input type="checkbox" name="kids"> 아이랑 같이 먹는 메뉴</label>
+      <div class="form-actions">
+        <button type="button" class="btn ghost" data-close-form>취소</button>
+        <button type="submit" class="btn primary">저장</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="printRoot" class="print-root" aria-hidden="true"></div>
+<script src="./app.js"></script>
+</body>
+</html>

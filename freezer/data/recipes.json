@@ -1,0 +1,775 @@
+{
+ "meta": {
+  "title": "냉동 집밥 레시피북",
+  "subtitle": "꺼내서 데우기만 하면 되는 12가지",
+  "version": "final-1",
+  "status": "final",
+  "note": "챗GPT 48가지 PDF와 중복 0건으로 확정된 12종.",
+  "month": 12
+ },
+ "categories": [
+  {
+   "id": "meat",
+   "label": "고기·메인",
+   "emoji": "🥩"
+  },
+  {
+   "id": "soup",
+   "label": "국·찌개",
+   "emoji": "🍲"
+  },
+  {
+   "id": "bowl",
+   "label": "한그릇·도시락",
+   "emoji": "🍱"
+  },
+  {
+   "id": "baby",
+   "label": "아이반찬",
+   "emoji": "👶"
+  }
+ ],
+ "recipes": [
+  {
+   "id": "chadol-sukju",
+   "category": "meat",
+   "kids": false,
+   "title": "차돌박이 숙주 밀키트",
+   "subtitle": "야채찜·샤브·볶음, 한 봉지로 세 가지",
+   "freeze": "냉동 2~3주",
+   "thaw": "해동 후 팬에 바로 볶기 (얼린 채면 물 2큰술)",
+   "servings": "2인분",
+   "makeTime": "손질 15분",
+   "source": {
+    "url": "https://www.hemogry.com/recipes/26688dbd-40b1-4913-9248-8485960d0be2",
+    "channel": "헤모그리",
+    "platform": "헤모그리"
+   },
+   "ingredients": [
+    {
+     "name": "차돌박이",
+     "amount": "300g"
+    },
+    {
+     "name": "숙주",
+     "amount": "200g"
+    },
+    {
+     "name": "알배추",
+     "amount": "1/4통",
+     "season": "11~2월"
+    },
+    {
+     "name": "대파",
+     "amount": "1대",
+     "season": "11~3월"
+    },
+    {
+     "name": "마늘",
+     "amount": "3쪽",
+     "season": "6월"
+    },
+    {
+     "name": "간장",
+     "amount": "2큰술"
+    },
+    {
+     "name": "굴소스",
+     "amount": "1큰술"
+    },
+    {
+     "name": "참기름",
+     "amount": "1큰술"
+    },
+    {
+     "name": "후추",
+     "amount": "약간"
+    }
+   ],
+   "steps": [
+    "알배추는 한입 크기, 대파는 어슷, 마늘은 편으로 썬다.",
+    "차돌박이와 채소를 지퍼백에 넣고 간장·굴소스·참기름·후추로 버무린다.",
+    "공기를 빼고 납작하게 펴서 얼린다. 숙주는 먹기 직전에 씻어 둔다.",
+    "볶음은 팬에 그대로, 샤브는 물 800ml에 다시마를 우려 부어 끓인다."
+   ],
+   "tips": [
+    "숙주는 얼리면 물이 나서 뻣뻣해지니 넣지 않는다.",
+    "찜으로 먹을 때는 냄비에 봉지째 붓고 뚜껑 덮어 5분."
+   ]
+  },
+  {
+   "id": "pad-krapow",
+   "category": "meat",
+   "kids": false,
+   "title": "한돈 팟카파오무쌉",
+   "subtitle": "태국식 바질 돼지고기 볶음 — 밥 위에 얹으면 끝",
+   "freeze": "냉동 2개월",
+   "thaw": "전자레인지 3분 또는 팬에 5분",
+   "servings": "2~3인분",
+   "makeTime": "조리 15분",
+   "source": {
+    "url": "https://kindlady.tistory.com/65",
+    "channel": "따뜻한 여사",
+    "platform": "티스토리"
+   },
+   "ingredients": [
+    {
+     "name": "돼지고기 앞다리 다짐육",
+     "amount": "400g"
+    },
+    {
+     "name": "시금치",
+     "amount": "한 줌",
+     "season": "11~3월"
+    },
+    {
+     "name": "마늘",
+     "amount": "5쪽",
+     "season": "6월"
+    },
+    {
+     "name": "홍고추",
+     "amount": "1개"
+    },
+    {
+     "name": "굴소스",
+     "amount": "2큰술"
+    },
+    {
+     "name": "간장",
+     "amount": "1큰술"
+    },
+    {
+     "name": "설탕",
+     "amount": "1작은술"
+    },
+    {
+     "name": "식용유",
+     "amount": "1큰술"
+    }
+   ],
+   "steps": [
+    "마늘은 다지고 홍고추는 어슷 썬다. 시금치는 4cm로 자른다.",
+    "팬에 기름을 두르고 마늘·고추를 볶아 향을 낸다.",
+    "고기를 넣고 5분 볶다가 굴소스·간장·설탕으로 간한다.",
+    "불을 끄고 시금치를 넣어 여열로 숨을 죽인 뒤 한 끼씩 소분해 얼린다."
+   ],
+   "tips": [
+    "바질이 있으면 마지막에 한 줌 넣어 향을 살린다.",
+    "계란 프라이를 올리면 5분 만에 태국식 한 상."
+   ]
+  },
+  {
+   "id": "duck-jumulleok",
+   "category": "meat",
+   "kids": false,
+   "title": "오리주물럭 냉동 밀키트",
+   "subtitle": "기름은 쏙 빠지고 양념은 진하게 — 쪽파 넣어 볶기만",
+   "freeze": "냉동 2~3주",
+   "thaw": "팬에 중약불 5분 (해동 후)",
+   "servings": "2~3인분",
+   "makeTime": "조리 15분",
+   "source": {
+    "url": "https://www.youtube.com/watch?v=Qbt1_xB91vA",
+    "channel": "그래나다 granada",
+    "platform": "유튜브"
+   },
+   "ingredients": [
+    {
+     "name": "오리살(주물럭용)",
+     "amount": "600g"
+    },
+    {
+     "name": "부추",
+     "amount": "한 줌",
+     "season": "3~5월"
+    },
+    {
+     "name": "쪽파",
+     "amount": "5대",
+     "season": "10~12월"
+    },
+    {
+     "name": "당근",
+     "amount": "1/3개",
+     "season": "10~12월"
+    },
+    {
+     "name": "양파",
+     "amount": "1개",
+     "season": "5~6월"
+    },
+    {
+     "name": "간장",
+     "amount": "4큰술"
+    },
+    {
+     "name": "맛술",
+     "amount": "3큰술"
+    },
+    {
+     "name": "매실청",
+     "amount": "2큰술"
+    },
+    {
+     "name": "다진 마늘",
+     "amount": "1큰술"
+    },
+    {
+     "name": "들기름",
+     "amount": "1큰술"
+    }
+   ],
+   "steps": [
+    "오리살은 키친타월로 물기를 꼭 닦는다.",
+    "간장·맛술·매실청·마늘·들기름을 섞어 30분 재운다.",
+    "당근·양파는 채 썰어 고기와 함께 지퍼백에 담아 얼린다.",
+    "먹을 때 팬에 붓고 중약불에서 5분, 쪽파·부추를 넣어 1분 더 볶는다."
+   ],
+   "tips": [
+    "물기를 닦아야 잡내가 없고 얼었을 때 덩어리지지 않는다.",
+    "기름이 많은 부위라 팬에 기름을 두르지 않는다."
+   ]
+  },
+  {
+   "id": "goguma-broccoli",
+   "category": "bowl",
+   "kids": false,
+   "title": "고구마·브로콜리 3개월 냉동 도시락",
+   "subtitle": "다이어트 도시락도 3개월 치를 한 번에",
+   "freeze": "냉동 3개월",
+   "thaw": "전자레인지 3분",
+   "servings": "4도시락",
+   "makeTime": "조리 30분",
+   "source": {
+    "url": "https://www.youtube.com/watch?v=mZ3GY2OCRlY",
+    "channel": "따뜻한 여사 kind lady",
+    "platform": "유튜브"
+   },
+   "ingredients": [
+    {
+     "name": "고구마",
+     "amount": "2개",
+     "season": "9~12월"
+    },
+    {
+     "name": "브로콜리",
+     "amount": "1송이",
+     "season": "10~4월"
+    },
+    {
+     "name": "닭가슴살",
+     "amount": "2쪽"
+    },
+    {
+     "name": "삶은 달걀",
+     "amount": "2개"
+    },
+    {
+     "name": "방울토마토",
+     "amount": "8개"
+    },
+    {
+     "name": "올리브오일",
+     "amount": "1큰술"
+    },
+    {
+     "name": "소금·후추",
+     "amount": "약간"
+    }
+   ],
+   "steps": [
+    "고구마는 2cm 두께로 썰어 찜기에 15분 찐다.",
+    "브로콜리는 1분 데치고, 닭가슴살은 소금·후추해 팬에 굽는다.",
+    "모든 재료를 한 김 식힌 뒤 도시락 용기에 나눠 담는다.",
+    "뚜껑을 덮어 바로 얼린다."
+   ],
+   "tips": [
+    "밥 대신 고구마를 넣으면 데워도 냄새가 적다.",
+    "달걀은 반숙보다 완숙이 얼렸다 데울 때 좋다."
+   ]
+  },
+  {
+   "id": "tuna-cupbap",
+   "category": "bowl",
+   "kids": true,
+   "title": "만능 야채참치 컵밥 베이스",
+   "subtitle": "밥만 있으면 아이 간식부터 야식까지 3분",
+   "freeze": "냉동 3개월",
+   "thaw": "전자레인지 3~4분 후 밥에 올리기",
+   "servings": "3~4회분",
+   "makeTime": "조리 15분",
+   "source": {
+    "url": "https://www.youtube.com/watch?v=VRCsE2eCcR4",
+    "channel": "따뜻한 여사 kind lady",
+    "platform": "유튜브"
+   },
+   "ingredients": [
+    {
+     "name": "참치캔",
+     "amount": "1캔"
+    },
+    {
+     "name": "당근",
+     "amount": "1/2개",
+     "season": "10~12월"
+    },
+    {
+     "name": "애호박",
+     "amount": "1/2개",
+     "season": "6~8월"
+    },
+    {
+     "name": "표고버섯",
+     "amount": "2개",
+     "season": "9~11월"
+    },
+    {
+     "name": "옥수수",
+     "amount": "1/2컵",
+     "season": "7~9월"
+    },
+    {
+     "name": "양파",
+     "amount": "1/2개"
+    },
+    {
+     "name": "간장",
+     "amount": "1큰술"
+    },
+    {
+     "name": "고추장",
+     "amount": "1/2큰술"
+    },
+    {
+     "name": "마요네즈",
+     "amount": "1큰술"
+    },
+    {
+     "name": "참기름",
+     "amount": "1작은술"
+    }
+   ],
+   "steps": [
+    "참치는 기름을 빼고 채소는 모두 잘게 다진다.",
+    "팬에 참기름을 두르고 당근·애호박·표고·양파를 3분 볶는다.",
+    "참치·옥수수와 양념을 넣고 2분 더 볶아 식힌다.",
+    "작은 용기에 나눠 얼리고, 밥 위에 올려 데운다."
+   ],
+   "tips": [
+    "아이용은 고추장을 빼고 간장만으로 간한다.",
+    "김가루와 마요네즈는 먹을 때 올려야 고소하다."
+   ]
+  },
+  {
+   "id": "gungjung-tteokbokki",
+   "category": "meat",
+   "kids": false,
+   "title": "소불고기 궁중떡볶이 밀키트",
+   "subtitle": "간장 양념이라 아이도 같이 — 떡은 따로 얼려 쫀득하게",
+   "freeze": "냉동 2개월",
+   "thaw": "팬에 물 150ml 넣고 중약불 6분",
+   "servings": "2~3인분",
+   "makeTime": "조리 20분",
+   "source": {
+    "url": "https://www.hemogry.com/recipes/843c0f5b-f899-4606-8890-42b11e0ec9db",
+    "channel": "헤모그리",
+    "platform": "헤모그리"
+   },
+   "ingredients": [
+    {
+     "name": "소고기 불고기용",
+     "amount": "400g"
+    },
+    {
+     "name": "떡볶이떡",
+     "amount": "300g"
+    },
+    {
+     "name": "당근",
+     "amount": "1/3개",
+     "season": "10~12월"
+    },
+    {
+     "name": "양파",
+     "amount": "1개",
+     "season": "5~6월"
+    },
+    {
+     "name": "간장",
+     "amount": "3큰술"
+    },
+    {
+     "name": "설탕",
+     "amount": "1.5큰술"
+    },
+    {
+     "name": "맛술",
+     "amount": "2큰술"
+    },
+    {
+     "name": "참기름",
+     "amount": "1큰술"
+    },
+    {
+     "name": "통깨",
+     "amount": "약간"
+    }
+   ],
+   "steps": [
+    "떡은 미지근한 물에 10분 불렸다가 물기를 뺀다.",
+    "고기에 간장·설탕·맛술·참기름을 버무려 20분 재운다.",
+    "고기·채소·떡을 각각 봉지에 나눠 얼린다. 떡은 겉가루를 털어 얼린다.",
+    "먹을 때 고기와 채소를 먼저 3분 볶고 떡과 물을 넣어 3분 더."
+   ],
+   "tips": [
+    "떡을 고기와 같이 얼리면 서로 붙어 떡이 퍼진다.",
+    "떡은 30초 데친 뒤 얼리면 갈라지지 않는다."
+   ]
+  },
+  {
+   "id": "yubu-jorim",
+   "category": "bowl",
+   "kids": false,
+   "title": "냉동 유부조림 & 유부초밥 베이스",
+   "subtitle": "조려서 얼려 두면 초밥·국수·덮밥이 다 됩니다",
+   "freeze": "냉동 1개월",
+   "thaw": "전자레인지 1~2분",
+   "servings": "8장 분량",
+   "makeTime": "조리 20분",
+   "source": {
+    "url": "https://m.blog.naver.com/elarpi/222899830213",
+    "channel": "네이버 블로그 elarpi",
+    "platform": "네이버 블로그"
+   },
+   "ingredients": [
+    {
+     "name": "유부",
+     "amount": "8장"
+    },
+    {
+     "name": "다시마",
+     "amount": "10cm",
+     "season": "6~8월"
+    },
+    {
+     "name": "간장",
+     "amount": "3큰술"
+    },
+    {
+     "name": "맛술",
+     "amount": "2큰술"
+    },
+    {
+     "name": "설탕",
+     "amount": "2큰술"
+    },
+    {
+     "name": "물",
+     "amount": "300ml"
+    }
+   ],
+   "steps": [
+    "유부는 끓는 물에 30초 데쳐 기름을 빼고 물기를 짠다.",
+    "냄비에 물·다시마·간장·맛술·설탕을 넣고 5분 우린다.",
+    "유부를 넣고 중약불에서 8분 조려 한 김 식힌다.",
+    "조림장과 유부를 함께 봉지에 담아 얼린다."
+   ],
+   "tips": [
+    "조림장까지 얼려야 데울 때 마르지 않는다.",
+    "초밥용은 밥을 채우기 전에 살짝 데워 물기를 털어 쓴다."
+   ]
+  },
+  {
+   "id": "myeolchi-bokkeum",
+   "category": "baby",
+   "kids": true,
+   "title": "딱딱해지지 않는 잔멸치 볶음",
+   "subtitle": "한 번 볶아 얼려 두면 아침 반찬 걱정 끝",
+   "freeze": "냉동 1개월",
+   "thaw": "상온 10분 또는 팬 약불 1분",
+   "servings": "6~8회분",
+   "makeTime": "조리 15분",
+   "source": {
+    "url": "https://www.youtube.com/watch?v=xVyCk3HHkHg",
+    "channel": "양장금주부",
+    "platform": "유튜브"
+   },
+   "ingredients": [
+    {
+     "name": "잔멸치",
+     "amount": "100g",
+     "season": "5월"
+    },
+    {
+     "name": "마늘",
+     "amount": "5쪽",
+     "season": "6월"
+    },
+    {
+     "name": "풋고추",
+     "amount": "2개",
+     "season": "7~9월"
+    },
+    {
+     "name": "물엿",
+     "amount": "2큰술"
+    },
+    {
+     "name": "간장",
+     "amount": "1큰술"
+    },
+    {
+     "name": "설탕",
+     "amount": "1작은술"
+    },
+    {
+     "name": "식용유",
+     "amount": "1큰술"
+    },
+    {
+     "name": "통깨",
+     "amount": "약간"
+    }
+   ],
+   "steps": [
+    "잔멸치는 마른 팬에 2분 볶아 수분과 비린내를 날린다.",
+    "마늘은 편 썰고 풋고추는 송송 썬다.",
+    "팬에 기름을 두르고 마늘·고추를 볶다가 멸치와 양념을 넣어 3분 볶는다.",
+    "한 김 식힌 뒤 납작하게 소분해 얼린다."
+   ],
+   "tips": [
+    "마른 팬에 먼저 볶아야 양념이 겉만 묻어 딱딱해지지 않는다.",
+    "물엿 대신 올리고당을 쓰면 아이가 먹기 부드럽다."
+   ]
+  },
+  {
+   "id": "bajirak-suljjim",
+   "category": "soup",
+   "kids": false,
+   "title": "바지락 술찜 (파스타 겸용) 밀키트",
+   "subtitle": "국물까지 얼려 두면 술찜도 파스타도 5분",
+   "freeze": "냉동 1개월",
+   "thaw": "냄비에 봉지째 붓고 5분 끓이기",
+   "servings": "2인분",
+   "makeTime": "손질 15분 + 해감 2시간",
+   "source": {
+    "url": "https://goodsea-fresh.co.kr/%eb%b0%94%eb%a5%b8%ec%94%a8-%eb%b0%94%ec%a7%80%eb%9d%bd-%ec%88%a0%ec%b0%9c/",
+    "channel": "굿씨프레시",
+    "platform": "굿씨프레시"
+   },
+   "ingredients": [
+    {
+     "name": "바지락",
+     "amount": "1kg",
+     "season": "2~4월"
+    },
+    {
+     "name": "대파",
+     "amount": "1대",
+     "season": "11~3월"
+    },
+    {
+     "name": "마늘",
+     "amount": "4쪽",
+     "season": "6월"
+    },
+    {
+     "name": "청양고추",
+     "amount": "2개"
+    },
+    {
+     "name": "백포도주(또는 소주)",
+     "amount": "200ml"
+    },
+    {
+     "name": "버터",
+     "amount": "1큰술"
+    },
+    {
+     "name": "물",
+     "amount": "100ml"
+    }
+   ],
+   "steps": [
+    "바지락은 소금물에 2시간 해감하고 껍질을 문질러 씻는다.",
+    "팬에 바지락·술·물을 넣고 입이 벌어질 때까지 3분 데친다.",
+    "바지락을 건지고 국물은 체에 걸러 냄새를 잡는다.",
+    "국물·바지락·채소를 봉지에 담아 얼린다. 먹을 때 끓여 버터를 넣는다."
+   ],
+   "tips": [
+    "해감한 뒤 물기를 털고 얼려야 껍질이 서로 붙지 않는다.",
+    "파스타는 면 삶은 물 3큰술을 더해 졸이면 국물이 진해진다."
+   ]
+  },
+  {
+   "id": "baby-chicken-sausage",
+   "category": "baby",
+   "kids": true,
+   "title": "닭안심 시금치 소시지",
+   "subtitle": "초록빛 소시지 하나로 채소까지 한 번에",
+   "freeze": "냉동 3~4주",
+   "thaw": "먹기 좋게 썰어 얼린 뒤 전자레인지 1분 또는 팬 굽기",
+   "servings": "10개",
+   "makeTime": "조리 20분",
+   "source": {
+    "url": "https://m.blog.naver.com/cheokcheokmom/223342878529",
+    "channel": "요정맘의 요점정리",
+    "platform": "네이버 블로그"
+   },
+   "ingredients": [
+    {
+     "name": "닭안심",
+     "amount": "300g"
+    },
+    {
+     "name": "시금치",
+     "amount": "한 줌",
+     "season": "11~3월"
+    },
+    {
+     "name": "당근",
+     "amount": "1/3개",
+     "season": "10~12월"
+    },
+    {
+     "name": "양파",
+     "amount": "1/4개",
+     "season": "5~6월"
+    },
+    {
+     "name": "달걀흰자",
+     "amount": "1개분"
+    },
+    {
+     "name": "전분",
+     "amount": "1큰술"
+    },
+    {
+     "name": "소금",
+     "amount": "약간"
+    }
+   ],
+   "steps": [
+    "시금치는 끓는 물에 30초 데쳐 물기를 짠다.",
+    "닭안심·시금치·당근·양파를 푸드프로세서에 곱게 간다.",
+    "달걀흰자·전분·소금을 넣고 치대어 랩에 소시지 모양으로 싼다.",
+    "찜기에 12분 쪄서 익힌 뒤 한 김 식혀 썰어 얼린다."
+   ],
+   "tips": [
+    "랩에 싸서 찌면 모양이 예쁘고 촉촉하다.",
+    "데친 시금치를 쓰면 아린 맛이 없다."
+   ]
+  },
+  {
+   "id": "egg-jidan",
+   "category": "baby",
+   "kids": true,
+   "title": "냉동 보관용 부드러운 계란지단",
+   "subtitle": "얼려 두고 부숴만 넣어도 고명 완성",
+   "freeze": "냉동 1개월",
+   "thaw": "해동 없이 고명으로 바로 (국·비빔밥·김밥)",
+   "servings": "5개 분량",
+   "makeTime": "조리 15분",
+   "source": {
+    "url": "https://www.hemogry.com/recipes/9caecdfe-e597-4dd9-aa16-ed76cb7953b0",
+    "channel": "헤모그리",
+    "platform": "헤모그리"
+   },
+   "ingredients": [
+    {
+     "name": "달걀",
+     "amount": "5개"
+    },
+    {
+     "name": "소금",
+     "amount": "1/3작은술"
+    },
+    {
+     "name": "설탕",
+     "amount": "1작은술"
+    },
+    {
+     "name": "맛술",
+     "amount": "1큰술"
+    },
+    {
+     "name": "식용유",
+     "amount": "약간"
+    }
+   ],
+   "steps": [
+    "달걀에 소금·설탕·맛술을 넣고 잘 풀어 체에 거른다.",
+    "약불로 달군 팬에 얇게 부어 앞뒤로 살짝 익힌다.",
+    "한 김 식힌 지단을 채 썰어 종이호일 위에 겹치지 않게 편다.",
+    "지퍼백에 담아 얼린다. 쓸 때 필요한 만큼 부숴 넣는다."
+   ],
+   "tips": [
+    "체에 거르면 기포 없이 고르게 부쳐진다.",
+    "완전히 식힌 뒤 얼려야 얼음 결정이 생기지 않는다."
+   ]
+  },
+  {
+   "id": "spam-budae",
+   "category": "soup",
+   "kids": false,
+   "title": "초간단 스팸 부대찌개 밀키트",
+   "subtitle": "냄비에 붓고 7분 — 라면사리는 먹을 때",
+   "freeze": "냉동 1~2개월",
+   "thaw": "냄비에 물 500ml 붓고 7분 끓이기",
+   "servings": "2인분",
+   "makeTime": "조리 15분",
+   "source": {
+    "url": "https://tteunda.kr/tteunda/samples/52510",
+    "channel": "뜬다",
+    "platform": "뜬다"
+   },
+   "ingredients": [
+    {
+     "name": "스팸",
+     "amount": "200g"
+    },
+    {
+     "name": "김치",
+     "amount": "1/4포기"
+    },
+    {
+     "name": "대파",
+     "amount": "1대",
+     "season": "11~3월"
+    },
+    {
+     "name": "양파",
+     "amount": "1/2개",
+     "season": "5~6월"
+    },
+    {
+     "name": "두부",
+     "amount": "1/2모"
+    },
+    {
+     "name": "고춧가루",
+     "amount": "1큰술"
+    },
+    {
+     "name": "다진 마늘",
+     "amount": "1/2큰술"
+    },
+    {
+     "name": "육수",
+     "amount": "500ml"
+    }
+   ],
+   "steps": [
+    "스팸은 도톰하게, 김치는 2cm 폭으로 썬다. 두부는 따로 둔다.",
+    "냄비에 김치·스팸·양파를 담고 고춧가루·마늘을 얹는다.",
+    "육수를 부어 봉지에 담아 얼린다.",
+    "먹을 때 물 500ml와 함께 끓이고 마지막에 두부·대파·라면사리."
+   ],
+   "tips": [
+    "김치를 볶지 않고 담아야 다시 끓여도 신맛이 덜하다.",
+    "라면사리는 넣지 말고 먹을 때 넣어야 불지 않는다."
+   ]
+  }
+ ]
+}
