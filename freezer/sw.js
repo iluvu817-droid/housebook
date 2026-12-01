@@ -2,7 +2,7 @@
  * 앱 껍데기와 레시피 데이터·사진을 미리 받아 두고, 오프라인에서도 열린다.
  * 파일을 고치면 CACHE 이름을 올리면 새로 받는다.
  */
-const CACHE = 'ddiane-freezer-v7';
+const CACHE = 'ddiane-freezer-v8';
 const SHELL = [
   './',
   './index.html',
@@ -35,6 +35,9 @@ const IDS = [
   'garlic-cube', 'friedrice-veg-cube', 'kabocha-cube', 'beef-veg-stock-cube',
   'shiitake-kelp-stock-cube', 'scallion-chili-cube', 'spinach-clam-block', 'cream-salmon-spinach-block',
   'salmon-papillote', 'pita-cheese-hotteok', 'pita-cheese-pocket', 'chuck-steak-portion',
+  'ratatouille-mealprep', 'chicken-pizza-burrito', 'chicken-tortilla-wrap', 'tteokgalbi-snackwrap',
+  'tteokgalbi-deopbap', 'spam-mayo-deopbap', 'spam-mapo-tofu', 'garlic-scape-butter-jangjorim',
+  'pork-rib-deopbap', 'basil-tenderloin-poke', 'spam-onigirazu', 'frozen-spaghetti-mealprep',
 ];
 const MEDIA = IDS.flatMap((id) => [`./assets/img/${id}.jpg`, `./assets/qr/${id}.png`]);
 

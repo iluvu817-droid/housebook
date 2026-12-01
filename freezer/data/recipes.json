@@ -1,17 +1,18 @@
 {
  "meta": {
   "title": "냉동 집밥 레시피북",
-  "subtitle": "꺼내서 데우기만 하면 되는 72가지",
-  "version": "final-4",
+  "subtitle": "꺼내서 데우기만 하면 되는 84가지",
+  "version": "final-5",
   "status": "final",
-  "note": "챗GPT 48가지 PDF 48종 + 피클 12종 + 피클 큐브 6종 + 요오리(@cookduck) 6종 = 72종. 48종은 PDF에서 제목·재료·조리·보관·QR(원문/사진검색)을 그대로 추출했다. 큐브 6종은 만개의레시피 원문을 QR로 연결했다. 요오리 6종은 유튜브 영상의 재료·분량을 참고해 간결하게 재구성하고 영상으로 QR 연결했다.",
+  "note": "챗GPT 48가지 PDF 48종 + 피클 12종 + 피클 큐브 6종 + 요오리(@cookduck) 6종 + 피클 밀프랩 12종 = 84종. 48종은 PDF에서 제목·재료·조리·보관·QR(원문/사진검색)을 그대로 추출했다. 큐브 6종은 만개의레시피 원문을 QR로 연결했다. 요오리 6종은 유튜브 영상의 재료·분량을 참고해 간결하게 재구성하고 영상으로 QR 연결했다. 밀프랩 12종은 만개의레시피·레시피오·유튜브 영상의 재료·분량만 참고해 다시 쓴 뒤 원문으로 QR 연결했다.",
   "month": 12,
-  "count": 72,
+  "count": 84,
   "sources": {
    "chatgpt48": 48,
    "pickle12": 12,
    "pickle_cubes": 6,
-   "cookduck": 6
+   "cookduck": 6,
+   "mealprep12": 12
   }
  },
  "categories": [
@@ -4808,6 +4809,1126 @@
     "찹스테이크",
     "카레",
     "소고기덮밥"
+   ]
+  },
+  {
+   "id": "ratatouille-mealprep",
+   "category": "side",
+   "kids": false,
+   "title": "라따뚜이 밀프랩",
+   "subtitle": "가지·애호박·새송이를 겹겹이 담아 얼린 채소 반찬",
+   "freeze": "냉동 2~3주",
+   "thaw": "냉장 해동 후 전자레인지 4분 (해동 없이 바로 5~6분).",
+   "servings": "5인분 (용기 5개)",
+   "makeTime": "준비 15분",
+   "kind": "완성",
+   "storage": {
+    "container": "전자레인지용 밀폐용기 5개",
+    "note": "-18℃ 이하, 2~3주 이내 사용 (채소 식감 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피 10K Recipe",
+    "platform": "만개의레시피",
+    "url": "https://cookbrief.com/r/rq23er/rattattui-milpeuraep",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%9D%BC%EB%94%B0%EB%9A%9C%EC%9D%B4%20%EB%B0%80%ED%94%84%EB%9E%A9"
+   },
+   "ingredients": [
+    {
+     "name": "가지",
+     "amount": "2개",
+     "season": "6~9월"
+    },
+    {
+     "name": "애호박",
+     "amount": "1½개",
+     "season": "5~9월"
+    },
+    {
+     "name": "새송이버섯",
+     "amount": "4개",
+     "season": null
+    },
+    {
+     "name": "토마토소스",
+     "amount": "200g (⅓병)",
+     "season": null
+    },
+    {
+     "name": "피자치즈",
+     "amount": "200g",
+     "season": null
+    },
+    {
+     "name": "소금·후추",
+     "amount": "약간",
+     "season": null
+    }
+   ],
+   "steps": [
+    "가지·애호박·새송이버섯은 꼭지를 떼고 0.5cm 두께로 썬다.",
+    "밀폐용기 바닥에 토마토소스를 3큰술씩 자작하게 깐다.",
+    "가지·애호박·새송이 순으로 차곡차곡 겹쳐 담고 소금·후추를 톡톡 뿌린다.",
+    "토마토소스를 1큰술씩 더 뿌리고 피자치즈를 한 줌씩 올린다.",
+    "뚜껑을 덮어 한 김 식힌 뒤 바로 얼리고, 먹을 때 전자레인지에 데운다."
+   ],
+   "tips": [
+    "채소 두께를 0.5cm로 맞춰야 익는 시간이 고르다.",
+    "치즈는 얼리면 수분이 빠지므로 넉넉히 올려야 데운 뒤에도 쭉 늘어난다.",
+    "4분은 얼린 상태 기준, 냉장 해동했다면 2분 남짓이면 충분하다."
+   ],
+   "book": {
+    "from": "mealprep-12",
+    "no": null
+   },
+   "uses": [
+    "밥반찬",
+    "바게트 토핑",
+    "파스타 곁들임"
+   ]
+  },
+  {
+   "id": "chicken-pizza-burrito",
+   "category": "bowl",
+   "kids": false,
+   "title": "닭가슴살 피자 브리또",
+   "subtitle": "토마토소스에 볶은 채소·치즈를 채운 냉동 브리또 10개",
+   "freeze": "냉동 3~4주",
+   "thaw": "전날 밤 냉장 해동 후, 기름 없는 팬에 뚜껑 덮어 약불로 앞뒤 굽는다.",
+   "servings": "10개",
+   "makeTime": "조리 40분",
+   "kind": "완성",
+   "storage": {
+    "container": "밀폐용기 또는 랩 낱개 포장 + 지퍼백",
+    "note": "-18℃ 이하, 3~4주 이내 사용"
+   },
+   "source": {
+    "channel": "진지인 JINJIIN",
+    "platform": "레시피오",
+    "url": "https://www.recipio.kr/recipes/beErmPJg",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%8B%AD%EA%B0%80%EC%8A%B4%EC%82%B4%20%ED%94%BC%EC%9E%90%20%EB%B8%8C%EB%A6%AC%EB%98%90"
+   },
+   "ingredients": [
+    {
+     "name": "닭가슴살",
+     "amount": "1kg",
+     "season": null
+    },
+    {
+     "name": "새송이버섯",
+     "amount": "4개 (340g)",
+     "season": null
+    },
+    {
+     "name": "양파",
+     "amount": "1개 (240g)",
+     "season": "5~6월"
+    },
+    {
+     "name": "청피망",
+     "amount": "2개",
+     "season": "6~10월"
+    },
+    {
+     "name": "무가당 스위트콘",
+     "amount": "1캔",
+     "season": null
+    },
+    {
+     "name": "저당 토마토소스",
+     "amount": "1병 (600g)",
+     "season": null
+    },
+    {
+     "name": "또띠아",
+     "amount": "10장 (지름 20cm)",
+     "season": null
+    },
+    {
+     "name": "모짜렐라 치즈",
+     "amount": "300~400g",
+     "season": null
+    },
+    {
+     "name": "다진 마늘",
+     "amount": "1.5큰술",
+     "season": null
+    },
+    {
+     "name": "고춧가루",
+     "amount": "2큰술",
+     "season": null
+    },
+    {
+     "name": "올리브오일",
+     "amount": "3큰술",
+     "season": null
+    },
+    {
+     "name": "소금·통후추",
+     "amount": "약간",
+     "season": null
+    }
+   ],
+   "steps": [
+    "새송이버섯·청피망·양파는 채 썰고, 스위트콘은 체에 밭쳐 물기를 뺀다.",
+    "팬에 올리브오일 1큰술과 버섯, 소금 반 작은술을 넣고 센 불에 노릇하게 볶다가 피망을 더해 살짝만 볶아 덜어 둔다.",
+    "같은 팬에 기름 2큰술, 다진 마늘, 닭가슴살, 고춧가루, 소금, 통후추를 넣고 수분을 날리며 바싹 볶는다.",
+    "양파를 넣어 반쯤 숨이 죽으면 토마토소스와 콘을 더해 5분간 졸인다.",
+    "속재료를 넓게 펼쳐 20분간 김을 뺀다.",
+    "또띠아는 5장씩 30초 데워, 치즈·속재료·버섯피망을 올리고 양옆을 접어 단단히 만다.",
+    "밀폐용기에 나눠 담아 얼리고, 먹기 전날 냉장 해동해 팬에 굽는다."
+   ],
+   "tips": [
+    "뜨거운 속재료를 바로 말면 김이 배어 눅눅해지니 충분히 식힌다.",
+    "속재료가 한 개분 남는데 억지로 채우면 옆이 벌어지므로 따로 담아 먹는다.",
+    "겉만 노릇하고 속이 찰 수 있으니 약불에 뚜껑을 덮고 천천히 굽는다."
+   ],
+   "book": {
+    "from": "mealprep-12",
+    "no": null
+   },
+   "uses": [
+    "도시락",
+    "아이 간식",
+    "캠핑"
+   ]
+  },
+  {
+   "id": "chicken-tortilla-wrap",
+   "category": "bowl",
+   "kids": false,
+   "title": "닭가슴살 또띠아랩",
+   "subtitle": "머스터드 소스에 채소를 가득 말아 얼린 브리또",
+   "freeze": "냉동 2~3주",
+   "thaw": "냉장 해동 후 팬에 겉면만 살짝 굽는다.",
+   "servings": "2개",
+   "makeTime": "조리 15분",
+   "kind": "완성",
+   "storage": {
+    "container": "호일 + 랩 이중 포장",
+    "note": "-18℃ 이하, 2~3주 이내 사용 (채소 수분 기준)"
+   },
+   "source": {
+    "channel": "동그랑",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/7003327",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%8B%AD%EA%B0%80%EC%8A%B4%EC%82%B4%20%EB%98%90%EB%9D%A0%EC%95%84%EB%9E%A9"
+   },
+   "ingredients": [
+    {
+     "name": "또띠아",
+     "amount": "2장",
+     "season": null
+    },
+    {
+     "name": "닭가슴살",
+     "amount": "2조각 (200g)",
+     "season": null
+    },
+    {
+     "name": "오이",
+     "amount": "1/3개",
+     "season": "5~7월"
+    },
+    {
+     "name": "적양배추",
+     "amount": "1잎",
+     "season": "10~12월"
+    },
+    {
+     "name": "양상추",
+     "amount": "2잎",
+     "season": "5~6월"
+    },
+    {
+     "name": "빨강 파프리카",
+     "amount": "1/4개",
+     "season": "6~10월"
+    },
+    {
+     "name": "노랑 파프리카",
+     "amount": "1/4개",
+     "season": "6~10월"
+    },
+    {
+     "name": "마요네즈",
+     "amount": "3큰술",
+     "season": null
+    },
+    {
+     "name": "홀그레인머스터드",
+     "amount": "1큰술",
+     "season": null
+    },
+    {
+     "name": "설탕",
+     "amount": "1/2큰술",
+     "season": null
+    },
+    {
+     "name": "소금·후추",
+     "amount": "약간",
+     "season": null
+    }
+   ],
+   "steps": [
+    "닭가슴살은 포를 뜨듯 반으로 갈라 소금·후추로 밑간한다.",
+    "달군 팬에 기름을 살짝 두르고 중약불에서 앞뒤로 노릇하게 구운 뒤 길게 썬다.",
+    "파프리카·오이·적양배추는 채 썰고 양상추는 큼직하게 뜯는다.",
+    "마요네즈·홀그레인머스터드·설탕을 섞어 소스를 만든다.",
+    "마른 팬에 또띠아를 살짝만 굽고 가운데에만 소스를 바른다.",
+    "채소와 닭가슴살을 올리고 양상추로 덮듯 말아 호일, 랩 순으로 단단히 감싼다."
+   ],
+   "tips": [
+    "닭가슴살은 통으로 구운 뒤 썰어야 결이 부서지지 않는다.",
+    "소스를 가장자리까지 바르면 말 때 삐져나오니 가운데만 바른다.",
+    "호일로 한 번, 랩으로 한 번 더 감싸야 얼려도 모양이 유지된다."
+   ],
+   "book": {
+    "from": "mealprep-12",
+    "no": null
+   },
+   "uses": [
+    "도시락",
+    "피크닉"
+   ]
+  },
+  {
+   "id": "tteokgalbi-snackwrap",
+   "category": "bowl",
+   "kids": false,
+   "title": "떡갈비 스낵랩",
+   "subtitle": "냉동 떡갈비로 만드는 매콤 마요 스낵랩",
+   "freeze": "냉동 2주",
+   "thaw": "냉장 해동 후 마른 팬에 3~4분 데운다.",
+   "servings": "2개",
+   "makeTime": "조리 10분",
+   "kind": "완성",
+   "storage": {
+    "container": "랩 낱개 포장 + 지퍼백",
+    "note": "-18℃ 이하, 2주 이내 사용 (양상추 식감 기준)"
+   },
+   "source": {
+    "channel": "맛잘알자취생",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/7083113",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%96%A1%EA%B0%88%EB%B9%84%20%EC%8A%A4%EB%82%B5%EB%9E%A9"
+   },
+   "ingredients": [
+    {
+     "name": "또띠아",
+     "amount": "2장",
+     "season": null
+    },
+    {
+     "name": "냉동 떡갈비",
+     "amount": "1개",
+     "season": null
+    },
+    {
+     "name": "양상추",
+     "amount": "1줌",
+     "season": "5~6월"
+    },
+    {
+     "name": "양파",
+     "amount": "1/2개",
+     "season": "5~6월"
+    },
+    {
+     "name": "마요네즈",
+     "amount": "2큰술",
+     "season": null
+    },
+    {
+     "name": "스리라차",
+     "amount": "4큰술",
+     "season": null
+    },
+    {
+     "name": "할라피뇨",
+     "amount": "3조각",
+     "season": null
+    }
+   ],
+   "steps": [
+    "양파는 얇게 슬라이스하고 양상추는 씻어 물기를 턴다.",
+    "팬에 기름을 살짝 두르고 떡갈비와 양파를 함께 굽는다.",
+    "마요네즈·스리라차에 다진 할라피뇨를 섞어 소스를 만든다.",
+    "또띠아는 전자레인지에 30초 데운다.",
+    "또띠아에 소스를 바르고 양상추·구운 양파·떡갈비를 올려 감싼다."
+   ],
+   "tips": [
+    "양파를 떡갈비 아래 깔아 구우면 양념이 배어 든다.",
+    "떡갈비는 완전히 익혀 식힌 뒤 조립해야 얼렸다 데워도 눅눅하지 않다.",
+    "소스는 따로 소분해 얼리고 먹을 때 또띠아에 바르면 신선하다."
+   ],
+   "book": {
+    "from": "mealprep-12",
+    "no": null
+   },
+   "uses": [
+    "도시락",
+    "야식"
+   ]
+  },
+  {
+   "id": "tteokgalbi-deopbap",
+   "category": "bowl",
+   "kids": true,
+   "title": "떡갈비 덮밥",
+   "subtitle": "달큰한 간장 육수에 떡갈비와 반숙 달걀을 올린 한 그릇",
+   "freeze": "냉동 3주 (밥 제외)",
+   "thaw": "냉장 해동 후 팬에 국물째 데워 밥 위에 올린다.",
+   "servings": "2인분",
+   "makeTime": "조리 20분",
+   "kind": "완성",
+   "storage": {
+    "container": "국물까지 담는 밀폐용기 2개",
+    "note": "-18℃ 이하, 3주 이내 사용 (밥은 따로)"
+   },
+   "source": {
+    "channel": "살리재련",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/6912228",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%96%A1%EA%B0%88%EB%B9%84%20%EB%8D%AE%EB%B0%A5"
+   },
+   "ingredients": [
+    {
+     "name": "떡갈비",
+     "amount": "2장",
+     "season": null
+    },
+    {
+     "name": "양파",
+     "amount": "1/2개",
+     "season": "5~6월"
+    },
+    {
+     "name": "대파",
+     "amount": "약간",
+     "season": "11~2월"
+    },
+    {
+     "name": "달걀",
+     "amount": "2개",
+     "season": null
+    },
+    {
+     "name": "다시마육수",
+     "amount": "300ml",
+     "season": null
+    },
+    {
+     "name": "간장",
+     "amount": "4큰술",
+     "season": null
+    },
+    {
+     "name": "청주",
+     "amount": "8큰술",
+     "season": null
+    },
+    {
+     "name": "설탕",
+     "amount": "2큰술",
+     "season": null
+    },
+    {
+     "name": "밥",
+     "amount": "2공기",
+     "season": null
+    }
+   ],
+   "steps": [
+    "떡갈비는 냉장 해동하고, 양파는 채 썰고 대파는 송송 썬다.",
+    "팬에 기름을 두르고 떡갈비를 구워 기름을 뺀 뒤 먹기 좋게 썬다.",
+    "다시마육수에 간장·청주·설탕을 넣고 끓인다.",
+    "떡갈비와 양파를 넣어 간이 배도록 한소끔 끓인다.",
+    "달걀을 흰자와 노른자가 반쯤 섞이게 풀어 넣고 뚜껑을 덮어 익힌다.",
+    "대파를 넣고 밥 위에 국물째 올린다."
+   ],
+   "tips": [
+    "청주가 없으면 맛술이나 김 빠진 소주로 대신한다.",
+    "먹을 때를 위해 갈비와 국물을 따로 얼리면 밥이 불지 않는다.",
+    "떡갈비 대신 치킨너겟을 쓰면 오야코동처럼 즐길 수 있다."
+   ],
+   "book": {
+    "from": "mealprep-12",
+    "no": null
+   },
+   "uses": [
+    "도시락",
+    "간단 한 끼"
+   ]
+  },
+  {
+   "id": "spam-mayo-deopbap",
+   "category": "bowl",
+   "kids": true,
+   "title": "스팸마요덮밥 밀프랩",
+   "subtitle": "스팸·양파·스크램블·마요를 층층이 담은 4인분 도시락",
+   "freeze": "냉동 2~3주",
+   "thaw": "냉장 해동 후 전자레인지 2~3분, 마요네즈는 먹기 직전에 뿌린다.",
+   "servings": "4인분",
+   "makeTime": "조리 20분",
+   "kind": "완성",
+   "storage": {
+    "container": "전자레인지용 밀폐용기 4개",
+    "note": "-18℃ 이하, 2~3주 이내 사용"
+   },
+   "source": {
+    "channel": "취집남",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/7077393",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EC%8A%A4%ED%8C%B8%EB%A7%88%EC%9A%94%EB%8D%AE%EB%B0%A5%20%EB%B0%80%ED%94%84%EB%9E%A9"
+   },
+   "ingredients": [
+    {
+     "name": "스팸",
+     "amount": "1캔 (200g)",
+     "season": null
+    },
+    {
+     "name": "양파",
+     "amount": "2개",
+     "season": "5~6월"
+    },
+    {
+     "name": "달걀",
+     "amount": "5개",
+     "season": null
+    },
+    {
+     "name": "쪽파",
+     "amount": "2큰술",
+     "season": "3~5월"
+    },
+    {
+     "name": "간장",
+     "amount": "1.5큰술",
+     "season": null
+    },
+    {
+     "name": "설탕",
+     "amount": "1큰술",
+     "season": null
+    },
+    {
+     "name": "마요네즈",
+     "amount": "2큰술",
+     "season": null
+    },
+    {
+     "name": "밥",
+     "amount": "4공기",
+     "season": null
+    },
+    {
+     "name": "식용유",
+     "amount": "약간",
+     "season": null
+    }
+   ],
+   "steps": [
+    "스팸은 큐브로 썰어 노릇하게 볶아 따로 덜어 둔다.",
+    "같은 팬에 채 썬 양파를 넣고 간장·설탕을 더해 숨이 살짝 죽을 때까지 볶는다.",
+    "달걀 5개를 풀어 촉촉하게 스크램블을 만든다.",
+    "용기에 밥을 깔고 달걀·양파·스팸 순으로 차곡차곡 담는다.",
+    "마요네즈를 뿌리고 송송 썬 쪽파를 올려 뚜껑을 덮어 얼린다."
+   ],
+   "tips": [
+    "스크램블은 살짝 덜 익혀야 데울 때 뻑뻑해지지 않는다.",
+    "마요네즈는 얼리면 분리되므로 얼리기 전에 두르지 않는다.",
+    "스팸 대신 참치나 소시지로 바꿔도 좋다."
+   ],
+   "book": {
+    "from": "mealprep-12",
+    "no": null
+   },
+   "uses": [
+    "도시락",
+    "야식"
+   ]
+  },
+  {
+   "id": "spam-mapo-tofu",
+   "category": "side",
+   "kids": false,
+   "title": "스팸 마파두부 덮밥",
+   "subtitle": "두반장 없이 된장으로 간을 낸 매콤한 소분용 덮밥",
+   "freeze": "냉동 2주",
+   "thaw": "냉장 해동 후 냄비에 물 2~3큰술 넣고 데운다.",
+   "servings": "4인분",
+   "makeTime": "조리 25분",
+   "kind": "완성",
+   "storage": {
+    "container": "국물까지 담는 밀폐용기 4개",
+    "note": "-18℃ 이하, 2주 이내 사용 (두부 수분 기준)"
+   },
+   "source": {
+    "channel": "쪄니",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/7017602",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EC%8A%A4%ED%8C%B8%20%EB%A7%88%ED%8C%8C%EB%91%90%EB%B6%80%20%EB%8D%AE%EB%B0%A5"
+   },
+   "ingredients": [
+    {
+     "name": "스팸",
+     "amount": "120g",
+     "season": null
+    },
+    {
+     "name": "두부",
+     "amount": "1모 (300g)",
+     "season": null
+    },
+    {
+     "name": "양파",
+     "amount": "1개",
+     "season": "5~6월"
+    },
+    {
+     "name": "대파",
+     "amount": "1대",
+     "season": "11~2월"
+    },
+    {
+     "name": "다진 마늘",
+     "amount": "2큰술",
+     "season": null
+    },
+    {
+     "name": "고춧가루",
+     "amount": "6큰술",
+     "season": null
+    },
+    {
+     "name": "간장",
+     "amount": "4큰술",
+     "season": null
+    },
+    {
+     "name": "굴소스·치킨스톡",
+     "amount": "2큰술",
+     "season": null
+    },
+    {
+     "name": "설탕·맛술",
+     "amount": "2큰술",
+     "season": null
+    },
+    {
+     "name": "된장",
+     "amount": "1큰술",
+     "season": null
+    },
+    {
+     "name": "전분물",
+     "amount": "2큰술",
+     "season": null
+    },
+    {
+     "name": "물",
+     "amount": "400~500ml",
+     "season": null
+    }
+   ],
+   "steps": [
+    "두부는 깍둑 썰어 채반에 밭쳐 물기를 뺀다.",
+    "스팸은 으깨고 양파·대파는 먹기 좋게 썬다.",
+    "팬에 기름을 두르고 마늘과 대파를 향이 날 때까지 볶는다.",
+    "으깬 스팸, 양파, 후추, 맛술을 넣고 볶다가 고춧가루·설탕·간장을 더해 타지 않게 볶는다.",
+    "물을 붓고 끓으면 치킨스톡·굴소스·된장을 풀고 두부를 조심히 넣는다.",
+    "전분물로 농도를 잡고 한 김 식혀 소분해 얼린다."
+   ],
+   "tips": [
+    "두반장 대신 된장 1큰술이 매운맛과 감칠맛을 채운다.",
+    "두부는 마지막에 넣어야 부서지지 않는다.",
+    "달걀프라이를 올리면 밥 없이도 든든한 한 끼가 된다."
+   ],
+   "book": {
+    "from": "mealprep-12",
+    "no": null
+   },
+   "uses": [
+    "덮밥",
+    "두부 반찬"
+   ]
+  },
+  {
+   "id": "garlic-scape-butter-jangjorim",
+   "category": "meat",
+   "kids": false,
+   "title": "마늘종 버터 장조림",
+   "subtitle": "메추리알·마늘종을 넣고 버터로 볶아 졸인 밥도둑",
+   "freeze": "냉동 3~4주",
+   "thaw": "냉장 해동 후 전자레인지 1분 데워 뜨거운 밥에 버터와 함께 올린다.",
+   "servings": "4인분",
+   "makeTime": "조리 25분",
+   "kind": "완성",
+   "storage": {
+    "container": "국물째 담는 밀폐용기 4개",
+    "note": "-18℃ 이하, 3~4주 이내 사용"
+   },
+   "source": {
+    "channel": "춤추는루나",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/7057619",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%A7%88%EB%8A%98%EC%A2%85%20%EB%B2%84%ED%84%B0%EC%9E%A5%EC%A1%B0%EB%A6%BC%EB%8D%AE%EB%B0%A5"
+   },
+   "ingredients": [
+    {
+     "name": "다진 소고기",
+     "amount": "300g",
+     "season": null
+    },
+    {
+     "name": "깐 메추리알",
+     "amount": "450g",
+     "season": null
+    },
+    {
+     "name": "마늘종",
+     "amount": "200g",
+     "season": "5~6월"
+    },
+    {
+     "name": "청양고추",
+     "amount": "4개",
+     "season": "6~9월"
+    },
+    {
+     "name": "간장",
+     "amount": "6큰술",
+     "season": null
+    },
+    {
+     "name": "맛술·설탕",
+     "amount": "6큰술",
+     "season": null
+    },
+    {
+     "name": "굴소스·멸치액젓",
+     "amount": "3큰술",
+     "season": null
+    },
+    {
+     "name": "버터",
+     "amount": "30g",
+     "season": null
+    },
+    {
+     "name": "물엿",
+     "amount": "2바퀴",
+     "season": null
+    },
+    {
+     "name": "참기름",
+     "amount": "1큰술",
+     "season": null
+    },
+    {
+     "name": "통깨",
+     "amount": "약간",
+     "season": null
+    },
+    {
+     "name": "물",
+     "amount": "250ml",
+     "season": null
+    }
+   ],
+   "steps": [
+    "마늘종과 청양고추는 송송 썰고 메추리알은 씻어 물기를 뺀다.",
+    "다진 소고기는 키친타월로 눌러 핏물을 닦는다.",
+    "팬에 기름을 두르고 고기를 볶다가 버터 30g을 넣어 함께 볶는다.",
+    "마늘종과 청양고추를 넣어 가볍게 볶고 물 250ml를 붓는다.",
+    "간장·맛술·설탕·굴소스·멸치액젓을 넣고 메추리알을 더해 중불에서 10분 졸인다.",
+    "국물이 자작해지면 물엿과 참기름으로 마무리하고 식혀 소분한다."
+   ],
+   "tips": [
+    "덮밥에 비벼 먹을 것이니 국물을 너무 졸이지 않는다.",
+    "버터는 고기와 함께 볶아야 풍미가 배어 든다.",
+    "마늘종이 없으면 마늘쫑 대신 쪽파 굵은 줄기로 대신한다."
+   ],
+   "book": {
+    "from": "mealprep-12",
+    "no": null
+   },
+   "uses": [
+    "버터 장조림 덮밥",
+    "도시락 반찬"
+   ]
+  },
+  {
+   "id": "pork-rib-deopbap",
+   "category": "meat",
+   "kids": false,
+   "title": "돼지갈비 덮밥",
+   "subtitle": "배음료에 재워 부드럽게 조린 갈비를 국물째 얼린 한 그릇",
+   "freeze": "냉동 3~4주",
+   "thaw": "냉장 해동 후 팬에 국물과 함께 데워 밥에 올린다.",
+   "servings": "2인분 (갈비 500g)",
+   "makeTime": "재우기 30분 + 조리 40분",
+   "kind": "완성",
+   "storage": {
+    "container": "고기·국물 함께 담는 밀폐용기 2개",
+    "note": "-18℃ 이하, 3~4주 이내 사용"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/6916995",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%8F%BC%EC%A7%80%EA%B0%88%EB%B9%84%20%EB%8D%AE%EB%B0%A5"
+   },
+   "ingredients": [
+    {
+     "name": "돼지갈비",
+     "amount": "500g",
+     "season": null
+    },
+    {
+     "name": "간장",
+     "amount": "3큰술",
+     "season": null
+    },
+    {
+     "name": "설탕",
+     "amount": "1큰술",
+     "season": null
+    },
+    {
+     "name": "맛술",
+     "amount": "1/2큰술",
+     "season": null
+    },
+    {
+     "name": "배음료",
+     "amount": "1컵 (200ml)",
+     "season": "9~10월"
+    },
+    {
+     "name": "다진 마늘",
+     "amount": "1큰술",
+     "season": null
+    },
+    {
+     "name": "다진 생강",
+     "amount": "1/2큰술",
+     "season": null
+    },
+    {
+     "name": "밥",
+     "amount": "2공기",
+     "season": null
+    },
+    {
+     "name": "실고추",
+     "amount": "약간",
+     "season": null
+    }
+   ],
+   "steps": [
+    "돼지갈비는 뼈를 제거하고 먹기 좋게 썰어 칼집을 낸다.",
+    "찬물에 1시간 담가 핏물을 뺀다.",
+    "간장·설탕·맛술·배음료·마늘·생강을 섞어 30분 이상 재운다.",
+    "팬에 고기와 양념을 모두 넣고 국물이 자작해질 때까지 조린다.",
+    "한 김 식혀 고기와 국물을 함께 소분해 얼린다.",
+    "먹을 때 밥 위에 올리고 실고추를 얹는다."
+   ],
+   "tips": [
+    "배음료가 고기를 부드럽게 하고 단맛을 낸다.",
+    "국물을 따로 얼리면 밥이 불지 않고 농도를 맞추기 쉽다.",
+    "뼈 붙은 갈비로 만들면 조린 뒤 발라내 국물에 다시 담는다."
+   ],
+   "book": {
+    "from": "mealprep-12",
+    "no": null
+   },
+   "uses": [
+    "도시락",
+    "갈비덮밥"
+   ]
+  },
+  {
+   "id": "basil-tenderloin-poke",
+   "category": "bowl",
+   "kids": false,
+   "title": "바질 안심 포케",
+   "subtitle": "바질 페스토에 버무린 안심과 채소를 얹은 고단백 한 그릇",
+   "freeze": "고기·밥만 냉동 2~3주 (채소는 당일)",
+   "thaw": "고기와 밥은 냉장 해동 후 데우지 않고 그대로, 드레싱은 먹기 직전에.",
+   "servings": "4인분",
+   "makeTime": "조리 20분",
+   "kind": "완성",
+   "storage": {
+    "container": "밥·고기 소분 용기 + 채소는 밀폐용기",
+    "note": "-18℃ 이하 2~3주, 채소는 냉장 2일"
+   },
+   "source": {
+    "channel": "똘비 ddolbi",
+    "platform": "YouTube",
+    "url": "https://youtu.be/c7pz6YAr8XA",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EB%B0%94%EC%A7%88%20%EC%95%88%EC%8B%AC%20%ED%8F%AC%EC%BC%80"
+   },
+   "ingredients": [
+    {
+     "name": "돼지 안심",
+     "amount": "400g",
+     "season": null
+    },
+    {
+     "name": "바질 페스토",
+     "amount": "4큰술",
+     "season": null
+    },
+    {
+     "name": "잡곡밥",
+     "amount": "4공기 (600g)",
+     "season": null
+    },
+    {
+     "name": "오이",
+     "amount": "1개",
+     "season": "5~7월"
+    },
+    {
+     "name": "방울토마토",
+     "amount": "12개",
+     "season": "6~9월"
+    },
+    {
+     "name": "양파",
+     "amount": "1/2개",
+     "season": "5~6월"
+    },
+    {
+     "name": "양상추",
+     "amount": "4잎",
+     "season": "5~6월"
+    },
+    {
+     "name": "올리브오일",
+     "amount": "2큰술",
+     "season": null
+    },
+    {
+     "name": "소금·후추",
+     "amount": "약간",
+     "season": null
+    }
+   ],
+   "steps": [
+    "안심은 소금·후추로 밑간해 팬에 앞뒤로 익힌다.",
+    "익힌 고기는 한 김 식혀 한입 크기로 썬다.",
+    "잡곡밥은 1인분씩 소분해 얼린다.",
+    "오이·방울토마토·양상추는 한입 크기로 썰고 양파는 채 썰어 찬물에 담갔다 뺀다.",
+    "용기에 밥을 깔고 고기와 채소를 색을 맞춰 담는다.",
+    "바질 페스토에 올리브오일을 풀어 드레싱을 만들고 따로 소분한다."
+   ],
+   "tips": [
+    "채소는 물기를 완전히 털어야 냉장 보관 중에도 아삭하다.",
+    "드레싱은 얼리면 분리되므로 먹을 때 따로 섞어 뿌린다.",
+    "고기는 완전히 익혀 식힌 뒤 담아야 상온에서 상하지 않는다."
+   ],
+   "book": {
+    "from": "mealprep-12",
+    "no": null
+   },
+   "uses": [
+    "다이어트 도시락",
+    "샐러드"
+   ]
+  },
+  {
+   "id": "spam-onigirazu",
+   "category": "bowl",
+   "kids": true,
+   "title": "스팸 오니기라즈",
+   "subtitle": "김에 밥과 스팸·달걀을 겹쳐 싼 밥 샌드위치",
+   "freeze": "냉동 2주",
+   "thaw": "전날 냉장 해동 후 그대로 먹거나 전자레인지 40초.",
+   "servings": "2개",
+   "makeTime": "조리 15분",
+   "kind": "완성",
+   "storage": {
+    "container": "랩 낱개 포장 + 지퍼백",
+    "note": "-18℃ 이하, 2주 이내 사용 (밥 식감 기준)"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/6936290",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EC%8A%A4%ED%8C%B8%20%EC%98%A4%EB%8B%88%EA%B8%B0%EB%9D%BC%EC%A6%88"
+   },
+   "ingredients": [
+    {
+     "name": "밥",
+     "amount": "1.5인분 (300g)",
+     "season": null
+    },
+    {
+     "name": "스팸",
+     "amount": "200g",
+     "season": null
+    },
+    {
+     "name": "달걀",
+     "amount": "2개",
+     "season": null
+    },
+    {
+     "name": "오이",
+     "amount": "1/3개",
+     "season": "5~7월"
+    },
+    {
+     "name": "깻잎",
+     "amount": "4장",
+     "season": "6~9월"
+    },
+    {
+     "name": "김밥김",
+     "amount": "2장",
+     "season": null
+    },
+    {
+     "name": "참기름",
+     "amount": "2작은술",
+     "season": null
+    },
+    {
+     "name": "통깨",
+     "amount": "약간",
+     "season": null
+    },
+    {
+     "name": "소금",
+     "amount": "약간",
+     "season": null
+    }
+   ],
+   "steps": [
+    "오이는 얇게 썰어 소금물에 5분 절여 물기를 뺀다.",
+    "스팸은 두께 있게 썰어 노릇하게 굽고 달걀은 완숙으로 부친다.",
+    "밥은 참기름과 통깨로 버무려 한 김 식힌다.",
+    "김을 놓고 밥을 사각으로 얇게 편 뒤 깻잎·스팸·오이·달걀 순으로 올린다.",
+    "밥을 한 겹 더 덮어 김 네 모서리를 포개 싸고 랩으로 단단히 고정한다.",
+    "반으로 썰어 랩째 얼린다."
+   ],
+   "tips": [
+    "달걀은 반숙보다 완숙이 냉동·해동에 안전하다.",
+    "오이 절임을 빼면 물이 배어 김이 질척해진다.",
+    "랩으로 모양을 잡아 두면 썰었을 때 단면이 예쁘다."
+   ],
+   "book": {
+    "from": "mealprep-12",
+    "no": null
+   },
+   "uses": [
+    "도시락",
+    "피크닉"
+   ]
+  },
+  {
+   "id": "frozen-spaghetti-mealprep",
+   "category": "bowl",
+   "kids": true,
+   "title": "냉동 스파게티 밀프랩",
+   "subtitle": "면을 2분 덜 삶아 소스와 함께 얼린 6인분 파스타 도시락",
+   "freeze": "냉동 1개월",
+   "thaw": "물 1~2큰술 넣고 전자레인지 2분 (냉장은 1분 30초).",
+   "servings": "6인분",
+   "makeTime": "조리 30분",
+   "kind": "완성",
+   "storage": {
+    "container": "전자레인지용 밀폐용기 6개",
+    "note": "-18℃ 이하, 1개월 이내 사용"
+   },
+   "source": {
+    "channel": "만개의레시피",
+    "platform": "만개의레시피",
+    "url": "https://www.10000recipe.com/recipe/7065666",
+    "photo": "https://search.naver.com/search.naver?where=image&query=%EC%8A%A4%ED%8C%8C%EA%B2%8C%ED%8B%B0%20%EB%B0%80%ED%94%84%EB%9E%A9"
+   },
+   "ingredients": [
+    {
+     "name": "스파게티면",
+     "amount": "500g",
+     "season": null
+    },
+    {
+     "name": "토마토소스",
+     "amount": "900g (1.5병)",
+     "season": null
+    },
+    {
+     "name": "마늘",
+     "amount": "6쪽",
+     "season": "6~7월"
+    },
+    {
+     "name": "소시지",
+     "amount": "4개",
+     "season": null
+    },
+    {
+     "name": "양파",
+     "amount": "1개",
+     "season": "5~6월"
+    },
+    {
+     "name": "올리고당",
+     "amount": "2큰술",
+     "season": null
+    },
+    {
+     "name": "바질가루",
+     "amount": "1작은술",
+     "season": null
+    },
+    {
+     "name": "후추",
+     "amount": "약간",
+     "season": null
+    },
+    {
+     "name": "소금",
+     "amount": "1큰술",
+     "season": null
+    },
+    {
+     "name": "올리브오일",
+     "amount": "적당량",
+     "season": null
+    },
+    {
+     "name": "피자치즈",
+     "amount": "적당량",
+     "season": null
+    }
+   ],
+   "steps": [
+    "마늘은 편 썰고 소시지와 양파는 먹기 좋게 썬다.",
+    "팬에 올리브오일을 두르고 소시지를 볶아 덜어 두고, 마늘을 노릇하게 볶는다.",
+    "토마토소스·올리고당·바질가루·후추를 넣고 끓이며 간을 본다.",
+    "끓는 물에 소금을 넣고 면을 봉지 표기보다 2분 덜 삶아 올리브오일에 버무린다.",
+    "용기에 면을 1인분씩 담고 소스·소시지·피자치즈를 올린다.",
+    "한 김 식힌 뒤 뚜껑을 덮어 얼린다."
+   ],
+   "tips": [
+    "면을 2분 덜 삶아야 다시 데울 때 퍼지지 않는다.",
+    "소스에 간이 있으니 올리고당·소금은 마지막에 맞춘다.",
+    "2~3일 안에 먹을 양만 냉장, 나머지는 냉동한다."
+   ],
+   "book": {
+    "from": "mealprep-12",
+    "no": null
+   },
+   "uses": [
+    "도시락",
+    "야식"
    ]
   }
  ]
