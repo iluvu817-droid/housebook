@@ -64,7 +64,7 @@ function matches(r) {
   const hay = [
     r.title, r.subtitle, catOf(r).label, r.freeze, r.thaw, r.servings,
     ...(r.ingredients || []).map((i) => i.name + ' ' + (i.amount || '') + ' ' + (i.season || '')),
-    ...(r.steps || []), ...(r.tips || []), r.source && r.source.channel,
+    ...(r.steps || []), ...(r.tips || []), ...(r.uses || []), r.source && r.source.channel,
   ].map(norm).join('|');
   return q.split('|').every((part) => hay.includes(part));
 }
@@ -177,6 +177,7 @@ function openDetail(id) {
         <div class="fact freeze"><b>냉동 보관</b><span>${esc((r.freeze || '-').replace(/^냉동\s*/, ''))}</span></div>
         <div class="fact thaw"><b>해동 방법</b><span>${esc(r.thaw || '-')}</span></div>
       </div>
+      ${(r.uses || []).length ? `<div class="uses"><b>활용 요리</b><span>${r.uses.map(esc).join(' · ')}</span></div>` : ''}
       <h3>재료 <em>${esc(r.servings || '')}</em></h3>
       <ul class="ing">${ings || '<li>재료를 적어 두지 않았어요</li>'}</ul>
       <h3>만들기</h3>
@@ -371,6 +372,7 @@ function buildPrint() {
           <div class="p-fact freeze"><b>냉동 보관</b><span>${esc((r.freeze || '-').replace(/^냉동\s*/, ''))}</span></div>
           <div class="p-fact thaw"><b>해동 방법</b><span>${esc(r.thaw || '-')}</span></div>
         </div>
+        ${(r.uses || []).length ? `<div class="p-uses"><b>활용 요리</b><span>${r.uses.map(esc).join(' · ')}</span></div>` : ''}
         <div class="p-cols">
           <div class="p-ing"><h3>재료 ${esc(r.servings || '')}</h3><ul>${(r.ingredients || []).map((i) =>
             `<li>${esc(i.name)}${i.season ? `<span class="s">(${esc(i.season)} 제철)</span>` : ''}<span class="d"></span><span>${esc(i.amount || '')}</span></li>`).join('')}</ul></div>

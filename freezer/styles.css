@@ -201,6 +201,9 @@ body{
   flex:0 0 21px;height:21px;border-radius:50%;background:var(--accent);color:#fff;
   font-size:11px;font-weight:800;display:grid;place-items:center;margin-top:1px;
 }
+.uses{background:#E7F3E3;color:#2C743A;border-radius:12px;padding:9px 11px;margin-top:10px}
+.uses b{display:block;font-size:10.5px;letter-spacing:.02em;opacity:.75;margin-bottom:2px}
+.uses span{font-size:13px;font-weight:700;line-height:1.35;display:block}
 .tipbox{background:#FDF6E5;border-left:3px solid #E8B64C;border-radius:10px;padding:11px 13px;margin-top:14px}
 .tipbox b{font-family:'Jua',sans-serif;font-weight:400;font-size:13px;color:#A9791A;display:block;margin-bottom:4px}
 .tipbox p{margin:3px 0;font-size:12.5px;color:#5B5340;line-height:1.5}
@@ -294,6 +297,9 @@ body{
     counter-increment:p;content:counter(p);flex:0 0 3.4mm;height:3.4mm;border-radius:50%;
     background:#C8452C;color:#fff;font-size:5.4pt;font-weight:800;display:grid;place-items:center;
   }
+  .p-uses{margin-top:1.6mm;background:#E7F3E3;border-radius:1.4mm;padding:1.4mm 2.2mm;color:#2C743A}
+  .p-uses b{font-family:'Jua',sans-serif;font-weight:400;font-size:7pt;margin-right:1.6mm;opacity:.85}
+  .p-uses span{font-size:6.6pt;font-weight:700}
   .p-tip{margin-top:2mm;background:#FCF6E7;border-left:.9mm solid #E8B64C;border-radius:1.4mm;padding:1.5mm 2.2mm}
   .p-tip b{font-family:'Jua',sans-serif;font-weight:400;font-size:7pt;color:#A9791A;margin-right:1.6mm}
   .p-tip span{font-size:6.3pt;color:#5B5340}

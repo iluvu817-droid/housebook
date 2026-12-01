@@ -2,7 +2,7 @@
  * 앱 껍데기와 레시피 데이터·사진을 미리 받아 두고, 오프라인에서도 열린다.
  * 파일을 고치면 CACHE 이름을 올리면 새로 받는다.
  */
-const CACHE = 'ddiane-freezer-v5';
+const CACHE = 'ddiane-freezer-v6';
 const SHELL = [
   './',
   './index.html',

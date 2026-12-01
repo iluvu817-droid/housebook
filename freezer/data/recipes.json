@@ -3731,7 +3731,12 @@
    "book": {
     "from": "chatgpt-48",
     "no": 47
-   }
+   },
+   "uses": [
+    "계란볶음밥",
+    "카레·짜장 베이스",
+    "어묵국"
+   ]
   },
   {
    "id": "beef-soboro",
@@ -4032,7 +4037,12 @@
    "book": {
     "from": "pickle-cubes",
     "no": null
-   }
+   },
+   "uses": [
+    "알리오올리오",
+    "볶음밥",
+    "된장찌개"
+   ]
   },
   {
    "id": "friedrice-veg-cube",
@@ -4101,7 +4111,12 @@
    "book": {
     "from": "pickle-cubes",
     "no": null
-   }
+   },
+   "uses": [
+    "계란볶음밥",
+    "주먹밥",
+    "어묵국"
+   ]
   },
   {
    "id": "kabocha-cube",
@@ -4155,7 +4170,12 @@
    "book": {
     "from": "pickle-cubes",
     "no": null
-   }
+   },
+   "uses": [
+    "단호박죽",
+    "수프",
+    "요거트 간식"
+   ]
   },
   {
    "id": "beef-veg-stock-cube",
@@ -4224,7 +4244,12 @@
    "book": {
     "from": "pickle-cubes",
     "no": null
-   }
+   },
+   "uses": [
+    "소고기무국",
+    "리조또",
+    "미역국"
+   ]
   },
   {
    "id": "shiitake-kelp-stock-cube",
@@ -4298,7 +4323,12 @@
    "book": {
     "from": "pickle-cubes",
     "no": null
-   }
+   },
+   "uses": [
+    "계란찜",
+    "된장찌개",
+    "잔치국수"
+   ]
   },
   {
    "id": "scallion-chili-cube",
@@ -4357,7 +4387,12 @@
    "book": {
     "from": "pickle-cubes",
     "no": null
-   }
+   },
+   "uses": [
+    "김치찌개",
+    "라면",
+    "계란말이"
+   ]
   }
  ]
 }
