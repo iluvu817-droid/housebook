@@ -89,6 +89,15 @@ function mediaFor(r, cls = 'card-media') {
 
 function renderGrid() {
   const list = all().filter(matches);
+  const q = norm(state.q);
+  const rank = (r) => {
+    if (!q) return 0;
+    if (norm(r.title).includes(q)) return 0;
+    if (norm(r.subtitle).includes(q)) return 1;
+    if ((r.ingredients || []).some((i) => norm(i.name).includes(q))) return 2;
+    return 3;
+  };
+  list.sort((a, b) => rank(a) - rank(b));
   const grid = $('#grid');
   $('#count').textContent = `${list.length}개 레시피`;
   if (!list.length) {
