@@ -600,7 +600,7 @@
     chips: document.getElementById('goalChips')
   };
 
-  document.getElementById('btnSettings').addEventListener('click', function () {
+  function openSettings() {
     setEl.range.value = state.goal;
     setEl.big.textContent = fmtNum(state.goal);
     syncGoalChips(state.goal);
@@ -613,7 +613,8 @@
     var aa = document.getElementById('autoAi');
     if (aa) aa.checked = !!state.autoai;
     openSheet('sheetSet');
-  });
+  }
+  document.getElementById('btnSettings').addEventListener('click', openSettings);
 
   /* 빠른 버튼 용량 입력칸 — PRESETS 순서대로 채운다 */
   function presetInputOf(id) { return document.getElementById('pm-' + id); }
@@ -1588,6 +1589,7 @@
       return;
     }
 
+    ms.keyRow.hidden = true;
     setAiBusy(true);
     setAiHint('사진을 보고 있어요… (5~10초)', '');
 
@@ -1629,6 +1631,9 @@
   }
 
   ms.ai.addEventListener('click', aiCalc);
+
+  var setFromMeal = document.getElementById('btnOpenSetFromMeal');
+  if (setFromMeal) setFromMeal.addEventListener('click', openSettings);
 
   ms.keySaveBtn.addEventListener('click', function () {
     var v = (ms.keyInline.value || '').trim();

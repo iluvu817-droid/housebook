@@ -787,3 +787,11 @@ input[type=range]::-moz-range-thumb{width:25px;height:25px;border:0;border-radiu
 .dslot .dsl{flex:0 0 auto;font-size:11px;font-weight:800;color:#C08A5E;width:42px;}
 .dslot .dsi{flex:1 1 auto;font-size:11.5px;font-weight:700;color:#7A5232;line-height:1.5;word-break:keep-all;}
 .daymealempty{font-size:11.5px;font-weight:700;color:#BCA794;text-align:center;padding:6px 0;}
+
+/* 식단 시트 위로 설정을 띄울 때 */
+#sheetSet{z-index:70;}
+.keysetbtn{
+  margin-left:6px;padding:4px 8px;border-radius:8px;background:#EAF7FD;
+  color:#3C90B0;font-size:10.5px;font-weight:800;
+}
+.keysetbtn:active{background:#DDF1FB;}
