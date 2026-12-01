@@ -4,6 +4,7 @@
 
   var KEY = 'ddianeWater.v1';
   var DEFAULT_GOAL = 1500;
+  var DEFAULT_KCAL = 1800;
 
   /* 빠른 버튼 3종 — 용량은 설정에서 바꿀 수 있고 state.presets 에 저장된다 */
   var PRESETS = [
@@ -30,10 +31,13 @@
         goal: clampGoal(Number(o.goal) || DEFAULT_GOAL),
         days: (o.days && typeof o.days === 'object') ? o.days : {},
         supps: readSupps(o.supps),
-        presets: readPresets(o.presets)
+        presets: readPresets(o.presets),
+        kcal: clampKcal(Number(o.kcal)),
+        gem: (typeof o.gem === 'string') ? o.gem : '',
+        autoai: !!o.autoai
       };
     } catch (e) {
-      return { goal: DEFAULT_GOAL, days: {}, supps: defaultSupps(), presets: defaultPresets() };
+      return { goal: DEFAULT_GOAL, days: {}, supps: defaultSupps(), presets: defaultPresets(), kcal: DEFAULT_KCAL, gem: '', autoai: false };
     }
   }
 
@@ -152,6 +156,7 @@
     if (!d) return null;
     if (Array.isArray(d)) { d = { g: state.goal, e: d }; state.days[key] = d; }  // 옛 형식 대비
     if (!Array.isArray(d.e)) d.e = [];
+    if (!Array.isArray(d.m)) d.m = [];               // 식단 [{id,slot,name,kcal,c,p,f,t,img}]
     if (!d.s || typeof d.s !== 'object') d.s = {};   // 영양제 체크 { 영양제id: 먹은 시각 }
     if (!d.g) d.g = state.goal;
     return d;
@@ -242,6 +247,7 @@
     el.todayCount.textContent = list.length + '잔';
 
     renderSupps();
+    renderMealMini();
 
     /* 타임라인 */
     el.timeline.innerHTML = '';
@@ -441,10 +447,11 @@
         var c = document.createElement('button');
         var lvl = !has ? 'l0' : (pct >= 100 ? 'l3' : (pct >= 50 ? 'l2' : 'l1'));
         c.className = 'cell ' + lvl + (key === tk ? ' today' : '') + (key === selectedKey ? ' sel' : '');
-        c.innerHTML = '<span class="dnum">' + day + '</span>' +
-          (suppTakenCount(key) > 0 ? '<i class="supdot"></i>' : '');
+        c.innerHTML = '<span class="dnum">' + day + '</span>' + cellDots(key);
+        var mt = mealTotalsOf(key);
         c.setAttribute('aria-label', (m + 1) + '월 ' + day + '일 ' + (has ? fmtNum(totalOf(key)) + 'ml, ' + pct + '%' : '물 기록 없음') +
-          (state.supps.length ? ', 영양제 ' + suppTakenCount(key) + '/' + state.supps.length : ''));
+          (state.supps.length ? ', 영양제 ' + suppTakenCount(key) + '/' + state.supps.length : '') +
+          (mt.n ? ', 식단 ' + fmtNum(mt.kcal) + 'kcal' : ''));
         c.addEventListener('click', function () {
           selectedKey = key;
           renderCal();
@@ -492,6 +499,9 @@
       });
       cal.detail.appendChild(wrap);
     }
+
+    /* 그날 먹은 식단 */
+    cal.detail.appendChild(mealBlock(key));
 
     /* 그날 먹은 영양제 */
     cal.detail.appendChild(suppBlock(key));
@@ -545,20 +555,24 @@
 
   /* ───────── 탭 ───────── */
   var tbtns = document.querySelectorAll('.tbtn');
-  Array.prototype.forEach.call(tbtns, function (b) {
-    b.addEventListener('click', function () {
-      var name = b.getAttribute('data-tab');
-      Array.prototype.forEach.call(tbtns, function (x) {
-        var on = x === b;
-        x.classList.toggle('on', on);
-        x.setAttribute('aria-selected', on ? 'true' : 'false');
-      });
-      document.getElementById('tab-today').classList.toggle('on', name === 'today');
-      document.getElementById('tab-cal').classList.toggle('on', name === 'cal');
-      document.getElementById('scroll').scrollTop = 0;
-      if (name === 'cal') { calCursor = startOfMonth(new Date()); selectedKey = todayKey(); renderCal(); }
-      else { renderToday(); }
+
+  function switchTab(name) {
+    Array.prototype.forEach.call(tbtns, function (x) {
+      var on = x.getAttribute('data-tab') === name;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-selected', on ? 'true' : 'false');
     });
+    document.getElementById('tab-today').classList.toggle('on', name === 'today');
+    document.getElementById('tab-meal').classList.toggle('on', name === 'meal');
+    document.getElementById('tab-cal').classList.toggle('on', name === 'cal');
+    document.getElementById('scroll').scrollTop = 0;
+    if (name === 'cal') { calCursor = startOfMonth(new Date()); selectedKey = todayKey(); renderCal(); }
+    else if (name === 'meal') { renderMeal(); renderMealDay(); }
+    else { renderToday(); }
+  }
+
+  Array.prototype.forEach.call(tbtns, function (b) {
+    b.addEventListener('click', function () { switchTab(b.getAttribute('data-tab')); });
   });
 
   /* ───────── 시트 ───────── */
@@ -591,6 +605,13 @@
     setEl.big.textContent = fmtNum(state.goal);
     syncGoalChips(state.goal);
     fillPresetInputs();
+    var kg = document.getElementById('kcalGoalInput');
+    if (kg) kg.value = state.kcal || DEFAULT_KCAL;
+    syncKcalChips(state.kcal || DEFAULT_KCAL);
+    var gk = document.getElementById('gemKeyInput');
+    if (gk) gk.value = state.gem || '';
+    var aa = document.getElementById('autoAi');
+    if (aa) aa.checked = !!state.autoai;
     openSheet('sheetSet');
   });
 
@@ -640,8 +661,17 @@
     });
     state.presets = next;
 
+    /* 목표 칼로리 · Gemini 키 · 자동 분석 */
+    var kgEl = document.getElementById('kcalGoalInput');
+    state.kcal = clampKcal(Number(kgEl && kgEl.value));
+    var gkEl = document.getElementById('gemKeyInput');
+    state.gem = ((gkEl && gkEl.value) || '').replace(/\s+/g, '');
+    var aaEl = document.getElementById('autoAi');
+    state.autoai = !!(aaEl && aaEl.checked);
+
     save();
     if (changed) buildQuickButtons();
+    renderMeal(); renderMealDay(); renderMealMini();
     renderToday();
     renderCal();
     closeSheet('sheetSet');
@@ -971,10 +1001,970 @@
     toast('영양제를 목록에서 지웠어요');
   });
 
+
+  /* ═══════════════════════════════════════════════════════════
+     🍽️ 식단 — 끼니 기록 + 사진 AI 칼로리(Gemini) + URL 연동
+     2026-12-01 추가. 기존 물·영양제 데이터는 그대로 두고
+     state.days[날짜].m 배열만 더 쓴다.
+     ═══════════════════════════════════════════════════════════ */
+  var SLOTS = [
+    { id: 'breakfast', emoji: '🌅', name: '아침' },
+    { id: 'lunch',     emoji: '☀️', name: '점심' },
+    { id: 'dinner',    emoji: '🌙', name: '저녁' },
+    { id: 'snack',     emoji: '🍪', name: '간식' }
+  ];
+  /* 말/URL에서 끼니를 찾을 때 쓰는 낱말 (한 글자 약어는 여기 넣지 않는다) */
+  var SLOT_WORDS = [
+    ['아침식사', 'breakfast'], ['아침', 'breakfast'], ['breakfast', 'breakfast'],
+    ['점심식사', 'lunch'], ['점심', 'lunch'], ['lunch', 'lunch'],
+    ['저녁식사', 'dinner'], ['저녁', 'dinner'], ['dinner', 'dinner'],
+    ['간식', 'snack'], ['야식', 'snack'], ['snack', 'snack']
+  ];
+  var SLOT_CODES = { b: 'breakfast', 1: 'breakfast', l: 'lunch', 2: 'lunch', d: 'dinner', 3: 'dinner', s: 'snack', 4: 'snack' };
+  /* 영양제 별칭 — 피클이 로마자로 보내도 찾도록 */
+  var SUPP_ALIAS = {
+    lactofit: '락토핏', lacto: '락토핏', 유산균: '락토핏',
+    vitex: '바이텍스', bitex: '바이텍스',
+    centrum: '센트룸',
+    omega: '오메가', omega3: '오메가', 프로메가: '오메가',
+    vitc: '비타민c', vitaminc: '비타민c', vitamin: '비타민c'
+  };
+  var AI_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+  var AI_PROMPT = [
+    '너는 한국 음식 사진을 보고 영양소를 추정하는 도우미야.',
+    '사진에 담긴 음식을 알아보고 사진에 보이는 양(1인분 기준)으로 추정해.',
+    '여러 음식이면 "김치찌개 + 밥"처럼 짧게 이어 붙여.',
+    '숫자는 모두 정수. 모르면 한국 음식의 일반적인 값으로 합리적으로 추정해.',
+    'comment는 한국어 한 줄, 30자 이내로 무엇을 보고 그렇게 봤는지 적어.'
+  ].join('\n');
+  var AI_SCHEMA = {
+    type: 'OBJECT',
+    properties: {
+      name:    { type: 'STRING' },
+      kcal:    { type: 'INTEGER' },
+      carbs:   { type: 'INTEGER' },
+      protein: { type: 'INTEGER' },
+      fat:     { type: 'INTEGER' },
+      comment: { type: 'STRING' }
+    },
+    required: ['name', 'kcal', 'carbs', 'protein', 'fat', 'comment']
+  };
+
+  /* ───────── 숫자·끼니 도우미 ───────── */
+  function num(v) { var n = Number(v); return (isFinite(n) && n > 0) ? n : 0; }
+  function clampNum(v, min, max) {
+    var n = Number(v);
+    if (!isFinite(n)) return 0;
+    return Math.min(max, Math.max(min, Math.round(n)));
+  }
+  function clampKcal(n) {
+    if (!n || isNaN(n)) return DEFAULT_KCAL;
+    return Math.min(4000, Math.max(800, Math.round(n / 50) * 50));
+  }
+  function slotInfo(id) {
+    for (var i = 0; i < SLOTS.length; i++) { if (SLOTS[i].id === id) return SLOTS[i]; }
+    return SLOTS[0];
+  }
+  function slotByTime() {
+    var h = new Date().getHours();
+    if (h < 10) return 'breakfast';
+    if (h < 15) return 'lunch';
+    if (h < 21) return 'dinner';
+    return 'snack';
+  }
+  function normSlotParam(v) {
+    if (!v) return slotByTime();
+    var s = String(v).toLowerCase().trim();
+    for (var i = 0; i < SLOT_WORDS.length; i++) { if (SLOT_WORDS[i][0] === s) return SLOT_WORDS[i][1]; }
+    if (SLOT_CODES[s]) return SLOT_CODES[s];
+    for (var j = 0; j < SLOTS.length; j++) { if (SLOTS[j].id === s) return SLOTS[j].id; }
+    return slotByTime();
+  }
+
+  /* ───────── 식단 데이터 ───────── */
+  function mealsOf(key) {
+    var d = dayOf(key);
+    if (!d || !Array.isArray(d.m)) return [];
+    return d.m.slice().sort(function (a, b) { return (a.t || 0) - (b.t || 0); });
+  }
+  function mealTotalsOf(key) {
+    var list = mealsOf(key);
+    var t = { kcal: 0, c: 0, p: 0, f: 0, n: list.length };
+    list.forEach(function (m) {
+      t.kcal += num(m.kcal); t.c += num(m.c); t.p += num(m.p); t.f += num(m.f);
+    });
+    t.kcal = Math.round(t.kcal); t.c = Math.round(t.c); t.p = Math.round(t.p); t.f = Math.round(t.f);
+    return t;
+  }
+  function hasMeals(key) { return mealsOf(key).length > 0; }
+  function newMealId() { return 'm_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function macroTargets(goal) {
+    return { c: Math.round(goal * 0.5 / 4), p: Math.round(goal * 0.2 / 4), f: Math.round(goal * 0.3 / 9) };
+  }
+  function cellDots(key) {
+    var hasSup = suppTakenCount(key) > 0;
+    var hasMeal = hasMeals(key);
+    if (!hasSup && !hasMeal) return '';
+    return '<span class="celldots">' +
+      (hasSup ? '<i class="supdot"></i>' : '') +
+      (hasMeal ? '<i class="mealdot"></i>' : '') + '</span>';
+  }
+
+  function addMealNow(draft, key) {
+    var d = dayOf(key);
+    if (!d) { d = { g: state.goal, e: [], s: {}, m: [] }; state.days[key] = d; }
+    if (!Array.isArray(d.m)) d.m = [];
+    var rec = {
+      id: newMealId(), slot: draft.slot || slotByTime(),
+      name: (draft.name || '음식').slice(0, 30),
+      kcal: draft.kcal || 0, c: draft.c || 0, p: draft.p || 0, f: draft.f || 0,
+      t: Date.now()
+    };
+    if (draft.img) rec.img = draft.img;
+    d.m.push(rec);
+    save();
+    renderMeal(); renderMealDay(); renderMealMini();
+    if (selectedKey === key) renderCal();
+    return rec;
+  }
+
+  /* ───────── 저장 공간이 가득 찼을 때: 오래된 사진부터 비운다 ───────── */
+  function dropOldPhoto() {
+    var keys = Object.keys(state.days).sort();
+    for (var i = 0; i < keys.length; i++) {
+      var d = state.days[keys[i]];
+      if (!d || !Array.isArray(d.m)) continue;
+      for (var j = 0; j < d.m.length; j++) {
+        if (d.m[j] && d.m[j].img) { delete d.m[j].img; return true; }
+      }
+    }
+    return false;
+  }
+
+  /* ───────── 식단 탭 렌더 ───────── */
+  var mealEl = {
+    now: document.getElementById('kcalNow'),
+    goalTxt: document.getElementById('kcalGoalTxt'),
+    left: document.getElementById('kcalLeft'),
+    fill: document.getElementById('kcalFill'),
+    carb: document.getElementById('macroCarb'),
+    prot: document.getElementById('macroProt'),
+    fat: document.getElementById('macroFat'),
+    barCarb: document.getElementById('barCarb'),
+    barProt: document.getElementById('barProt'),
+    barFat: document.getElementById('barFat'),
+    tgtCarb: document.getElementById('tgtCarb'),
+    tgtProt: document.getElementById('tgtProt'),
+    tgtFat: document.getElementById('tgtFat'),
+    card: document.querySelector('.kcalcard'),
+    day: document.getElementById('mealDay'),
+    mini: document.getElementById('mealMini'),
+    miniSub: document.getElementById('mealMiniSub'),
+    miniKcal: document.getElementById('mealMiniKcal')
+  };
+
+  function renderMeal() {
+    var t = mealTotalsOf(todayKey());
+    var goal = state.kcal || DEFAULT_KCAL;
+    var pct = goal ? (t.kcal / goal * 100) : 0;
+
+    mealEl.now.textContent = fmtNum(t.kcal);
+    mealEl.goalTxt.textContent = fmtNum(goal);
+    mealEl.fill.style.width = Math.min(100, pct) + '%';
+    if (mealEl.card) mealEl.card.classList.toggle('over', t.kcal > goal);
+
+    var left = goal - t.kcal;
+    if (t.kcal === 0) {
+      mealEl.left.textContent = '아직 기록이 없어요';
+      mealEl.left.classList.remove('over');
+    } else if (left < 0) {
+      mealEl.left.textContent = fmtNum(-left) + ' kcal 더 먹었어요';
+      mealEl.left.classList.add('over');
+    } else {
+      mealEl.left.textContent = fmtNum(left) + ' kcal 남았어요';
+      mealEl.left.classList.remove('over');
+    }
+
+    var tg = macroTargets(goal);
+    mealEl.carb.textContent = t.c + 'g';
+    mealEl.prot.textContent = t.p + 'g';
+    mealEl.fat.textContent = t.f + 'g';
+    mealEl.tgtCarb.textContent = tg.c + 'g';
+    mealEl.tgtProt.textContent = tg.p + 'g';
+    mealEl.tgtFat.textContent = tg.f + 'g';
+    mealEl.barCarb.style.width = Math.min(100, tg.c ? t.c / tg.c * 100 : 0) + '%';
+    mealEl.barProt.style.width = Math.min(100, tg.p ? t.p / tg.p * 100 : 0) + '%';
+    mealEl.barFat.style.width = Math.min(100, tg.f ? t.f / tg.f * 100 : 0) + '%';
+  }
+
+  function renderMealMini() {
+    var list = mealsOf(todayKey());
+    var t = mealTotalsOf(todayKey());
+    var goal = state.kcal || DEFAULT_KCAL;
+    mealEl.miniKcal.innerHTML = fmtNum(t.kcal) + '<span> kcal</span>';
+    if (!list.length) {
+      mealEl.miniSub.textContent = '아직 기록이 없어요 — 톡 눌러 추가';
+      return;
+    }
+    var names = list.slice(0, 3).map(function (m) { return m.name || '음식'; }).join(' · ');
+    if (list.length > 3) names += ' 외 ' + (list.length - 3);
+    var tail = (goal - t.kcal) >= 0 ? fmtNum(goal - t.kcal) + 'kcal 남음' : '목표 초과';
+    mealEl.miniSub.textContent = names + ' · ' + tail;
+  }
+
+  function renderMealDay() {
+    var list = mealsOf(todayKey());
+    mealEl.day.innerHTML = '';
+    SLOTS.forEach(function (sl) {
+      var items = list.filter(function (m) { return (m.slot || 'breakfast') === sl.id; });
+      var kc = 0;
+      items.forEach(function (m) { kc += num(m.kcal); });
+
+      var card = document.createElement('div');
+      card.className = 'slotcard';
+      card.setAttribute('data-slot', sl.id);
+
+      var head = document.createElement('div');
+      head.className = 'slothead';
+      head.innerHTML = '<span class="semoji">' + sl.emoji + '</span>' +
+        '<span class="sname">' + sl.name + '</span>' +
+        '<span class="skcal' + (kc ? '' : ' zero') + '">' + fmtNum(Math.round(kc)) + ' kcal</span>';
+      card.appendChild(head);
+
+      if (!items.length) {
+        var em = document.createElement('div');
+        em.className = 'slotempty';
+        em.textContent = '아직 기록이 없어요';
+        card.appendChild(em);
+      }
+      items.forEach(function (m) { card.appendChild(mealRow(m)); });
+
+      var add = document.createElement('button');
+      add.type = 'button';
+      add.className = 'slotadd';
+      add.textContent = '＋ ' + sl.name + ' 추가';
+      add.addEventListener('click', function () { openMealSheet({ slot: sl.id }); });
+      card.appendChild(add);
+
+      mealEl.day.appendChild(card);
+    });
+  }
+
+  function mealRow(m) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'mitem';
+    b.setAttribute('aria-label', (m.name || '음식') + ' ' + Math.round(num(m.kcal)) + 'kcal, 눌러서 수정');
+
+    var thumb = document.createElement('span');
+    thumb.className = 'mthumb';
+    if (m.img) {
+      var im = document.createElement('img');
+      im.src = m.img;
+      im.alt = (m.name || '음식') + ' 사진';
+      thumb.appendChild(im);
+    } else {
+      thumb.textContent = slotInfo(m.slot).emoji;
+    }
+
+    var mid = document.createElement('span');
+    mid.className = 'mmid';
+    var nm = document.createElement('span');
+    nm.className = 'mname';
+    nm.textContent = m.name || '음식';
+    var mac = document.createElement('span');
+    mac.className = 'mmac';
+    var bits = [];
+    if (num(m.c)) bits.push('탄 ' + Math.round(num(m.c)));
+    if (num(m.p)) bits.push('단 ' + Math.round(num(m.p)));
+    if (num(m.f)) bits.push('지 ' + Math.round(num(m.f)));
+    mac.textContent = bits.length ? bits.join(' · ') + ' g' : (m.t ? fmtTime(m.t) : '영양소 미입력');
+    mid.appendChild(nm); mid.appendChild(mac);
+
+    var kc = document.createElement('span');
+    kc.className = 'mkcal';
+    kc.innerHTML = fmtNum(Math.round(num(m.kcal))) + '<span>kcal</span>';
+
+    b.appendChild(thumb); b.appendChild(mid); b.appendChild(kc);
+    b.addEventListener('click', function () { openMealSheet({ id: m.id }); });
+    return b;
+  }
+
+  /* 달력 상세 — 그날 식단 */
+  function mealBlock(key) {
+    var list = mealsOf(key);
+    var t = mealTotalsOf(key);
+    var goal = state.kcal || DEFAULT_KCAL;
+
+    var box = document.createElement('div');
+    box.className = 'daymeal';
+    var head = document.createElement('div');
+    head.className = 'daymealhead';
+    head.innerHTML = '<span>🍽️ 식단</span><b>' + fmtNum(t.kcal) +
+      ' <i>/ ' + fmtNum(goal) + 'kcal</i></b>';
+    box.appendChild(head);
+
+    if (!list.length) {
+      var e = document.createElement('div');
+      e.className = 'daymealempty';
+      e.textContent = '이 날은 식단 기록이 없어요';
+      box.appendChild(e);
+      return box;
+    }
+
+    var mac = document.createElement('div');
+    mac.className = 'daymacro';
+    mac.innerHTML = '<span>탄 ' + t.c + 'g</span><span>단 ' + t.p + 'g</span><span>지 ' + t.f + 'g</span>';
+    box.appendChild(mac);
+
+    SLOTS.forEach(function (sl) {
+      var items = list.filter(function (m) { return (m.slot || 'breakfast') === sl.id; });
+      if (!items.length) return;
+      var row = document.createElement('div');
+      row.className = 'dslot';
+      var txt = items.map(function (m) {
+        return esc(m.name || '음식') + ' ' + fmtNum(Math.round(num(m.kcal))) + 'kcal';
+      }).join(' · ');
+      row.innerHTML = '<span class="dsl">' + sl.emoji + ' ' + sl.name + '</span><div class="dsi">' + txt + '</div>';
+      box.appendChild(row);
+    });
+    return box;
+  }
+
+  /* ───────── 식단 추가/편집 시트 ───────── */
+  var ms = {
+    title: document.getElementById('mealSheetTitle'),
+    banner: document.getElementById('mealBanner'),
+    slotChips: document.getElementById('mealSlotChips'),
+    box: document.getElementById('photoBox'),
+    prev: document.getElementById('photoPrev'),
+    img: document.getElementById('photoImg'),
+    file: document.getElementById('mealPhoto'),
+    photoDel: document.getElementById('btnPhotoDel'),
+    ai: document.getElementById('btnAiCalc'),
+    aiTxt: document.querySelector('#btnAiCalc .aitxt'),
+    aiHint: document.getElementById('aiHint'),
+    keyRow: document.getElementById('aiKeyRow'),
+    keyInline: document.getElementById('gemKeyInline'),
+    keySaveBtn: document.getElementById('btnGemInlineSave'),
+    name: document.getElementById('mealName'),
+    kcal: document.getElementById('mealKcal'),
+    carb: document.getElementById('mealCarb'),
+    prot: document.getElementById('mealProtein'),
+    fat: document.getElementById('mealFat'),
+    voice: document.getElementById('btnMealVoice'),
+    voiceHint: document.getElementById('voiceHint'),
+    delBtn: document.getElementById('btnMealDelete'),
+    saveBtn: document.getElementById('btnMealSave')
+  };
+  var mdraft = { id: null, slot: 'breakfast', img: '', raw: '' };
+
+  function openMealSheet(opts) {
+    opts = opts || {};
+    var rec = null;
+    if (opts.id) {
+      var all = mealsOf(todayKey());
+      for (var i = 0; i < all.length; i++) { if (all[i].id === opts.id) { rec = all[i]; break; } }
+    }
+    var d = opts.draft || null;
+
+    mdraft = {
+      id: rec ? rec.id : null,
+      slot: rec ? (rec.slot || 'breakfast') : ((d && d.slot) || opts.slot || slotByTime()),
+      img: rec ? (rec.img || '') : ((d && d.img) || ''),
+      raw: ''
+    };
+
+    ms.title.textContent = rec ? '✎ 식단 편집' : '🍽️ 식단 추가';
+    ms.name.value = rec ? (rec.name || '') : ((d && d.name) || '');
+    ms.kcal.value = tipNum(rec ? rec.kcal : (d && d.kcal));
+    ms.carb.value = tipNum(rec ? rec.c : (d && d.c));
+    ms.prot.value = tipNum(rec ? rec.p : (d && d.p));
+    ms.fat.value = tipNum(rec ? rec.f : (d && d.f));
+    ms.delBtn.hidden = !rec;
+    ms.saveBtn.textContent = rec ? '저장하기' : '추가하기';
+    ms.banner.hidden = !opts.banner;
+    ms.banner.textContent = opts.banner || '';
+    setPhoto(mdraft.img);
+    buildSlotChips(mdraft.slot);
+    setAiHint('', '');
+    setAiBusy(false);
+    ms.keyRow.hidden = !!state.gem;
+    ms.voiceHint.hidden = true;
+    ms.voiceHint.textContent = '';
+    openSheet('sheetMeal');
+  }
+
+  function tipNum(v) { var n = num(v); return n ? String(Math.round(n)) : ''; }
+
+  function setPhoto(src) {
+    mdraft.img = src || '';
+    if (src) {
+      ms.img.src = src;
+      ms.prev.hidden = false;
+      ms.box.classList.add('has');
+    } else {
+      ms.img.removeAttribute('src');
+      ms.prev.hidden = true;
+      ms.box.classList.remove('has');
+    }
+  }
+
+  function buildSlotChips(sel) {
+    ms.slotChips.innerHTML = '';
+    SLOTS.forEach(function (sl) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = (sl.id === sel) ? 'on' : '';
+      b.setAttribute('data-slot', sl.id);
+      b.textContent = sl.emoji + ' ' + sl.name;
+      b.addEventListener('click', function () {
+        mdraft.slot = sl.id;
+        Array.prototype.forEach.call(ms.slotChips.children, function (x) {
+          x.classList.toggle('on', x === b);
+        });
+      });
+      ms.slotChips.appendChild(b);
+    });
+  }
+
+  /* ───────── 사진 줄이기 (저장·전송용) ───────── */
+  function compressImage(file, maxDim, quality) {
+    return new Promise(function (resolve, reject) {
+      var url = null;
+      try { url = URL.createObjectURL(file); } catch (e) { reject(e); return; }
+
+      function finish(img, w, h) {
+        try {
+          var scale = Math.min(1, maxDim / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w * scale));
+          var ch = Math.max(1, Math.round(h * scale));
+          var cv = document.createElement('canvas');
+          cv.width = cw; cv.height = ch;
+          var ctx = cv.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, w, h, 0, 0, cw, ch);
+          var out = cv.toDataURL('image/jpeg', quality);
+          if (url) URL.revokeObjectURL(url);
+          if (img && img.close) { try { img.close(); } catch (e) {} }
+          resolve(out);
+        } catch (e) {
+          if (url) URL.revokeObjectURL(url);
+          reject(e);
+        }
+      }
+      function fromImgTag() {
+        var im = new Image();
+        im.onload = function () { finish(im, im.naturalWidth || im.width, im.naturalHeight || im.height); };
+        im.onerror = function () { if (url) URL.revokeObjectURL(url); reject(new Error('decode')); };
+        im.src = url;
+      }
+      if (window.createImageBitmap) {
+        createImageBitmap(file, { imageOrientation: 'from-image' }).then(function (bm) {
+          finish(bm, bm.width, bm.height);
+        }, fromImgTag);
+      } else {
+        fromImgTag();
+      }
+    });
+  }
+
+  ms.file.addEventListener('change', function () {
+    var f = ms.file.files && ms.file.files[0];
+    ms.file.value = '';
+    if (!f) return;
+    if (f.type && f.type.indexOf('image/') !== 0) { toast('사진 파일을 골라 주세요'); return; }
+    setAiHint('사진을 준비하는 중…', '');
+    compressImage(f, 1024, 0.82).then(function (full) {
+      mdraft.raw = full;
+      return compressImage(f, 400, 0.7);
+    }).then(function (thumb) {
+      setPhoto(thumb);
+      if (!state.gem) {
+        setAiHint('사진을 골랐어요. AI로 계산하려면 아래에 Gemini 키를 넣어 주세요. 키 없이 직접 입력해도 돼요.', '');
+        ms.keyRow.hidden = false;
+      } else if (state.autoai) {
+        setAiHint('', '');
+        aiCalc();
+      } else {
+        setAiHint('사진을 골랐어요. ✨ AI 칼로리 계산을 눌러 보세요.', '');
+      }
+    }).catch(function () {
+      setAiHint('사진을 읽지 못했어요. 다른 사진으로 해 보세요.', 'err');
+    });
+  });
+
+  ms.photoDel.addEventListener('click', function () {
+    setPhoto('');
+    mdraft.raw = '';
+    setAiHint('', '');
+  });
+
+  function setAiHint(text, kind) {
+    ms.aiHint.textContent = text || '';
+    ms.aiHint.className = 'aihint' + (kind ? ' ' + kind : '');
+  }
+  function setAiBusy(on) {
+    ms.ai.disabled = !!on;
+    ms.ai.classList.toggle('busy', !!on);
+    if (ms.aiTxt) ms.aiTxt.textContent = on ? '계산하는 중…' : 'AI 칼로리 계산';
+  }
+
+  /* ───────── Gemini Vision 호출 ───────── */
+  function callGemini(model, b64, mime, key) {
+    var url = 'https://generativelanguage.googleapis.com/v1beta/models/' +
+      model + ':generateContent?key=' + encodeURIComponent(key);
+    var body = {
+      contents: [{
+        parts: [
+          { text: AI_PROMPT },
+          { inline_data: { mime_type: mime, data: b64 } }
+        ]
+      }],
+      generationConfig: {
+        temperature: 0.3,
+        responseMimeType: 'application/json',
+        responseSchema: AI_SCHEMA
+      }
+    };
+    var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 40000) : null;
+    var opt = {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    };
+    if (ctrl) opt.signal = ctrl.signal;
+
+    return fetch(url, opt).then(function (res) {
+      if (timer) clearTimeout(timer);
+      return res.text().then(function (txt) {
+        var data = null;
+        try { data = JSON.parse(txt); } catch (e) {}
+        if (!res.ok) {
+          var err = new Error('http_' + res.status);
+          err.status = res.status;
+          err.detail = (data && data.error && data.error.message) ? data.error.message : String(txt || '').slice(0, 160);
+          throw err;
+        }
+        return data;
+      });
+    }, function (e) {
+      if (timer) clearTimeout(timer);
+      var err = new Error(e && e.name === 'AbortError' ? 'timeout' : 'network');
+      throw err;
+    });
+  }
+
+  function parseAiJson(data) {
+    var cand = data && data.candidates && data.candidates[0];
+    var parts = cand && cand.content && cand.content.parts;
+    if (!parts || !parts.length) {
+      throw new Error((data && data.promptFeedback && data.promptFeedback.blockReason) ? 'blocked' : 'empty');
+    }
+    var txt = parts.map(function (p) { return p.text || ''; }).join('').trim();
+    txt = txt.replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+    var j = null;
+    try { j = JSON.parse(txt); } catch (e) {
+      var s = txt.indexOf('{'), t = txt.lastIndexOf('}');
+      if (s >= 0 && t > s) { try { j = JSON.parse(txt.slice(s, t + 1)); } catch (e2) {} }
+    }
+    if (!j) throw new Error('parse');
+    return j;
+  }
+
+  function aiCalc() {
+    var photo = mdraft.raw || mdraft.img;
+    if (!photo) {
+      toast('사진을 먼저 골라 주세요');
+      try { ms.file.click(); } catch (e) {}
+      return;
+    }
+    if (!state.gem) {
+      ms.keyRow.hidden = false;
+      setAiHint('AI 계산에는 Gemini API 키가 필요해요. 무료 키를 붙여넣고 저장을 누르면 바로 계산해요. 키 없이도 아래에 직접 입력할 수 있어요.', '');
+      try { ms.keyInline.focus(); } catch (e) {}
+      return;
+    }
+
+    setAiBusy(true);
+    setAiHint('사진을 보고 있어요… (5~10초)', '');
+
+    var b64 = String(photo).split(',')[1] || '';
+    var mime = (String(photo).match(/^data:([^;]+)/) || [null, 'image/jpeg'])[1];
+    var key = state.gem;
+    var i = 0;
+
+    function next() {
+      callGemini(AI_MODELS[i], b64, mime, key).then(function (data) {
+        var j = parseAiJson(data);
+        setAiBusy(false);
+        if (j.name) ms.name.value = String(j.name).slice(0, 30);
+        if (num(j.kcal)) ms.kcal.value = String(Math.round(num(j.kcal)));
+        if (num(j.carbs)) ms.carb.value = String(Math.round(num(j.carbs)));
+        if (num(j.protein)) ms.prot.value = String(Math.round(num(j.protein)));
+        if (num(j.fat)) ms.fat.value = String(Math.round(num(j.fat)));
+        setAiHint('✨ ' + (j.comment ? String(j.comment) : '사진으로 계산했어요') + ' — 값이 다르면 고쳐 주세요.', 'ok');
+        if (num(j.kcal)) toast('AI가 ' + fmtNum(Math.round(num(j.kcal))) + 'kcal로 봤어요');
+      }).catch(function (err) {
+        if (err && err.status === 404 && i < AI_MODELS.length - 1) { i++; next(); return; }
+        setAiBusy(false);
+        if (err && err.message === 'timeout') {
+          setAiHint('시간이 너무 걸려요. 잠시 뒤 다시 눌러 주세요.', 'err');
+        } else if (err && (err.status === 403 || err.status === 400)) {
+          setAiHint('API 키가 맞지 않는 것 같아요. 설정에서 키를 다시 확인해 주세요.' + (err.detail ? ' (' + err.detail.slice(0, 70) + ')' : ''), 'err');
+        } else if (err && err.status === 429) {
+          setAiHint('오늘 무료 사용량을 다 썼어요. 잠시 뒤 다시 하거나 직접 입력해 주세요.', 'err');
+        } else if (err && (err.message === 'blocked' || err.message === 'empty' || err.message === 'parse')) {
+          setAiHint('사진에서 음식을 찾지 못했어요. 직접 입력해 주세요.', 'err');
+        } else if (err && err.message === 'network') {
+          setAiHint('인터넷 연결을 확인해 주세요.', 'err');
+        } else {
+          setAiHint('AI 계산이 잘 안 됐어요. 직접 입력해 주세요.', 'err');
+        }
+      });
+    }
+    next();
+  }
+
+  ms.ai.addEventListener('click', aiCalc);
+
+  ms.keySaveBtn.addEventListener('click', function () {
+    var v = (ms.keyInline.value || '').trim();
+    if (!v) { toast('API 키를 붙여넣어 주세요'); return; }
+    state.gem = v;
+    save();
+    ms.keyInline.value = '';
+    ms.keyRow.hidden = true;
+    toast('Gemini 키를 저장했어요. 이제 AI로 계산해요');
+    aiCalc();
+  });
+
+  /* ───────── 말로 입력 (Web Speech API, ko-KR) ───────── */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var recog = null;
+
+  function stopRec() {
+    ms.voice.classList.remove('rec');
+    recog = null;
+  }
+
+  ms.voice.addEventListener('click', function () {
+    if (recog) { try { recog.stop(); } catch (e) {} return; }
+    if (!SR) {
+      ms.voiceHint.hidden = false;
+      ms.voiceHint.textContent = '이 브라우저에서는 말로 입력이 안 돼요. 아이폰 설정 → 일반 → 키보드 → 받아쓰기를 켜거나 직접 입력해 주세요.';
+      return;
+    }
+    var r = new SR();
+    r.lang = 'ko-KR';
+    r.interimResults = false;
+    r.maxAlternatives = 1;
+    r.continuous = false;
+    recog = r;
+    ms.voice.classList.add('rec');
+    ms.voiceHint.hidden = false;
+    ms.voiceHint.textContent = '듣고 있어요… "김치찌개 한 그릇 450칼로리 저녁" 처럼 말해 보세요.';
+
+    r.onresult = function (ev) {
+      var txt = '';
+      for (var i = ev.resultIndex || 0; i < ev.results.length; i++) {
+        txt += ev.results[i][0].transcript;
+      }
+      txt = txt.trim();
+      ms.voiceHint.textContent = '「' + txt + '」';
+      parseVoice(txt);
+    };
+    r.onerror = function (ev) {
+      ms.voiceHint.textContent = (ev && ev.error === 'not-allowed')
+        ? '마이크 권한이 꺼져 있어요. 사파리 주소창의 마이크를 허용해 주세요.'
+        : '말을 잘 못 들었어요. 한 번 더 눌러 보세요.';
+      stopRec();
+    };
+    r.onend = function () { stopRec(); };
+    try { r.start(); } catch (e) { stopRec(); }
+  });
+
+  function parseVoice(text) {
+    if (!text) return;
+    var t = ' ' + text.replace(/\s+/g, ' ').trim() + ' ';
+    var got = [];
+    var m;
+
+    /* 끼니 */
+    for (var i = 0; i < SLOT_WORDS.length; i++) {
+      var w = SLOT_WORDS[i][0];
+      if (t.indexOf(w) >= 0) {
+        mdraft.slot = SLOT_WORDS[i][1];
+        Array.prototype.forEach.call(ms.slotChips.children, function (x) {
+          x.classList.toggle('on', x.getAttribute('data-slot') === mdraft.slot);
+        });
+        t = t.split(w).join(' ');
+        got.push(slotInfo(mdraft.slot).name);
+        break;
+      }
+    }
+    /* 칼로리 */
+    m = t.match(/(\d+(?:\.\d+)?)\s*(?:킬로칼로리|키로칼로리|칼로리|칼로릴|kcal|cal)/i);
+    if (m) {
+      ms.kcal.value = String(Math.round(Number(m[1])));
+      t = t.replace(m[0], ' ');
+      got.push('칼로리');
+    }
+    /* 탄단지 */
+    m = t.match(/탄수화물?\s*(?:은|는|이|가|:)?\s*(\d+(?:\.\d+)?)/);
+    if (m) { ms.carb.value = String(Math.round(Number(m[1]))); t = t.replace(m[0], ' '); got.push('탄수화물'); }
+    m = t.match(/단백질\s*(?:은|는|이|가|:)?\s*(\d+(?:\.\d+)?)/);
+    if (m) { ms.prot.value = String(Math.round(Number(m[1]))); t = t.replace(m[0], ' '); got.push('단백질'); }
+    m = t.match(/지방\s*(?:은|는|이|가|:)?\s*(\d+(?:\.\d+)?)/);
+    if (m) { ms.fat.value = String(Math.round(Number(m[1]))); t = t.replace(m[0], ' '); got.push('지방'); }
+
+    /* 남은 말 = 음식 이름 */
+    var name = t.replace(/[,。.!?~·]/g, ' ')
+      .replace(/(먹었어요|먹었어|먹음|먹고|추가해줘|추가해|추가|기록해줘|기록해|기록|넣어줘|이에요|이야|입니다|정도|쯤|좀|그릇|공기|인분)\s*$/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (name) { ms.name.value = name.slice(0, 30); got.push('이름'); }
+
+    if (!got.length) {
+      ms.voiceHint.textContent = '「' + text + '」 — 잘 못 알아들었어요. 다시 말해 주세요.';
+      return;
+    }
+    if (!m && !num(ms.kcal.value)) {
+      ms.voiceHint.textContent = '「' + text + '」 — 칼로리는 못 들었어요. 숫자로 넣어 주세요.';
+    } else {
+      ms.voiceHint.textContent = '「' + text + '」 — ' + got.join(' · ') + ' 채웠어요.';
+    }
+  }
+
+  /* ───────── 식단 저장/삭제 ───────── */
+  ms.saveBtn.addEventListener('click', function () {
+    var name = (ms.name.value || '').replace(/\s+/g, ' ').trim().slice(0, 30);
+    var kcal = clampNum(ms.kcal.value, 0, 5000);
+    var c = clampNum(ms.carb.value, 0, 1000);
+    var p = clampNum(ms.prot.value, 0, 1000);
+    var f = clampNum(ms.fat.value, 0, 1000);
+    if (!name && !kcal) {
+      toast('음식 이름이나 칼로리를 넣어 주세요');
+      try { ms.name.focus(); } catch (e) {}
+      return;
+    }
+    if (!name) name = '음식';
+
+    var k = todayKey();
+    var d = dayOf(k);
+    if (!d) { d = { g: state.goal, e: [], s: {}, m: [] }; state.days[k] = d; }
+    if (!Array.isArray(d.m)) d.m = [];
+
+    if (mdraft.id) {
+      var hit = false;
+      for (var i = 0; i < d.m.length; i++) {
+        if (d.m[i].id !== mdraft.id) continue;
+        d.m[i].name = name; d.m[i].kcal = kcal;
+        d.m[i].c = c; d.m[i].p = p; d.m[i].f = f;
+        d.m[i].slot = mdraft.slot;
+        if (mdraft.img) d.m[i].img = mdraft.img; else delete d.m[i].img;
+        hit = true;
+        break;
+      }
+      toast(hit ? '식단을 고쳤어요' : '기록을 찾지 못했어요');
+    } else {
+      var rec = {
+        id: newMealId(), slot: mdraft.slot, name: name,
+        kcal: kcal, c: c, p: p, f: f, t: Date.now()
+      };
+      if (mdraft.img) rec.img = mdraft.img;
+      d.m.push(rec);
+      toast('🍽️ ' + name + ' ' + fmtNum(kcal) + 'kcal 기록!');
+    }
+
+    save();
+    closeSheet('sheetMeal');
+    renderMeal(); renderMealDay(); renderMealMini();
+    if (selectedKey === k) renderCal();
+  });
+
+  ms.delBtn.addEventListener('click', function () {
+    if (!mdraft.id) return;
+    var k = todayKey();
+    var d = dayOf(k);
+    if (!d || !Array.isArray(d.m)) return;
+    var target = null;
+    for (var i = 0; i < d.m.length; i++) { if (d.m[i].id === mdraft.id) { target = d.m[i]; break; } }
+    if (!target) return;
+    if (!window.confirm('「' + (target.name || '음식') + '」 기록을 지울까요?')) return;
+    d.m = d.m.filter(function (x) { return x.id !== mdraft.id; });
+    save();
+    closeSheet('sheetMeal');
+    renderMeal(); renderMealDay(); renderMealMini();
+    if (selectedKey === k) renderCal();
+    toast('식단 기록을 지웠어요');
+  });
+
+  /* ───────── 설정 — 목표 칼로리 / Gemini 키 ───────── */
+  function syncKcalChips(v) {
+    var box = document.getElementById('kcalChips');
+    if (!box) return;
+    Array.prototype.forEach.call(box.children, function (b) {
+      b.classList.toggle('on', Number(b.getAttribute('data-kcal')) === Number(v));
+    });
+  }
+  (function bindKcalSettings() {
+    var box = document.getElementById('kcalChips');
+    var inp = document.getElementById('kcalGoalInput');
+    if (!box || !inp) return;
+    Array.prototype.forEach.call(box.children, function (b) {
+      b.addEventListener('click', function () {
+        inp.value = b.getAttribute('data-kcal');
+        syncKcalChips(Number(inp.value));
+      });
+    });
+    inp.addEventListener('input', function () { syncKcalChips(Number(inp.value)); });
+  })();
+
+  var gemClear = document.getElementById('btnGemClear');
+  if (gemClear) {
+    gemClear.addEventListener('click', function () {
+      var box = document.getElementById('gemKeyInput');
+      if (box) box.value = '';
+      state.gem = '';
+      save();
+      toast('Gemini 키를 지웠어요. AI 없이도 기록할 수 있어요');
+    });
+  }
+
+  /* ───────── 영양제 찾기 (URL check_supp) ───────── */
+  function normTok(s) {
+    return String(s || '').toLowerCase()
+      .replace(/[\s_\-·.,'"()[\]]/g, '')
+      .replace(/^s(?=[가-힣a-z])/, '');
+  }
+  function findSupp(token) {
+    var raw = String(token || '').trim();
+    if (!raw) return null;
+    var t = normTok(raw);
+    var tail = t.match(/^(.*?)(\d+)$/);
+    var base = (tail && tail[1]) ? tail[1] : t;
+    var nth = tail ? Number(tail[2]) : 0;
+
+    var hits = [];
+    state.supps.forEach(function (sp) {
+      var n = normTok(sp.name);
+      var id = normTok(sp.id);
+      if (id === t || n === t) hits.push({ sp: sp, score: 3 });
+      else if (n.indexOf(t) >= 0) hits.push({ sp: sp, score: 2 });
+      else if (base !== t && (n.indexOf(base) >= 0 || id.indexOf(base) >= 0)) hits.push({ sp: sp, score: 1 });
+      else {
+        var al = SUPP_ALIAS[base] || SUPP_ALIAS[t];
+        if (al && n.indexOf(normTok(al)) >= 0) hits.push({ sp: sp, score: 1 });
+      }
+    });
+    if (!hits.length) return null;
+    hits.sort(function (a, b) { return b.score - a.score; });
+    if (nth && hits.length >= nth) return hits[nth - 1].sp;
+    return hits[0].sp;
+  }
+
+  /* ───────── URL 파라미터 — 피클 채팅에서 바로 기록 ─────────
+     ?add_water=270&check_supp=lactofit,vitex1&meal_name=김치찌개&kcal=450&carbs=30&protein=20&fat=12&slot=lunch
+     · meal_name 은 확인 시트로 열리고, auto=1 이면 바로 저장
+     · 적용 후 URL은 지워서 새로고침해도 두 번 들어가지 않는다
+     ───────────────────────────────────────────────────────── */
+  var urlHandled = false;
+
+  function handleUrlParams() {
+    if (urlHandled) return;
+    urlHandled = true;
+
+    var q = null;
+    try { q = new URLSearchParams(location.search); } catch (e) { return; }
+    if (!q || !q.toString()) return;
+
+    var waterMl = clampNum(q.get('add_water') || q.get('water') || q.get('addwater'), 0, 5000);
+    var suppStr = String(q.get('check_supp') || q.get('supp') || q.get('add_supp') || '').trim();
+    var mealName = String(q.get('meal_name') || q.get('meal') || q.get('food') || '').trim();
+    var mealKcal = clampNum(q.get('kcal'), 0, 5000);
+    var hasMeal = !!mealName || mealKcal > 0;
+
+    if (!waterMl && !suppStr && !hasMeal) return;
+
+    /* 무엇보다 먼저 쿼리를 지운다 — 새로고침·앱 재실행 시 중복 방지 */
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+
+    var k = todayKey();
+    var d = dayOf(k);
+    if (!d && (waterMl || suppStr)) {
+      d = { g: state.goal, e: [], s: {}, m: [] };
+      state.days[k] = d;
+    }
+
+    var bits = [];
+
+    if (waterMl && d) {
+      var entry = { t: Date.now(), ml: waterMl, em: '💧' };
+      d.e.push(entry);
+      lastAction = { kind: 'add', key: k, entry: entry };
+      bits.push('물 ' + fmtNum(waterMl) + 'ml');
+    }
+
+    if (suppStr && d) {
+      if (!d.s) d.s = {};
+      var done = 0, missed = [];
+      suppStr.split(/[,\s|]+/).forEach(function (tok) {
+        if (!tok) return;
+        if (/^(all|전부|전체)$/i.test(tok)) {
+          state.supps.forEach(function (sp) {
+            if (!d.s[sp.id]) { d.s[sp.id] = Date.now(); done++; }
+          });
+          return;
+        }
+        var sp = findSupp(tok);
+        if (!sp) { missed.push(tok); return; }
+        if (!d.s[sp.id]) { d.s[sp.id] = Date.now(); done++; }
+      });
+      if (done) bits.push('영양제 ' + done + '개');
+      if (missed.length) bits.push('못 찾은 영양제: ' + missed.join(', '));
+    }
+
+    save();
+    renderToday();
+    if (waterMl) showUndo('물 ' + fmtNum(waterMl) + 'ml를 기록했어요');
+    if (selectedKey === k) renderCal();
+
+    if (hasMeal) {
+      var draft = {
+        slot: normSlotParam(q.get('slot')),
+        name: mealName.slice(0, 30),
+        kcal: mealKcal,
+        c: clampNum(q.get('carbs') || q.get('carb'), 0, 1000),
+        p: clampNum(q.get('protein') || q.get('prot'), 0, 1000),
+        f: clampNum(q.get('fat'), 0, 1000)
+      };
+      var auto = q.get('auto');
+      if (auto === '1' || auto === 'true') {
+        addMealNow(draft, k);
+        switchTab('meal');
+        bits.push(slotInfo(draft.slot).name + ' ' + fmtNum(draft.kcal) + 'kcal');
+      } else {
+        switchTab('meal');
+        openMealSheet({
+          draft: draft,
+          banner: '채팅에서 보낸 식단이에요. 내용을 확인하고 ' + slotInfo(draft.slot).name + '에 저장해 주세요.'
+        });
+      }
+    }
+
+    if (bits.length) toast('오늘 기록이 반영됐어요! (' + bits.join(' · ') + ')');
+  }
+
   /* ───────── 시작 ───────── */
   buildQuickButtons();
   renderToday();
   renderCal();
+  renderMeal();
+  renderMealDay();
+  handleUrlParams();
 
   /* 서비스 워커 */
   if ('serviceWorker' in navigator) {

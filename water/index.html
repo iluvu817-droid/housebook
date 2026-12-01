@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
-<title>띠아네 물마시기</title>
-<meta name="apple-mobile-web-app-title" content="물마시기">
-<meta name="application-name" content="물마시기">
-<meta name="description" content="한 번만 톡 누르면 오늘 마신 물이 기록되는 초간단 물 마시기 앱">
+<title>띠아네 물·영양제·식단</title>
+<meta name="apple-mobile-web-app-title" content="물·식단">
+<meta name="application-name" content="물·식단">
+<meta name="description" content="물 한 잔, 영양제 한 알, 오늘 먹은 한 끼까지 — 톡 누르면 기록되는 초간단 생활 기록 앱">
 <meta name="theme-color" content="#EAF8FF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -28,7 +28,7 @@
         </linearGradient></defs>
         <path d="M12 1.6c3.6 4.4 6.4 7.7 6.4 11.2A6.4 6.4 0 1 1 5.6 12.8C5.6 9.3 8.4 6 12 1.6Z" fill="url(#bgGrad)"/>
       </svg>
-      <span class="bname">띠아네 물마시기</span>
+      <span class="bname">띠아네 물·영양제·식단</span>
     </div>
     <div class="hacts">
       <button class="iconbtn bell" id="btnAlarm" aria-label="아이폰 알림 설정법">
@@ -91,6 +91,15 @@
         </div>
       </div>
 
+      <button class="mealmini" id="mealMini" type="button">
+        <span class="mmicon">🍽️</span>
+        <span class="mmbody">
+          <span class="mmttl">오늘의 식단</span>
+          <span class="mmsub" id="mealMiniSub">아직 기록이 없어요</span>
+        </span>
+        <span class="mmkcal" id="mealMiniKcal">0<span> kcal</span></span>
+      </button>
+
       <div class="suppcard" id="suppCard">
         <div class="suphead">
           <h2>💊 오늘의 영양제</h2>
@@ -107,6 +116,43 @@
       <div class="timeline" id="timeline"></div>
 
       <p class="installhint">아이폰 사파리 <b>공유</b> → <b>홈 화면에 추가</b> 하면 앱처럼 써요 🌊</p>
+    </section>
+
+    <!-- ══════════ 식단 ══════════ -->
+    <section class="tab" id="tab-meal">
+
+      <div class="kcalcard">
+        <div class="kcalhead">
+          <div class="kbig">
+            <div class="klabel">오늘 먹은 칼로리</div>
+            <div class="knum"><b id="kcalNow">0</b><span class="kunit">/ <i id="kcalGoalTxt">1,800</i> kcal</span></div>
+          </div>
+          <div class="kleft" id="kcalLeft">1,800 kcal 남았어요</div>
+        </div>
+        <div class="kbar"><div class="kfill" id="kcalFill"></div></div>
+
+        <div class="macros" id="macroBox">
+          <div class="macro">
+            <div class="mtop"><span class="mdot carb"></span>탄수화물<b id="macroCarb">0g</b></div>
+            <div class="mbar"><i id="barCarb" class="carb"></i></div>
+            <div class="mtgt">목표 <span id="tgtCarb">0g</span></div>
+          </div>
+          <div class="macro">
+            <div class="mtop"><span class="mdot prot"></span>단백질<b id="macroProt">0g</b></div>
+            <div class="mbar"><i id="barProt" class="prot"></i></div>
+            <div class="mtgt">목표 <span id="tgtProt">0g</span></div>
+          </div>
+          <div class="macro">
+            <div class="mtop"><span class="mdot fat"></span>지방<b id="macroFat">0g</b></div>
+            <div class="mbar"><i id="barFat" class="fat"></i></div>
+            <div class="mtgt">목표 <span id="tgtFat">0g</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mealday" id="mealDay"></div>
+
+      <p class="installhint">사진을 고르고 <b>✨ AI 칼로리 계산</b>을 누르면 음식 이름과 칼로리를 자동으로 채워요.</p>
     </section>
 
     <!-- ══════════ 달력 ══════════ -->
@@ -155,6 +201,13 @@
         <path d="M12 2.6c3.4 4.2 6 7.3 6 10.6a6 6 0 1 1-12 0C6 9.9 8.6 6.8 12 2.6Z" fill="currentColor"/>
       </svg></span><span>오늘</span>
     </button>
+    <button class="tbtn" data-tab="meal" role="tab" aria-selected="false">
+      <span class="ticon"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6.2 3.2v6.2a2 2 0 0 0 4 0V3.2"/>
+        <path d="M8.2 9.4v11.4"/>
+        <path d="M17.6 3.2c-1.6 1-2.4 2.6-2.4 4.6 0 1.6.8 2.6 2.4 3v10"/>
+      </svg></span><span>식단</span>
+    </button>
     <button class="tbtn" data-tab="cal" role="tab" aria-selected="false">
       <span class="ticon"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
         <rect x="3.4" y="5.4" width="17.2" height="15.2" rx="3.6"/>
@@ -165,7 +218,7 @@
 
 </div>
 
-<!-- ══════════ 목표 설정 ══════════ -->
+<!-- ══════════ 설정 ══════════ -->
 <div class="sheet" id="sheetSet" hidden>
   <div class="backdrop" data-close="sheetSet"></div>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="setTitle">
@@ -205,6 +258,35 @@
       <div class="phint">바꾼 용량은 홈 화면 버튼에 바로 적용되고 이 폰에만 저장돼요.</div>
 
       <div class="pdivider"></div>
+      <div class="flabel">하루 목표 칼로리 (kcal)</div>
+      <div class="timerow">
+        <input class="finput finput-time" id="kcalGoalInput" type="number" inputmode="numeric" min="800" max="4000" step="50" value="1800" aria-label="하루 목표 칼로리">
+        <span class="timehint">kcal</span>
+      </div>
+      <div class="goalchips kcalchips" id="kcalChips">
+        <button data-kcal="1500">1,500</button>
+        <button data-kcal="1800" class="on">1,800</button>
+        <button data-kcal="2000">2,000</button>
+        <button data-kcal="2400">2,400</button>
+      </div>
+
+      <div class="pdivider"></div>
+      <div class="flabel">사진 AI 칼로리 (Gemini API 키)</div>
+      <div class="keyrow">
+        <input class="finput keyinput" id="gemKeyInput" type="password" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza... (비어 있으면 AI 계산 없이 수동 입력)">
+        <button class="keyclear" id="btnGemClear" type="button" aria-label="키 지우기">✕</button>
+      </div>
+      <div class="keyhint">
+        키는 <b>이 폰 브라우저에만</b> 저장되고 어디로도 보내지 않아요. 무료 키는
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a>에서
+        구글 로그인만 하면 바로 만들 수 있어요. (카드 등록 없이 하루 넉넉히 무료)
+      </div>
+      <label class="checkrow" for="autoAi">
+        <input type="checkbox" id="autoAi">
+        <span>사진만 고르면 <b>AI가 바로 분석</b>하게 하기</span>
+      </label>
+
+      <div class="pdivider"></div>
       <button class="dangerbtn" id="btnClearToday">오늘 기록 모두 지우기</button>
     </div>
     <div class="pfoot">
@@ -238,7 +320,7 @@
             <b class="sttl">알림 보기 + URL 열기 추가</b>
             검색창에 <b>알림 보기</b>를 찾아 넣고 내용을 <b>“💧 물 마실 시간이에요!”</b>로 적어요. 그다음 검색에서 <b>URL 열기</b>를 추가하고 아래 주소를 붙여넣어요.
             <div class="urlbox">
-              <code id="appUrl">https://iluvu817-droid.github.io/ddiane-water/</code>
+              <code id="appUrl">https://iluvu817-droid.github.io/housebook/water/</code>
               <button class="copybtn" id="btnCopyUrl">복사</button>
             </div>
           </div>
@@ -287,6 +369,83 @@
     </div>
     <div class="pfoot">
       <button class="primarybtn" id="btnSuppSave">추가하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 식단 추가/편집 ══════════ -->
+<div class="sheet" id="sheetMeal" hidden>
+  <div class="backdrop" data-close="sheetMeal"></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="mealSheetTitle">
+    <div class="phead">
+      <h3 id="mealSheetTitle">🍽️ 식단 추가</h3>
+      <button class="pclose" data-close="sheetMeal" aria-label="닫기">✕</button>
+    </div>
+    <div class="pbody">
+      <div class="urlbanner" id="mealBanner" hidden></div>
+
+      <div class="flabel">끼니</div>
+      <div class="slotchips" id="mealSlotChips"></div>
+
+      <div class="flabel">사진 (선택)</div>
+      <div class="photobox" id="photoBox">
+        <label class="photopick" id="photoPick" for="mealPhoto">
+          <span class="phicon">📷</span>
+          <span class="phtxt"><b>사진 찍기 / 고르기</b><i>AI가 칼로리를 계산해 줘요</i></span>
+        </label>
+        <div class="photoprev" id="photoPrev" hidden>
+          <img id="photoImg" alt="음식 사진 미리보기">
+          <button class="phdel" id="btnPhotoDel" type="button" aria-label="사진 지우기">✕</button>
+        </div>
+      </div>
+      <input class="photofile" id="mealPhoto" type="file" accept="image/*">
+
+      <button class="aibtn" id="btnAiCalc" type="button">
+        <span class="aiico">✨</span><span class="aitxt">AI 칼로리 계산</span>
+      </button>
+      <div class="aihint" id="aiHint"></div>
+      <div class="keyinline" id="aiKeyRow" hidden>
+        <input class="finput keyinput" id="gemKeyInline" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gemini API 키를 붙여넣기">
+        <button class="keyinline-save" id="btnGemInlineSave" type="button">저장</button>
+        <div class="keyinline-link">
+          무료 키: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a>
+        </div>
+      </div>
+
+      <div class="flabel">음식 이름</div>
+      <input class="finput" id="mealName" type="text" maxlength="30" placeholder="예: 김치찌개 한 그릇" autocomplete="off" enterkeyhint="done">
+
+      <div class="flabel">칼로리 · 탄단지</div>
+      <div class="nutrirow">
+        <label class="ncell kcalcell" for="mealKcal">
+          <span class="nlab">칼로리</span>
+          <span class="nin"><input class="finput nnum" id="mealKcal" type="number" inputmode="numeric" min="0" max="5000" step="10" placeholder="0"><i>kcal</i></span>
+        </label>
+        <label class="ncell" for="mealCarb">
+          <span class="nlab">탄수화물</span>
+          <span class="nin"><input class="finput nnum" id="mealCarb" type="number" inputmode="numeric" min="0" max="1000" step="1" placeholder="0"><i>g</i></span>
+        </label>
+        <label class="ncell" for="mealProtein">
+          <span class="nlab">단백질</span>
+          <span class="nin"><input class="finput nnum" id="mealProtein" type="number" inputmode="numeric" min="0" max="1000" step="1" placeholder="0"><i>g</i></span>
+        </label>
+        <label class="ncell" for="mealFat">
+          <span class="nlab">지방</span>
+          <span class="nin"><input class="finput nnum" id="mealFat" type="number" inputmode="numeric" min="0" max="1000" step="1" placeholder="0"><i>g</i></span>
+        </label>
+      </div>
+
+      <button class="voicebtn" id="btnMealVoice" type="button">
+        <span class="vico">🎤</span><span class="vtxt">말로 입력</span>
+      </button>
+      <div class="voicehint" id="voiceHint" hidden></div>
+
+      <div class="pdivider"></div>
+      <button class="dangerbtn" id="btnMealDelete" type="button" hidden>이 기록 삭제</button>
+      <div class="phint">사진은 이 폰에만, 작게 줄여서 저장돼요. AI는 사진을 구글 Gemini로 한 번 보내 추정만 하고 저장하지 않아요.</div>
+    </div>
+    <div class="pfoot">
+      <button class="primarybtn" id="btnMealSave">추가하기</button>
     </div>
   </div>
 </div>

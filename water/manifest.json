@@ -1,7 +1,7 @@
 {
-  "name": "띠아네 물마시기",
-  "short_name": "물마시기",
-  "description": "버튼 한 번만 톡 누르면 오늘 마신 물이 바로 기록되는 초간단 수분 기록 앱",
+  "name": "띠아네 물·영양제·식단",
+  "short_name": "물·식단",
+  "description": "물 한 잔, 영양제 한 알, 사진 한 장으로 칼로리까지 — 톡 누르면 기록되는 초간단 생활 기록 앱",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "/housebook/water/",
@@ -11,10 +11,30 @@
   "orientation": "portrait",
   "background_color": "#EAF8FF",
   "theme_color": "#EAF8FF",
-  "categories": ["health", "lifestyle", "productivity"],
+  "categories": [
+    "health",
+    "lifestyle",
+    "productivity",
+    "food"
+  ],
   "icons": [
-    { "src": "/housebook/water/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/housebook/water/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/housebook/water/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/housebook/water/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/housebook/water/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/housebook/water/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

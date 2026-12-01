@@ -43,9 +43,9 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
   display:flex;align-items:center;justify-content:space-between;
   padding:calc(env(safe-area-inset-top) + 10px) 18px 8px;
 }
-.bmark{display:block;filter:drop-shadow(0 2px 3px rgba(42,167,219,.35));}
-.brand{gap:6px;}
-.bname{font-family:'Jua',sans-serif;font-size:19px;letter-spacing:-.2px;color:#12455C;}
+.bmark{display:block;flex:0 0 auto;filter:drop-shadow(0 2px 3px rgba(42,167,219,.35));}
+.brand{display:flex;align-items:center;gap:6px;min-width:0;}
+.bname{font-family:'Jua',sans-serif;font-size:17px;letter-spacing:-.3px;color:#12455C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .hacts{display:flex;gap:8px;}
 .iconbtn{
   width:38px;height:38px;border-radius:13px;
@@ -298,7 +298,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
 /* ───────── 하단 탭바 ───────── */
 .tabbar{
   flex:0 0 auto;
-  display:grid;grid-template-columns:1fr 1fr;
+  display:grid;grid-template-columns:1fr 1fr 1fr;
   padding:6px 16px calc(6px + env(safe-area-inset-bottom));
   background:linear-gradient(180deg,rgba(247,253,255,0),rgba(247,253,255,.96) 26%);
   border-top:1px solid rgba(214,238,249,.9);
@@ -538,3 +538,252 @@ input[type=range]::-moz-range-thumb{width:25px;height:25px;border:0;border-radiu
   .gauge{height:224px;}
   .pct{font-size:46px;}
 }
+
+/* ═══════════════════════════════════════════
+   식단 (2026-12-01 추가)
+   ═══════════════════════════════════════════ */
+:root{
+  --meal:#EF8A47;
+  --meal-d:#DE7434;
+  --meal-soft:#FFF4EC;
+  --carb:#F0B33E;
+  --prot:#E5836F;
+  --fat:#7FB2DE;
+}
+
+/* 오늘 탭 — 식단 미니 카드 */
+.mealmini{
+  width:100%;margin-top:10px;display:flex;align-items:center;gap:10px;
+  background:#fff;border-radius:20px;padding:12px 14px;text-align:left;
+  box-shadow:0 6px 16px -13px rgba(23,113,150,.6), 0 1px 3px rgba(23,113,150,.05);
+  transition:transform .1s;
+}
+.mealmini:active{transform:scale(.985);}
+.mealmini .mmicon{font-size:20px;flex:0 0 auto;}
+.mealmini .mmbody{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;}
+.mealmini .mmttl{font-size:12.5px;font-weight:800;color:#7C5a3a;color:#8A5F3A;}
+.mealmini .mmsub{font-size:11px;font-weight:700;color:#B79B84;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.mealmini .mmkcal{font-family:'Jua',sans-serif;font-size:15px;color:var(--meal-d);flex:0 0 auto;}
+.mealmini .mmkcal span{font-size:10.5px;color:#BC9A83;margin-left:1px;}
+
+/* 칼로리 카드 */
+.kcalcard{
+  background:#fff;border-radius:26px;padding:15px 15px 14px;
+  box-shadow:0 10px 26px -16px rgba(160,96,40,.4), 0 2px 5px rgba(160,96,40,.05);
+}
+.kcalhead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+.klabel{font-size:11.5px;font-weight:800;color:#B08A6E;letter-spacing:-.2px;}
+.knum{display:flex;align-items:baseline;gap:3px;}
+.knum b{font-family:'Jua',sans-serif;font-size:37px;font-weight:400;color:#6B4526;line-height:1.05;}
+.knum .kunit{font-size:12px;font-weight:700;color:#B79B84;}
+.knum .kunit i{font-style:normal;font-family:'Jua',sans-serif;font-size:13.5px;color:#8A6A50;}
+.kleft{
+  flex:0 0 auto;font-size:11px;font-weight:800;color:var(--meal-d);
+  background:var(--meal-soft);border-radius:999px;padding:6px 10px;margin-top:3px;
+  white-space:nowrap;text-align:center;line-height:1.35;max-width:44%;
+}
+.kleft.over{color:#C4564A;background:#FFF0EE;}
+.kbar{height:11px;border-radius:999px;background:#FBEDE3;margin-top:11px;overflow:hidden;}
+.kfill{
+  height:100%;width:0%;border-radius:999px;
+  background:linear-gradient(90deg,#FFC07A,#EF8A47 62%,#DE7434);
+  transition:width .7s cubic-bezier(.22,.68,.3,1);
+}
+.kcalcard.done .kfill{background:linear-gradient(90deg,#8FDC9C,#4FB86A);}
+.kcalcard.done .kleft{color:#388E51;background:#EBFAEF;}
+
+/* 탄단지 */
+.macros{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:14px;}
+.macro{background:#FCFAF7;border-radius:14px;padding:9px 9px 8px;}
+.mtop{display:flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;color:#9A7F69;}
+.mtop b{margin-left:auto;font-family:'Jua',sans-serif;font-size:12.5px;font-weight:400;color:#5E4630;}
+.mdot{width:6px;height:6px;border-radius:50%;flex:0 0 auto;}
+.mdot.carb{background:var(--carb);}
+.mdot.prot{background:var(--prot);}
+.mdot.fat{background:var(--fat);}
+.mbar{height:5px;border-radius:999px;background:#F0E7DF;margin:6px 0 4px;overflow:hidden;}
+.mbar i{display:block;height:100%;width:0%;border-radius:999px;transition:width .6s ease;}
+.mbar i.carb{background:var(--carb);}
+.mbar i.prot{background:var(--prot);}
+.mbar i.fat{background:var(--fat);}
+.mtgt{font-size:9.5px;font-weight:700;color:#BCA794;}
+.mtgt span{color:#A08C7A;}
+
+/* 끼니 카드 */
+.mealday{display:flex;flex-direction:column;gap:9px;margin-top:11px;}
+.slotcard{
+  background:#fff;border-radius:22px;padding:12px 12px 10px;
+  box-shadow:0 6px 18px -15px rgba(23,113,150,.7), 0 1px 3px rgba(23,113,150,.04);
+}
+.slothead{display:flex;align-items:center;gap:6px;padding:0 2px 8px;}
+.slothead .semoji{font-size:16px;}
+.slothead .sname{font-family:'Jua',sans-serif;font-size:14px;color:#5E4630;}
+.slothead .skcal{
+  margin-left:auto;font-size:11px;font-weight:800;color:var(--meal-d);
+  background:var(--meal-soft);border-radius:999px;padding:3px 8px;
+}
+.slothead .skcal.zero{color:#C0AB99;background:#F8F4F0;}
+.slotempty{padding:9px 4px 10px;font-size:11.5px;font-weight:700;color:#BCA794;text-align:center;}
+.slotadd{
+  width:100%;margin-top:2px;padding:9px;border-radius:13px;
+  border:1.5px dashed #F3D9C5;color:#C08A5E;font-size:12px;font-weight:800;background:#FFFCF9;
+}
+.slotadd:active{background:#FFF4EC;}
+
+.mitem{
+  display:flex;align-items:center;gap:9px;width:100%;text-align:left;
+  background:#FDFBF9;border:1px solid #F5EDE6;border-radius:15px;padding:8px 9px;
+  margin-bottom:6px;
+}
+.mitem:active{background:#FBF4EE;}
+.mitem .mthumb{
+  flex:0 0 auto;width:46px;height:46px;border-radius:12px;overflow:hidden;
+  background:#F7EDE4;display:flex;align-items:center;justify-content:center;font-size:19px;
+}
+.mitem .mthumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.mitem .mmid{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.mitem .mname{
+  font-size:13px;font-weight:800;color:#5A4130;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.mitem .mmac{font-size:10.5px;font-weight:700;color:#B39883;}
+.mitem .mkcal{flex:0 0 auto;font-family:'Jua',sans-serif;font-size:14px;color:#7A5232;}
+.mitem .mkcal span{font-size:9.5px;color:#BCA794;margin-left:1px;}
+
+/* ═══ 식단 추가 시트 ═══ */
+.urlbanner{
+  background:#EFF9FE;border:1px solid #D6EEFA;border-radius:13px;
+  padding:9px 11px;font-size:11.5px;font-weight:700;color:#2A7B9B;line-height:1.5;margin:2px 0 4px;
+}
+.urlbanner[hidden]{display:none;}
+.slotchips{display:flex;gap:6px;}
+.slotchips button{
+  flex:1;padding:10px 4px;border-radius:13px;background:#F8F4F0;
+  font-size:12px;font-weight:800;color:#9A7F69;letter-spacing:-.2px;
+}
+.slotchips button.on{background:linear-gradient(180deg,#FFA95F,#EC8340);color:#fff;box-shadow:0 4px 10px -6px rgba(222,116,52,.9);}
+
+.photobox{margin-top:2px;}
+.photopick{
+  display:flex;align-items:center;gap:10px;
+  border:1.6px dashed #F3D9C5;border-radius:16px;background:#FFFCF9;
+  padding:13px 13px;cursor:pointer;
+}
+.photopick .phicon{font-size:21px;}
+.photopick .phtxt{display:flex;flex-direction:column;gap:2px;}
+.photopick .phtxt b{font-size:12.5px;font-weight:800;color:#A9754C;}
+.photopick .phtxt i{font-style:normal;font-size:10.5px;font-weight:700;color:#C4A791;}
+.photobox.has .photopick{display:none;}
+.photoprev{position:relative;border-radius:16px;overflow:hidden;background:#F7EDE4;}
+.photoprev[hidden]{display:none;}
+.photoprev img{display:block;width:100%;max-height:200px;object-fit:cover;}
+.phdel{
+  position:absolute;top:7px;right:7px;width:27px;height:27px;border-radius:50%;
+  background:rgba(20,40,50,.6);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+}
+.photofile{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);}
+
+.aibtn{
+  width:100%;margin-top:9px;display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:13px;border-radius:15px;
+  background:linear-gradient(135deg,#FFB067,#EF8A47 55%,#DE7434);
+  color:#fff;font-size:13.5px;font-weight:800;letter-spacing:-.2px;
+  box-shadow:0 7px 16px -9px rgba(222,116,52,.9);
+}
+.aibtn:active{transform:scale(.988);}
+.aibtn:disabled{opacity:.72;box-shadow:none;}
+.aibtn .aiico{font-size:15px;}
+.aibtn.busy .aiico{animation:spin 1.1s linear infinite;display:inline-block;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.aihint{font-size:11px;font-weight:700;color:#B08A6E;line-height:1.55;margin-top:7px;}
+.aihint:empty{display:none;}
+.aihint.err{color:#C4564A;}
+.aihint.ok{color:#4C9A6A;}
+
+.keyinline{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.keyinline[hidden]{display:none;}
+.keyinline .keyinput{flex:1 1 150px;min-width:0;font-size:12px;padding:10px 11px;}
+.keyinline-save{
+  flex:0 0 auto;padding:10px 13px;border-radius:12px;background:#1E97C9;color:#fff;
+  font-size:12px;font-weight:800;
+}
+.keyinline-link{flex:1 1 100%;font-size:10.5px;font-weight:700;color:#A6C3D0;}
+.keyinline-link a{color:#3B93B8;}
+
+.nutrirow{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.ncell{
+  display:flex;align-items:center;gap:6px;background:#FAF7F4;border-radius:13px;padding:8px 10px;
+  border:1.5px solid #F3EAE2;
+}
+.ncell.kcalcell{grid-column:1 / -1;background:#FFF7F1;border-color:#F7E2CE;}
+.ncell .nlab{font-size:11px;font-weight:800;color:#9A7F69;flex:0 0 auto;}
+.ncell .nin{margin-left:auto;display:flex;align-items:center;gap:3px;}
+.ncell .nnum{
+  width:76px;padding:6px 8px;text-align:right;background:#fff;border-radius:9px;
+  font-family:'Jua',sans-serif;font-size:14px;color:#5A4130;border:1px solid #F0E4D8;
+  -moz-appearance:textfield;
+}
+.ncell.kcalcell .nnum{width:96px;font-size:16px;color:#B0592A;}
+.ncell .nnum::-webkit-outer-spin-button,.ncell .nnum::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+.ncell .nin i{font-style:normal;font-size:10px;font-weight:800;color:#B79B84;}
+
+.voicebtn{
+  width:100%;margin-top:9px;display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:12px;border-radius:15px;background:#F2F9FD;border:1.5px solid #DCEFF8;
+  color:#3C90B0;font-size:13px;font-weight:800;
+}
+.voicebtn:active{background:#E7F4FC;}
+.voicebtn.rec{background:#FFF0EE;border-color:#F7C9C2;color:#C4564A;animation:pulse 1.2s ease-in-out infinite;}
+@keyframes pulse{50%{opacity:.6;}}
+.voicehint{font-size:11px;font-weight:700;color:#8FB2C2;margin-top:6px;line-height:1.5;}
+.voicehint[hidden]{display:none;}
+
+/* 설정 — 칼로리·키 */
+.kcalchips{margin-top:8px;}
+.kcalchips button.on{background:linear-gradient(180deg,#FFA95F,#EC8340);color:#fff;box-shadow:0 4px 10px -6px rgba(222,116,52,.9);}
+.keyrow{display:flex;align-items:center;gap:6px;}
+.keyinput{flex:1 1 auto;min-width:0;font-size:12.5px;letter-spacing:.4px;}
+.keyclear{
+  flex:0 0 auto;width:34px;height:34px;border-radius:11px;background:#F4FAFD;color:#A9C7D4;font-size:12px;
+  display:flex;align-items:center;justify-content:center;
+}
+.keyhint{font-size:10.8px;line-height:1.65;color:#9ABAC9;margin-top:7px;}
+.keyhint b{color:#5C97B0;}
+.keyhint a{color:#3B93B8;font-weight:700;word-break:break-all;}
+.checkrow{
+  display:flex;align-items:center;gap:8px;margin-top:11px;
+  background:#F7FCFE;border:1.5px solid #E7F4FB;border-radius:14px;padding:11px 12px;
+  font-size:11.5px;font-weight:700;color:#5B8497;line-height:1.45;cursor:pointer;
+}
+.checkrow input{width:17px;height:17px;accent-color:#1E97C9;flex:0 0 auto;margin:0;}
+.checkrow b{color:#1B6F92;}
+
+/* 달력 셀 점 두 개 */
+.cell .celldots{
+  position:absolute;bottom:3px;left:0;right:0;
+  display:flex;align-items:center;justify-content:center;gap:3px;
+}
+.cell .celldots i{width:4px;height:4px;border-radius:50%;display:block;}
+.cell .celldots .supdot{position:static;transform:none;background:#F0A226;}
+.cell .celldots .mealdot{background:#5CB87A;}
+.cell.l3 .celldots .supdot{background:#FFD37A;}
+.cell.l3 .celldots .mealdot{background:#B9EDC6;}
+
+/* 달력 상세 — 그날 식단 */
+.daymeal{
+  margin-top:8px;background:#fff;border-radius:18px;padding:12px 13px;
+  box-shadow:0 6px 16px -14px rgba(23,113,150,.7);
+}
+.daymealhead{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:8px;}
+.daymealhead span{font-family:'Jua',sans-serif;font-size:14.5px;color:#17506A;}
+.daymealhead b{font-size:11.5px;font-weight:800;color:var(--meal-d);background:var(--meal-soft);border-radius:999px;padding:3px 8px;}
+.daymealhead b i{font-style:normal;color:#C09A80;font-weight:700;}
+.daymacro{display:flex;gap:5px;margin-bottom:8px;}
+.daymacro span{
+  font-size:10.5px;font-weight:800;color:#A08C7A;background:#FAF6F2;border-radius:8px;padding:4px 7px;
+}
+.dslot{display:flex;gap:6px;padding:4px 0;align-items:baseline;}
+.dslot .dsl{flex:0 0 auto;font-size:11px;font-weight:800;color:#C08A5E;width:42px;}
+.dslot .dsi{flex:1 1 auto;font-size:11.5px;font-weight:700;color:#7A5232;line-height:1.5;word-break:keep-all;}
+.daymealempty{font-size:11.5px;font-weight:700;color:#BCA794;text-align:center;padding:6px 0;}
