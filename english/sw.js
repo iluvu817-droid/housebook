@@ -4,14 +4,14 @@
    - activate 때도 ddiane-english-* 캐시만 정리한다
    - html · css · js 는 네트워크 우선(오프라인이면 캐시로 폴백)
    - audio · icon 은 캐시 우선(내용이 바뀌지 않는 파일) */
-var CACHE = 'ddiane-english-v2';
+var CACHE = 'ddiane-english-v3';
 var PREFIX = 'ddiane-english-';
 var ASSETS = [
   './',
   './index.html',
-  './styles.css?v=2',
-  './app.js?v=2',
-  './data.js?v=2',
+  './styles.css?v=3',
+  './app.js?v=3',
+  './data.js?v=3',
   './manifest.json',
   './fonts/Fredoka.woff2',
   './icon-192.png',

@@ -122,18 +122,15 @@ ART.hungry = () =>
   '<path d="M148 126 q10 -8 18 2" stroke="' + INK + '" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="5 5"/>';
 
 ART.full = () =>
-  face(100, 76, 37) +
-  '<path d="M84 70 q8 -8 16 0" stroke="' + INK + '" stroke-width="4.4" fill="none" stroke-linecap="round"/>' +
-  '<path d="M100 70 q8 -8 16 0" stroke="' + INK + '" stroke-width="4.4" fill="none" stroke-linecap="round"/>' +
-  '<path d="M88 88 q12 11 24 0" stroke="' + INK + '" stroke-width="4.4" fill="none" stroke-linecap="round"/>' +
-  '<path d="M126 80 q6 -6 10 -2 M126 90 q8 -4 12 2" stroke="#7FC8E8" stroke-width="3.4" fill="none" stroke-linecap="round"/>' +
-  '<path d="M54 158 q-6 -42 46 -42 q52 0 46 42 q-4 22 -46 22 q-42 0 -46 -22 Z" fill="#8ED1F5" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
-  '<path d="M56 136 q-18 4 -16 20" stroke="' + INK + '" stroke-width="12" stroke-linecap="round" fill="none"/>' +
-  '<path d="M56 136 q-18 4 -16 20" stroke="#FFE0BE" stroke-width="7" stroke-linecap="round" fill="none"/>' +
-  '<circle cx="100" cy="160" r="4" fill="#6FB6DE"/>' +
-  '<path d="M136 148 q16 -8 20 2 q4 10 -12 14 q-10 2 -14 -6" fill="#FFE0BE" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
-  '<path d="M162 132 q8 -6 12 0 M164 144 q8 -6 12 0" stroke="' + INK + '" stroke-width="3.6" fill="none" stroke-linecap="round"/>' +
-  heart(44, 72, 9, '#F9A8C0') + sparkle(150, 62, 7, '#FFD24D');
+  '<path d="M34 140 h132 c0 26 -30 42 -66 42 c-36 0 -66 -16 -66 -42 Z" fill="#FFFFFF" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
+  '<path d="M44 140 q56 -32 112 0 Z" fill="#FFB25C" stroke="' + INK + '" stroke-width="4.4" stroke-linejoin="round"/>' +
+  '<path d="M40 140 q60 -12 120 0" stroke="' + INK + '" stroke-width="4" fill="none"/>' +
+  '<circle cx="76" cy="126" r="6" fill="#F2645A"/><circle cx="104" cy="118" r="5" fill="#7ED08A"/>' +
+  '<circle cx="126" cy="127" r="5.5" fill="#F2645A"/>' +
+  '<path d="M84 106 q10 -14 0 -26 M100 100 q10 -14 0 -26 M116 106 q10 -14 0 -26" stroke="#FF8A3D" stroke-width="4.4" fill="none" stroke-linecap="round"/>' +
+  '<path d="M152 96 l16 30" stroke="#A8B4BE" stroke-width="7" stroke-linecap="round"/>' +
+  '<ellipse cx="170" cy="92" rx="10" ry="13" fill="#C6D0D8" stroke="' + INK + '" stroke-width="3.6" transform="rotate(24 170 92)"/>' +
+  heart(156, 60, 9, '#F9A8C0') + sparkle(46, 60, 8, '#FFD24D');
 
 ART.drink = () =>
   '<path d="M116 36 L104 112" stroke="#F2645A" stroke-width="10" stroke-linecap="round"/>' +

@@ -316,7 +316,7 @@
       '<button class="play-all" data-playall="1">🔁 Play all 5</button>' +
       list.map(function (c, i) {
         var isDone = done.indexOf(c.id) >= 0;
-        return '<button class="day-card' + (isDone ? ' done' : '') + '" data-day="' + c.id + '" style="animation-delay:' + (i * 40) + 'ms">' +
+        return '<button class="day-card' + (isDone ? ' done' : '') + '" data-day="' + c.id + '" aria-label="' + c.w + ' — ' + c.line + '" style="animation-delay:' + (i * 40) + 'ms">' +
           '<span class="day-art">' + c.svg + '</span>' +
           '<span class="day-txt"><span class="day-word">' + c.w + '</span><span class="day-line">' + c.line + '</span></span>' +
           '<span class="day-play">' + (isDone ? '✓' : '▶') + '</span>' +
