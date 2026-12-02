@@ -272,8 +272,8 @@ ART.happy = () =>
 
 ART.sad = () =>
   face(100, 98, 50) +
-  '<path d="M72 66 l20 10" stroke="' + INK + '" stroke-width="4.6" stroke-linecap="round"/>' +
-  '<path d="M128 66 l-20 10" stroke="' + INK + '" stroke-width="4.6" stroke-linecap="round"/>' +
+  '<path d="M70 78 l22 -12" stroke="' + INK + '" stroke-width="4.6" stroke-linecap="round"/>' +
+  '<path d="M130 78 l-22 -12" stroke="' + INK + '" stroke-width="4.6" stroke-linecap="round"/>' +
   '<circle cx="80" cy="92" r="5.5" fill="' + INK + '"/><circle cx="120" cy="92" r="5.5" fill="' + INK + '"/>' +
   '<path d="M80 130 q20 -18 40 0" stroke="' + INK + '" stroke-width="5" fill="none" stroke-linecap="round"/>' +
   drop(136, 108, 11, '#6FCBF0') +
@@ -429,14 +429,14 @@ ART.up = () =>
   sparkle(40, 48, 7, '#FFD24D');
 
 ART.down = () =>
-  '<ellipse cx="84" cy="76" rx="28" ry="30" fill="#5FC3EC" stroke="' + INK + '" stroke-width="5"/>' +
-  '<path d="M76 62 q8 -8 16 -4" stroke="#BFEFFF" stroke-width="6" fill="none" stroke-linecap="round"/>' +
-  '<path d="M64 108 q-8 8 -4 14 M104 108 q8 8 4 14" stroke="#7FC8E8" stroke-width="4" fill="none" stroke-linecap="round"/>' +
-  '<circle cx="84" cy="150" r="20" fill="#5FC3EC" stroke="' + INK + '" stroke-width="5"/>' +
-  '<path d="M62 136 q-8 8 -6 16 M106 136 q8 8 6 16" stroke="#7FC8E8" stroke-width="4" fill="none" stroke-linecap="round"/>' +
-  '<path d="M156 40 v96" stroke="' + INK + '" stroke-width="8" stroke-linecap="round"/>' +
+  '<circle cx="86" cy="86" r="30" fill="#5FC3EC" stroke="' + INK + '" stroke-width="5"/>' +
+  '<path d="M76 70 q10 -8 18 -3" stroke="#BFEFFF" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+  '<path d="M64 58 q-8 8 -6 16 M104 54 q8 8 6 16 M58 108 q-10 8 -8 18" stroke="#7FC8E8" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+  '<path d="M86 124 v14 M86 124 v14" stroke="#7FC8E8" stroke-width="4" stroke-dasharray="4 6" stroke-linecap="round"/>' +
+  '<ellipse cx="86" cy="168" rx="30" ry="7" fill="#B9E4F7" opacity=".8"/>' +
+  '<path d="M156 36 v100" stroke="' + INK + '" stroke-width="8" stroke-linecap="round"/>' +
   '<path d="M156 148 l-12 -18 M156 148 l12 -18" stroke="' + INK + '" stroke-width="8" fill="none" stroke-linecap="round"/>' +
-  '<path d="M30 168 h140" stroke="#3FA35C" stroke-width="5" stroke-linecap="round"/>';
+  '<path d="M28 172 h140" stroke="#3FA35C" stroke-width="5" stroke-linecap="round"/>';
 
 ART.here = () =>
   '<circle cx="100" cy="126" r="30" fill="none" stroke="' + INK + '" stroke-width="5" stroke-dasharray="9 9"/>' +
@@ -618,34 +618,45 @@ ART.run = () =>
   '<ellipse cx="42" cy="168" rx="14" ry="6" fill="#D8D3CA" opacity=".8"/>';
 
 ART.fly = () =>
-  '<path d="M100 108 q-46 -44 -68 -18 q-8 26 22 40 q26 12 46 -6 Z" fill="#8ED1F5" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
-  '<path d="M100 108 q46 -44 68 -18 q8 26 -22 40 q-26 12 -46 -6 Z" fill="#8ED1F5" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
-  '<ellipse cx="100" cy="114" rx="20" ry="26" fill="#5FC3EC" stroke="' + INK + '" stroke-width="5"/>' +
-  '<circle cx="100" cy="84" r="16" fill="#5FC3EC" stroke="' + INK + '" stroke-width="4.6"/>' +
-  '<path d="M114 84 l16 5 l-16 6 Z" fill="#FFA24D" stroke="' + INK + '" stroke-width="3.2" stroke-linejoin="round"/>' +
-  '<circle cx="104" cy="80" r="3.4" fill="' + INK + '"/>' +
-  '<path d="M86 138 q14 8 28 0" stroke="' + INK + '" stroke-width="4" fill="none" stroke-linecap="round"/>' +
-  '<path d="M34 52 q14 -10 26 0" stroke="#7FC8E8" stroke-width="4" fill="none" stroke-linecap="round"/>' +
-  '<path d="M140 44 q14 -10 26 0" stroke="#7FC8E8" stroke-width="4" fill="none" stroke-linecap="round"/>';
+  '<path d="M94 106 C70 96 40 72 22 42 C52 44 80 62 96 84 Z" fill="#8ED1F5" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
+  '<path d="M106 104 C132 92 160 66 176 36 C148 40 122 58 104 82 Z" fill="#8ED1F5" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
+  '<path d="M40 56 l-10 -6 M150 52 l10 -8" stroke="' + INK + '" stroke-width="3" opacity=".4" stroke-linecap="round"/>' +
+  '<ellipse cx="100" cy="112" rx="19" ry="27" fill="#5FC3EC" stroke="' + INK + '" stroke-width="5"/>' +
+  '<circle cx="100" cy="82" r="16" fill="#5FC3EC" stroke="' + INK + '" stroke-width="4.6"/>' +
+  '<path d="M114 82 l16 5 l-16 6 Z" fill="#FFA24D" stroke="' + INK + '" stroke-width="3.2" stroke-linejoin="round"/>' +
+  '<circle cx="104" cy="78" r="3.4" fill="' + INK + '"/>' +
+  '<path d="M88 138 l12 13 l12 -13" stroke="' + INK + '" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+  '<path d="M28 128 q14 -8 24 0" stroke="#7FC8E8" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+  '<path d="M150 146 q14 -8 24 0" stroke="#7FC8E8" stroke-width="4" fill="none" stroke-linecap="round"/>';
 
 ART.peekaboo = () =>
-  face(100, 96, 50) +
-  '<circle cx="84" cy="88" r="5.6" fill="' + INK + '"/>' +
-  '<circle cx="116" cy="88" r="5.6" fill="' + INK + '"/>' +
-  '<path d="M84 108 q16 14 32 0" stroke="' + INK + '" stroke-width="4.6" fill="none" stroke-linecap="round"/>' +
-  '<g transform="rotate(-12 62 92)"><rect x="34" y="66" width="52" height="50" rx="18" fill="#FFE0BE" stroke="' + INK + '" stroke-width="4.6"/></g>' +
-  '<g transform="rotate(12 138 92)"><rect x="114" y="66" width="52" height="50" rx="18" fill="#FFD3AE" stroke="' + INK + '" stroke-width="4.6"/></g>' +
-  '<path d="M96 148 q4 6 4 12" stroke="' + INK + '" stroke-width="0"/>' +
-  sparkle(158, 56, 8, '#FFD24D') + sparkle(44, 48, 7, '#FFD24D');
+  face(96, 94, 46) +
+  '<ellipse cx="120" cy="84" rx="15" ry="17" fill="#FFFFFF" stroke="' + INK + '" stroke-width="4"/>' +
+  '<circle cx="123" cy="86" r="7.5" fill="' + INK + '"/>' +
+  '<circle cx="126" cy="82" r="2.6" fill="#FFFFFF"/>' +
+  '<path d="M84 116 q14 16 30 2" stroke="' + INK + '" stroke-width="4.6" fill="none" stroke-linecap="round"/>' +
+  '<g transform="rotate(-16 56 92)">' +
+    '<rect x="22" y="58" width="66" height="70" rx="22" fill="#FFE0BE" stroke="' + INK + '" stroke-width="4.6"/>' +
+    '<path d="M34 74 v34 M50 70 v42 M66 76 v32" stroke="' + INK + '" stroke-width="3" opacity=".35" stroke-linecap="round"/>' +
+  '</g>' +
+  '<g transform="rotate(20 148 132)">' +
+    '<rect x="122" y="112" width="48" height="52" rx="18" fill="#FFD3AE" stroke="' + INK + '" stroke-width="4.4"/>' +
+    '<path d="M132 126 v26 M146 124 v28" stroke="' + INK + '" stroke-width="3" opacity=".35" stroke-linecap="round"/>' +
+  '</g>' +
+  sparkle(60, 44, 8, '#FFD24D') + sparkle(166, 74, 7, '#FFD24D');
 
 ART.goodjob = () =>
-  '<path d="M74 118 l-22 44 l18 -4 l10 16 l18 -34 Z" fill="#5FC3EC" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
-  '<path d="M126 118 l22 44 l-18 -4 l-10 16 l-18 -34 Z" fill="#F2645A" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
-  '<circle cx="100" cy="96" r="42" fill="#FFD24D" stroke="' + INK + '" stroke-width="5"/>' +
-  '<path d="M100 66 L109 90 L135 91 L114 108 L122 134 L100 118 L78 134 L86 108 L65 91 L91 90 Z" fill="#FFF3DC" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>' +
-  hand(160, 96, 0.95, -96) +
-  '<path d="M100 32 q0 -10 8 -10" stroke="#FF8A3D" stroke-width="0"/>' +
-  sparkle(38, 44, 7, '#F2645A') + sparkle(160, 34, 6, '#5FC3EC') + sparkle(42, 148, 6, '#7ED08A');
+  '<path d="M74 112 l-22 46 l18 -4 l10 16 l18 -34 Z" fill="#5FC3EC" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
+  '<path d="M120 112 l22 46 l-18 -4 l-10 16 l-18 -34 Z" fill="#F2645A" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
+  '<circle cx="92" cy="92" r="40" fill="#FFD24D" stroke="' + INK + '" stroke-width="5"/>' +
+  '<path d="M92 64 L100 86 L124 87 L105 103 L112 126 L92 112 L72 126 L79 103 L60 87 L84 86 Z" fill="#FFF3DC" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>' +
+  '<g transform="translate(158 122)">' +
+    '<rect x="-19" y="-24" width="38" height="48" rx="14" fill="#FFE0BE" stroke="' + INK + '" stroke-width="4"/>' +
+    '<rect x="-15" y="-62" width="19" height="42" rx="9.5" fill="#FFE0BE" stroke="' + INK + '" stroke-width="4"/>' +
+    '<path d="M-13 -14 h26 M-13 -1 h26" stroke="' + INK + '" stroke-width="3" opacity=".35" stroke-linecap="round"/>' +
+  '</g>' +
+  '<path d="M186 62 q8 -8 14 -2" stroke="#3FA35C" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+  sparkle(36, 46, 7, '#F2645A') + sparkle(66, 40, 6, '#5FC3EC') + sparkle(34, 146, 6, '#7ED08A') + sparkle(140, 60, 5, '#FFD24D');
 
 /* ---------------------------------------------------------------- cards */
 const CATS = [

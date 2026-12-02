@@ -439,16 +439,18 @@
     if (!state.muted && lastPlayed) play(lastPlayed);
   });
 
-  /* ---------------------------------------------------------- debug sheet */
-  if (/[?&]sheet=1/.test(location.search)) {
-    $('#view').innerHTML = '<div class="sheetgrid">' + CARDS.map(function (c) {
-      return '<div class="cell">' + c.svg + '<b>' + c.w + '</b></div>';
-    }).join('') + '</div>';
-    $('#view').style.paddingBottom = '30px';
-    return;
-  }
-
   /* ---------------------------------------------------------- self test */
+  window.__probe = function () {
+    return {
+      sheetId: state.sheetId,
+      view: state.view,
+      speed: state.speed,
+      auto: state.auto,
+      playing: Object.keys(pool).filter(function (k) { return !pool[k].paused; })
+        .map(function (k) { return k + ' @' + pool[k].currentTime.toFixed(2); })
+    };
+  };
+
   window.__selftest = function () {
     return new Promise(function (resolve) {
       var out = { cards: CARDS.length, cats: {}, svgCount: 0, korean: 0, errors: (window.__errs || []).slice(), audio: { ok: 0, bad: [], total: 0 }, sw: null, quiz: {}, daily: {} };
@@ -502,7 +504,19 @@
     });
   };
 
+  /* ---------------------------------------------------------- debug sheet */
+  if (/[?&]sheet=1/.test(location.search)) {
+    $('#view').innerHTML = '<div class="sheetgrid">' + CARDS.map(function (c) {
+      return '<div class="cell">' + c.svg + '<b>' + c.w + '</b></div>';
+    }).join('') + '</div>';
+    $('#view').style.paddingBottom = '30px';
+    return;
+  }
+
   /* ---------------------------------------------------------- boot */
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
   paintMute();
   render();
 })();
