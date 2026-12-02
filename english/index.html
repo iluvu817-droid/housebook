@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>Bobo English</title>
+<meta name="description" content="Picture-and-sound English cards for little ones. One look, one sound, one word at a time.">
+<meta name="theme-color" content="#FFF9F0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bobo English">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css?v=1">
+<script>
+  window.__errs = [];
+  addEventListener('error', function (e) {
+    window.__errs.push((e.target && e.target.tagName ? 'res:' + e.target.tagName + ' ' + (e.target.src || '') : 'err:' + (e.message || e.type)));
+  }, true);
+  addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection:' + String(e.reason)); });
+</script>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">🐣</span>
+      <span class="brand-txt">Bobo <b>English</b></span>
+    </div>
+    <button id="muteBtn" class="icon-btn" aria-label="Sound on or off">🔊</button>
+  </header>
+
+  <main id="view" class="view"></main>
+
+  <nav class="tabs" aria-label="Modes">
+    <button class="tab is-on" data-view="cards"><span class="ti">🃏</span><span>Cards</span></button>
+    <button class="tab" data-view="quiz"><span class="ti">👂</span><span>Quiz</span></button>
+    <button class="tab" data-view="daily"><span class="ti">🌅</span><span>Daily 5</span></button>
+  </nav>
+</div>
+
+<div id="sheet" class="sheet" hidden aria-hidden="true">
+  <div class="sheet-bg" data-close="1"></div>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-label="Word card"></div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="data.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

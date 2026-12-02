@@ -1,0 +1,35 @@
+{
+  "name": "Bobo English",
+  "short_name": "Bobo English",
+  "description": "Picture-and-sound English cards for little ones — one picture, one sound, one word at a time. No translation, just the sense of it.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/housebook/english/",
+  "scope": "/housebook/english/",
+  "id": "/housebook/english/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF9F0",
+  "theme_color": "#FFF9F0",
+  "categories": ["education", "kids"],
+  "icons": [
+    {
+      "src": "/housebook/english/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/housebook/english/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/housebook/english/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
