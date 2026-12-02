@@ -122,15 +122,13 @@ ART.hungry = () =>
   '<path d="M148 126 q10 -8 18 2" stroke="' + INK + '" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="5 5"/>';
 
 ART.full = () =>
-  '<path d="M34 140 h132 c0 26 -30 42 -66 42 c-36 0 -66 -16 -66 -42 Z" fill="#FFFFFF" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
-  '<path d="M44 140 q56 -32 112 0 Z" fill="#FFB25C" stroke="' + INK + '" stroke-width="4.4" stroke-linejoin="round"/>' +
-  '<path d="M40 140 q60 -12 120 0" stroke="' + INK + '" stroke-width="4" fill="none"/>' +
-  '<circle cx="76" cy="126" r="6" fill="#F2645A"/><circle cx="104" cy="118" r="5" fill="#7ED08A"/>' +
-  '<circle cx="126" cy="127" r="5.5" fill="#F2645A"/>' +
-  '<path d="M84 106 q10 -14 0 -26 M100 100 q10 -14 0 -26 M116 106 q10 -14 0 -26" stroke="#FF8A3D" stroke-width="4.4" fill="none" stroke-linecap="round"/>' +
-  '<path d="M152 96 l16 30" stroke="#A8B4BE" stroke-width="7" stroke-linecap="round"/>' +
-  '<ellipse cx="170" cy="92" rx="10" ry="13" fill="#C6D0D8" stroke="' + INK + '" stroke-width="3.6" transform="rotate(24 170 92)"/>' +
-  heart(156, 60, 9, '#F9A8C0') + sparkle(46, 60, 8, '#FFD24D');
+  '<path d="M84 92 q10 -14 0 -26 M100 86 q10 -14 0 -26 M116 92 q10 -14 0 -26" stroke="#FF8A3D" stroke-width="4.4" fill="none" stroke-linecap="round"/>' +
+  '<path d="M46 138 q0 -36 54 -36 q54 0 54 36 Z" fill="#FFB25C" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
+  '<circle cx="72" cy="122" r="6" fill="#F2645A"/><circle cx="100" cy="114" r="5" fill="#7ED08A"/>' +
+  '<circle cx="126" cy="123" r="5.5" fill="#F2645A"/>' +
+  '<path d="M34 138 h132 c0 26 -30 42 -66 42 c-36 0 -66 -16 -66 -42 Z" fill="#FFFFFF" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
+  '<path d="M42 138 q58 12 116 0" stroke="' + INK + '" stroke-width="3.6" fill="none"/>' +
+  heart(156, 64, 9, '#F9A8C0') + sparkle(44, 62, 8, '#FFD24D');
 
 ART.drink = () =>
   '<path d="M116 36 L104 112" stroke="#F2645A" stroke-width="10" stroke-linecap="round"/>' +
@@ -204,13 +202,11 @@ ART.small = () =>
   sparkle(48, 52, 8, '#5FC3EC') + sparkle(160, 74, 6, '#FFD24D');
 
 ART.soft = () =>
-  '<path d="M46 84 q-8 24 0 46 q26 10 54 10 q28 0 54 -10 q8 -22 0 -46 q-26 -10 -54 -10 q-28 0 -54 10 Z" fill="#F9C9DA" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
-  '<ellipse cx="100" cy="108" rx="28" ry="11" fill="#F2A9C2"/>' +
-  '<path d="M100 70 v-16 M84 74 l-7 -14 M116 74 l7 -14" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/>' +
-  '<path d="M100 46 l-7 8 h14 Z" fill="' + INK + '"/>' +
-  '<path d="M100 80 l-8 9 h16 Z" fill="' + INK + '"/>' +
-  '<path d="M132 58 q18 -20 32 -10 q-8 18 -28 22 q-8 2 -4 -12 Z" fill="#FFFFFF" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
-  heart(52, 66, 9, '#F07A8A') + sparkle(152, 122, 7, '#FFD24D');
+  '<path d="M44 86 q-8 0 -8 10 v26 q0 10 8 10 h112 q8 0 8 -10 v-26 q0 -10 -8 -10 Z" fill="#F9C9DA" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
+  '<ellipse cx="100" cy="108" rx="27" ry="9" fill="#F2A9C2"/>' +
+  hand(100, 72, 0.92, 180) +
+  '<path d="M52 96 q-9 9 0 18 M148 96 q9 9 0 18" stroke="' + INK + '" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+  heart(44, 56, 9, '#F07A8A') + sparkle(158, 132, 8, '#FFD24D');
 
 ART.hard = () =>
   '<path d="M50 150 l14 -42 l28 -16 l30 12 l16 36 l-6 20 h-76 Z" fill="#B9B3A8" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
@@ -239,14 +235,12 @@ ART.dry = () =>
   sparkle(40, 54, 7, '#FFD24D');
 
 ART.clean = () =>
-  '<circle cx="96" cy="112" r="52" fill="#FFFFFF" stroke="' + INK + '" stroke-width="5"/>' +
-  '<circle cx="96" cy="112" r="37" fill="#F4FAFF" stroke="#CFE8F7" stroke-width="4"/>' +
-  '<path d="M70 96 q22 -14 44 -2" stroke="#FFFFFF" stroke-width="6" fill="none" stroke-linecap="round"/>' +
-  '<circle cx="152" cy="66" r="13" fill="#DFF3FD" stroke="' + INK + '" stroke-width="3.4"/>' +
-  '<circle cx="136" cy="46" r="8" fill="#EAF8FF" stroke="' + INK + '" stroke-width="3"/>' +
-  '<circle cx="164" cy="92" r="7" fill="#EAF8FF" stroke="' + INK + '" stroke-width="3"/>' +
-  '<path d="M146 58 q4 -4 8 -2" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round"/>' +
-  sparkle(46, 62, 9, '#FFD24D') + sparkle(120, 160, 7, '#FFD24D');
+  '<path d="M32 170 h136" stroke="' + INK + '" stroke-width="5" stroke-linecap="round"/>' +
+  '<rect x="52" y="120" width="44" height="44" rx="8" fill="#FFD24D" stroke="' + INK + '" stroke-width="4.5"/>' +
+  '<rect x="102" y="120" width="44" height="44" rx="8" fill="#7ED08A" stroke="' + INK + '" stroke-width="4.5"/>' +
+  '<rect x="78" y="78" width="44" height="40" rx="8" fill="#F9A8C0" stroke="' + INK + '" stroke-width="4.5"/>' +
+  '<path d="M62 134 q8 -6 16 -2 M112 134 q8 -6 16 -2" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>' +
+  sparkle(48, 62, 9, '#FFD24D') + sparkle(146, 58, 7, '#FFD24D') + sparkle(160, 152, 6, '#FFD24D');
 
 ART.messy = () =>
   '<path d="M38 168 h124" stroke="' + INK + '" stroke-width="5" stroke-linecap="round"/>' +
