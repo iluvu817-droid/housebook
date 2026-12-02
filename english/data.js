@@ -126,12 +126,14 @@ ART.full = () =>
   '<path d="M84 70 q8 -8 16 0" stroke="' + INK + '" stroke-width="4.4" fill="none" stroke-linecap="round"/>' +
   '<path d="M100 70 q8 -8 16 0" stroke="' + INK + '" stroke-width="4.4" fill="none" stroke-linecap="round"/>' +
   '<path d="M88 88 q12 11 24 0" stroke="' + INK + '" stroke-width="4.4" fill="none" stroke-linecap="round"/>' +
-  '<ellipse cx="100" cy="150" rx="48" ry="34" fill="#8ED1F5" stroke="' + INK + '" stroke-width="5"/>' +
-  '<circle cx="100" cy="152" r="4" fill="#6FB6DE"/>' +
-  '<path d="M138 150 q16 -6 18 4 q2 10 -14 12 q-10 1 -12 -8" fill="#FFE0BE" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
-  '<path d="M164 140 q8 -6 12 0" stroke="' + INK + '" stroke-width="3.6" fill="none" stroke-linecap="round"/>' +
-  '<path d="M166 152 q8 -6 12 0" stroke="' + INK + '" stroke-width="3.6" fill="none" stroke-linecap="round"/>' +
-  heart(40, 74, 10, '#F9A8C0') + sparkle(150, 66, 7, '#FFD24D');
+  '<path d="M126 80 q6 -6 10 -2 M126 90 q8 -4 12 2" stroke="#7FC8E8" stroke-width="3.4" fill="none" stroke-linecap="round"/>' +
+  '<path d="M54 158 q-6 -42 46 -42 q52 0 46 42 q-4 22 -46 22 q-42 0 -46 -22 Z" fill="#8ED1F5" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
+  '<path d="M56 136 q-18 4 -16 20" stroke="' + INK + '" stroke-width="12" stroke-linecap="round" fill="none"/>' +
+  '<path d="M56 136 q-18 4 -16 20" stroke="#FFE0BE" stroke-width="7" stroke-linecap="round" fill="none"/>' +
+  '<circle cx="100" cy="160" r="4" fill="#6FB6DE"/>' +
+  '<path d="M136 148 q16 -8 20 2 q4 10 -12 14 q-10 2 -14 -6" fill="#FFE0BE" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
+  '<path d="M162 132 q8 -6 12 0 M164 144 q8 -6 12 0" stroke="' + INK + '" stroke-width="3.6" fill="none" stroke-linecap="round"/>' +
+  heart(44, 72, 9, '#F9A8C0') + sparkle(150, 62, 7, '#FFD24D');
 
 ART.drink = () =>
   '<path d="M116 36 L104 112" stroke="#F2645A" stroke-width="10" stroke-linecap="round"/>' +
