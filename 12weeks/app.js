@@ -5,12 +5,45 @@
 (function () {
   'use strict';
 
-  var LS_KEY = 'ddiane12weeks.v1';
-  var VERSION = '1.0.0';
+  var LS_KEY = 'ddiane12weeks.v1';   /* v1에 쓰던 키 그대로 — 저장해 둔 기록을 잃지 않으려고 이름은 바꾸지 않는다 */
+  var VERSION = '2.0.0';
   var DAYS = ['월', '화', '수', '목', '금', '토', '일'];
   var WEEKS = 12;
   var RING_R = 42;
   var RING_C = 2 * Math.PI * RING_R;
+  var PLAN_START = '2026-12-04';   /* 《위대한 12주》 1주차 시작일(금) */
+
+  /* ───────── 12주 루틴 (2026-12-04 시작) ─────────
+     매일 고정 10분 + 요일별 메인 미션 1개(15분 컷). 주말은 공부·SNS 휴식. */
+  var ROUTINE_GOALS = [
+    {
+      title: '어니그램 성장',
+      metric: '블로그 주 5편 · 릴스 주 1편',
+      actions: [
+        { title: '블로그 글 발행', when: '오전 · 5분', days: [0, 1, 2, 3, 4] },
+        { title: '육아 블로거 댓글 5곳', when: '오전 · 3분', days: [0, 1, 2, 3, 4] }
+      ]
+    },
+    {
+      title: '내 컨디션 & 자기시간',
+      metric: '물·영양제 매일 · 경제뉴스 주 5일',
+      actions: [
+        { title: '아침 물·영양제', when: '아침 · 2분', days: [0, 1, 2, 3, 4, 5, 6] },
+        { title: '경제뉴스 읽기', when: '아침 · 3분', days: [0, 1, 2, 3, 4] },
+        { title: '밤 물 + 마그네슘', when: '밤 9시 · 1분', days: [0, 1, 2, 3, 4, 5, 6] }
+      ]
+    }
+  ];
+  /* 요일별 메인 미션 — 하루 하나만, 15분 컷 */
+  var MISSION = [
+    { d: 0, title: '아띠 트니트니 · 사진 3장', sub: '11:20 수업 · 15분 컷' },
+    { d: 1, title: '챗GPT 닷이랑 영어수다 / 북수다', sub: '10분 · 내 시간' },
+    { d: 2, title: '인스타 릴스 1편 업로드', sub: '짧은 영상 하나 · 15분 컷' },
+    { d: 3, title: '밀린 살림 1개만', sub: '냉장고 · 장보기 · 반품 중 1개' },
+    { d: 4, title: '아띠랑 나들이 or 집콕 기록', sub: '사진 남기기 · 블로그 소재' },
+    { d: 5, title: '띠용이 키리키 수업 · 공부·SNS 휴식', sub: '10:40 수업 · 나머지는 쉼', rest: true },
+    { d: 6, title: '공부·SNS 휴식', sub: '여유 될 때 사진만', rest: true }
+  ];
 
   var state = null;
   var sheetCtx = null;
@@ -49,11 +82,32 @@
   }
   function isDateStr(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s || ''); }
   function uid() { return 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function routineGoals() {
+    return ROUTINE_GOALS.map(function (g) {
+      return {
+        id: uid(), title: g.title, metric: g.metric,
+        actions: g.actions.map(function (a) {
+          return { id: uid(), title: a.title, when: a.when, days: a.days.slice() };
+        })
+      };
+    });
+  }
+  /* 없어진 실행 행동의 체크만 골라 지운다(남아 있는 기록은 그대로) */
+  function pruneChecks() {
+    var ids = {};
+    state.goals.forEach(function (g) { g.actions.forEach(function (a) { ids[a.id] = 1; }); });
+    Object.keys(state.done).forEach(function (k) {
+      var p = k.split('|');
+      if (!ids[p[1]]) delete state.done[k];
+    });
+  }
 
   /* ───────── 상태 ───────── */
   function blank() {
-    return { v: 1, start: todayStr(), goals: [], done: {}, memo: {}, selWeek: null };
+    return { v: 2, start: defaultStart(), goals: [], done: {}, mission: {}, memo: {}, selWeek: null };
   }
+  /* 처음 켠 날이 12주 시작일보다 뒤면 그날부터 시작한다 */
+  function defaultStart() { return todayStr() > PLAN_START ? todayStr() : PLAN_START; }
   function normalize(raw) {
     if (!raw || typeof raw !== 'object') return null;
     var out = blank();
@@ -73,7 +127,10 @@
               });
             }
             days.sort(function (x, y) { return x - y; });
-            acts.push({ id: a.id || uid(), title: String(a.title).slice(0, 50), days: days });
+            acts.push({
+              id: a.id || uid(), title: String(a.title).slice(0, 50),
+              when: String(a.when || '').slice(0, 14), days: days
+            });
           });
         }
         out.goals.push({
@@ -86,6 +143,12 @@
     }
     if (raw.done && typeof raw.done === 'object') {
       Object.keys(raw.done).forEach(function (k) { if (raw.done[k]) out.done[k] = 1; });
+    }
+    /* 요일 메인 미션 체크 — 키는 'w{주차}|{요일}' */
+    if (raw.mission && typeof raw.mission === 'object') {
+      Object.keys(raw.mission).forEach(function (k) {
+        if (/^w\d{1,2}\|[0-6]$/.test(k) && raw.mission[k]) out.mission[k] = 1;
+      });
     }
     if (raw.memo && typeof raw.memo === 'object') {
       Object.keys(raw.memo).forEach(function (k) {
@@ -109,6 +172,7 @@
 
   /* ───────── 계산 ───────── */
   function dkey(w, actionId, day) { return 'w' + w + '|' + actionId + '|' + day; }
+  function mkey(w, day) { return 'w' + w + '|' + day; }
   function rate(w) {
     var planned = 0, done = 0;
     state.goals.forEach(function (g) {
@@ -119,9 +183,22 @@
         });
       });
     });
+    /* 요일별 메인 미션 7칸도 그 주의 실행 계획에 들어간다 */
+    MISSION.forEach(function (m) {
+      planned++;
+      if (state.mission[mkey(w, m.d)]) done++;
+    });
     return { planned: planned, done: done, pct: planned ? Math.round((done / planned) * 100) : 0 };
   }
-  function totalChecks() { return Object.keys(state.done).length; }
+  function totalChecks() { return Object.keys(state.done).length + Object.keys(state.mission).length; }
+  /* 아침 → 오전 → 밤 순으로 보여 준다 */
+  function whenRank(s) {
+    s = String(s || '');
+    if (s.indexOf('아침') === 0) return 0;
+    if (s.indexOf('오전') === 0) return 1;
+    if (s.indexOf('밤') === 0) return 2;
+    return 1.5;
+  }
   function findGoal(id) {
     for (var i = 0; i < state.goals.length; i++) if (state.goals[i].id === id) return state.goals[i];
     return null;
@@ -204,6 +281,8 @@
       '<p class="sheet-sub">“' + esc(g.title) + '” 목표를 위해 이번 주에 할 일을 적고, 실행할 요일을 골라 주세요.</p>' +
       '<label class="fld"><span>실행 행동</span>' +
       '<input id="fAction" maxlength="50" autocomplete="off" placeholder="예: 30분 빠르게 걷기" value="' + (a ? esc(a.title) : '') + '"></label>' +
+      '<label class="fld"><span>시간 메모 (선택)</span>' +
+      '<input id="fWhen" maxlength="14" autocomplete="off" placeholder="예: 아침 · 2분" value="' + (a ? esc(a.when || '') : '') + '"></label>' +
       '<div class="fld"><span>실행 요일</span><div class="daypick" id="dayPick">' + chips + '</div></div>',
       '<button class="btn" data-act="saveaction" data-g="' + g.id + '" data-id="' + (a ? a.id : '') + '">' + (a ? '저장' : '행동 추가하기') + '</button>' +
       (a ? '<button class="btn danger-soft" data-act="askdelaction" data-g="' + g.id + '" data-id="' + a.id + '">행동 삭제</button>' : '') +
@@ -266,6 +345,21 @@
       '<p class="hint">시작일을 바꾸면 12주 주차 날짜가 다시 계산돼요. 체크 기록은 주차에 그대로 남아요.</p>' +
       '</div>';
 
+    h += '<div class="card routinecard">' +
+      '<div class="card-head"><h3>이 12주 루틴</h3><span class="pill-soft">매일 10분 + 하루 1개</span></div>' +
+      '<div class="rgroup"><b>매일 고정</b>' +
+      '<div class="rline"><span class="rtag">아침</span><span>물·영양제 + 경제뉴스 읽기</span></div>' +
+      '<div class="rline"><span class="rtag">오전</span><span>어니그램 블로그 발행 + 댓글 5곳</span></div>' +
+      '<div class="rline"><span class="rtag">밤 9시</span><span>물 + 마그네슘</span></div>' +
+      '</div>' +
+      '<div class="rgroup"><b>요일 메인 · 15분 컷</b>' +
+      MISSION.map(function (m) {
+        return '<div class="rline"><span class="rtag">' + DAYS[m.d] + '</span><span>' + esc(m.title) + '</span></div>';
+      }).join('') +
+      '</div>' +
+      '<p class="hint">요일 메인 미션은 ‘이번 주’ 탭에서 톡 체크해요. 목표·행동은 아래에서 고칠 수 있어요.</p>' +
+      '</div>';
+
     var n = state.goals.length;
     h += '<div class="sec-head"><h2>목표 <span class="cnt">' + n + '/5</span></h2>' +
       '<button class="mini wide" data-act="addgoal">＋ 목표 추가</button></div>';
@@ -274,9 +368,9 @@
       h += '<div class="card emptybox">' +
         '<div class="emoji">🌱</div>' +
         '<h4>아직 목표가 없어요</h4>' +
-        '<p>12주 동안의 목표를 1~5개 적어 보세요.<br>예시로 시작한 뒤 내 것으로 고쳐도 돼요.</p>' +
-        '<div class="examples"><span>주 3회 30분 운동하기</span><span>주 5회 10분 영어</span><span>주 2회 독서</span></div>' +
-        '<button class="btn" data-act="example">예시로 채워 보기</button>' +
+        '<p>12주 동안의 목표를 1~5개 적어 보세요.<br>지금 쓰는 루틴을 그대로 불러와도 돼요.</p>' +
+        '<div class="examples"><span>어니그램 성장</span><span>내 컨디션</span><span>매일 10분</span></div>' +
+        '<button class="btn" data-act="applyroutine">12주 루틴 불러오기</button>' +
         '<button class="btn btn-line" data-act="addgoal">내 목표 직접 쓰기</button>' +
         '</div>';
     } else {
@@ -295,7 +389,7 @@
       h += '</div>';
       if (n > 5) h += '<p class="hint">목표가 5개를 넘으면 매주 체크할 양이 많아져요. 3~5개를 권해요.</p>';
       h += '<div class="row2">' +
-        '<button class="btn btn-ghost sm" data-act="example">예시 채우기</button>' +
+        '<button class="btn btn-ghost sm" data-act="applyroutine">루틴 불러오기</button>' +
         '<button class="btn btn-ghost sm" data-act="clearall">전체 지우기</button>' +
         '</div>';
     }
@@ -340,10 +434,25 @@
         if (a.days.indexOf(ti) >= 0) items.push({ g: g, a: a });
       });
     });
+    items.sort(function (x, y) { return whenRank(x.a.when) - whenRank(y.a.when); });
+
+    var mi = null;
+    for (var m = 0; m < MISSION.length; m++) if (MISSION[m].d === ti) mi = MISSION[m];
+    var mOn = mi ? !!state.mission[mkey(w, ti)] : false;
+
     var h = '<div class="card todaycard"><div class="card-head"><h3>오늘 할 일 <span class="muted">' + fmtMDW(now) + '</span></h3>' +
-      '<span class="pill">' + items.length + '개</span></div>';
+      '<span class="pill">' + (items.length + (mi ? 1 : 0)) + '개</span></div>';
+
+    if (mi) {
+      h += '<div class="missiontoday' + (mOn ? ' on' : '') + (mi.rest ? ' rest' : '') + '">' +
+        '<button class="tick' + (mOn ? ' on' : '') + '" data-act="mission" data-w="' + w + '" data-d="' + ti + '" ' +
+        'aria-pressed="' + mOn + '" aria-label="오늘의 메인 미션 완료 체크">' + (mOn ? '✓' : '') + '</button>' +
+        '<div class="mtbody"><span class="mthead">오늘의 메인 미션 · 15분 컷</span>' +
+        '<p>' + esc(mi.title) + '</p><em>' + esc(mi.sub) + '</em></div></div>';
+    }
+
     if (!items.length) {
-      h += '<p class="empty-line">오늘은 예정된 실행이 없어요. 아래에서 요일을 골라 계획해 보세요.</p>';
+      h += '<p class="empty-line">오늘은 고정 루틴이 없어요.</p>';
     } else {
       h += '<ul class="todaylist">';
       items.forEach(function (it) {
@@ -352,16 +461,41 @@
         h += '<li' + (on ? ' class="on"' : '') + '>' +
           '<button class="tick' + (on ? ' on' : '') + '" data-act="done" data-w="' + w + '" data-a="' + it.a.id + '" data-d="' + ti + '" ' +
           'aria-pressed="' + on + '" aria-label="' + esc(it.a.title) + ' 완료 체크">' + (on ? '✓' : '') + '</button>' +
-          '<div class="tinfo2"><p>' + esc(it.a.title) + '</p><span>' + esc(it.g.title) + '</span></div>' +
-          '</li>';
+          '<div class="tinfo2"><p>' + esc(it.a.title) + (it.a.when ? ' <span class="whenchip">' + esc(it.a.when) + '</span>' : '') +
+          '</p><span>' + esc(it.g.title) + '</span></div></li>';
       });
       h += '</ul>';
     }
     return h + '</div>';
   }
+
+  /* 요일별 메인 미션 — 월~일 한 줄씩, 오늘은 표시 */
+  function missionCardHTML(w) {
+    var now = new Date();
+    var ti = (now.getDay() + 6) % 7;
+    var doneN = 0;
+    MISSION.forEach(function (m) { if (state.mission[mkey(w, m.d)]) doneN++; });
+    var h = '<div class="card missioncard">' +
+      '<div class="card-head"><h3>요일별 메인 미션</h3><span class="pill">' + doneN + '/7</span></div>' +
+      '<p class="mlead">하루에 <b>하나만</b>, 15분 컷이면 충분해요. 주말은 공부·SNS 쉬는 날이에요.</p>' +
+      '<ul class="mlist">';
+    MISSION.forEach(function (m) {
+      var on = !!state.mission[mkey(w, m.d)];
+      var isToday = (m.d === ti && w === currentWeek());
+      h += '<li class="' + (on ? 'on ' : '') + (isToday ? 'today ' : '') + (m.rest ? 'rest' : '') + '">' +
+        '<span class="mday">' + DAYS[m.d] + '</span>' +
+        '<div class="mbody"><p>' + esc(m.title) + (isToday ? ' <span class="mtoday">오늘</span>' : '') +
+        '</p><span>' + esc(m.sub) + '</span></div>' +
+        '<button class="tick' + (on ? ' on' : '') + '" data-act="mission" data-w="' + w + '" data-d="' + m.d + '" ' +
+        'aria-pressed="' + on + '" aria-label="' + DAYS[m.d] + '요일 메인 미션 완료 체크">' + (on ? '✓' : '') + '</button>' +
+        '</li>';
+    });
+    return h + '</ul></div>';
+  }
   function actionHTML(g, a, w) {
     var h = '<div class="actcard">';
-    h += '<div class="ahead"><p class="aname">' + esc(a.title) + '</p>' +
+    h += '<div class="ahead"><p class="aname">' + esc(a.title) +
+      (a.when ? ' <span class="whenchip">' + esc(a.when) + '</span>' : '') + '</p>' +
       '<button class="mini" data-act="editaction" data-g="' + g.id + '" data-a="' + a.id + '" aria-label="실행 행동 수정">⋯</button></div>';
     h += '<div class="arow"><span class="alabel">이번 주 완료' + (a.days.length ? ' <em>· 탭해서 체크</em>' : '') + '</span><div class="dchecks">';
     if (!a.days.length) {
@@ -424,6 +558,7 @@
       '</div></div>';
 
     if (w === cw && state.goals.length) h += todayCardHTML(w);
+    h += missionCardHTML(w);
 
     if (!state.goals.length) {
       h += '<div class="card goals-empty"><p>먼저 이번 12주의 목표를 정해 주세요.</p>' +
@@ -504,6 +639,10 @@
       '<input type="file" id="fileInput" accept="application/json,.json" hidden>' +
       '</div>';
 
+    h += '<div class="card setcard"><h3>12주 루틴으로 맞추기</h3>' +
+      '<p>' + PLAN_START + '에 시작한 루틴(어니그램 성장 · 내 컨디션 & 자기시간)으로 목표와 실행 행동을 다시 채워요. 지금 목표의 체크 기록은 사라지고, 요일 메인 미션 체크는 그대로 남아요.</p>' +
+      '<button class="btn btn-line" data-act="applyroutine">12주 루틴 불러오기</button></div>';
+
     h += '<div class="card setcard"><h3>지금 기록</h3><ul class="infos">' +
       '<li><span>목표</span><b>' + goalN + '개</b></li>' +
       '<li><span>실행 행동</span><b>' + state.goals.reduce(function (n, g) { return n + g.actions.length; }, 0) + '개</b></li>' +
@@ -536,6 +675,17 @@
     { title: '책 2권 읽기', metric: '12주 동안 2권', actions: [{ title: '잠들기 전 10쪽 읽기', days: [1, 3, 5] }] }
   ];
 
+  /* 아직 예시 목표만 있던 v1 화면인지 */
+  function onlyExamples() {
+    var names = EXAMPLES.map(function (e) { return e.title; });
+    return state.goals.length > 0 && state.goals.every(function (g) { return names.indexOf(g.title) >= 0; });
+  }
+  function applyRoutine() {
+    state.goals = routineGoals();
+    pruneChecks();
+    save();
+  }
+
   function fillExamples() {
     EXAMPLES.forEach(function (ex) {
       state.goals.push({
@@ -553,7 +703,7 @@
     confirmSheet('모두 지울까요?',
       '목표 ' + state.goals.length + '개와 체크 기록 ' + totalChecks() + '칸, 회고가 모두 사라져요. 되돌릴 수 없어요.',
       '모두 지우기', function () {
-        state.goals = []; state.done = {}; state.memo = {};
+        state.goals = []; state.done = {}; state.mission = {}; state.memo = {};
         state.selWeek = currentWeek();
         save(); closeSheet();
         state.tab = 'goal';
@@ -706,16 +856,18 @@
       if (!ag) return;
       var at = (($('#fAction') || {}).value || '').trim();
       if (!at) { toast('실행 행동을 적어 주세요'); return; }
+      var wh = (($('#fWhen') || {}).value || '').trim().slice(0, 14);
       var aid = el.getAttribute('data-id');
       var days = (sheetCtx && sheetCtx.days ? sheetCtx.days.slice() : []).sort(function (x, y) { return x - y; });
       if (aid) {
         var aa = findAction(ag, aid);
         if (aa) {
           aa.title = at.slice(0, 50);
+          aa.when = wh;
           aa.days = days;
         }
       } else {
-        ag.actions.push({ id: uid(), title: at.slice(0, 50), days: days });
+        ag.actions.push({ id: uid(), title: at.slice(0, 50), when: wh, days: days });
       }
       save(); closeSheet();
       state.tab = state.tab === 'goal' ? 'week' : state.tab;
@@ -748,6 +900,26 @@
       } else {
         fillExamples();
       }
+      return;
+    }
+    if (act === 'mission') {
+      var mw = Number(el.getAttribute('data-w'));
+      var md = Number(el.getAttribute('data-d'));
+      var mk = mkey(mw, md);
+      if (state.mission[mk]) delete state.mission[mk]; else state.mission[mk] = 1;
+      save(); renderWeek();
+      return;
+    }
+    if (act === 'applyroutine') {
+      confirmSheet('12주 루틴으로 맞출까요?',
+        '지금 목표를 ‘어니그램 성장’·‘내 컨디션 & 자기시간’ 두 가지로 바꿔요. 지금 목표의 체크 기록은 지워지고, 요일 메인 미션 체크는 그대로 남아요.',
+        '루틴 불러오기', function () {
+          applyRoutine();
+          closeSheet();
+          state.tab = 'week';
+          render();
+          toast('12주 루틴을 불러왔어요');
+        });
       return;
     }
     if (act === 'clearall') { askClear(); return; }
@@ -790,7 +962,27 @@
 
   /* ───────── 시작 ───────── */
   function boot() {
-    state = load() || blank();
+    var loaded = load();
+    if (!loaded) {
+      /* 처음 켠 기기 — 12주 루틴으로 바로 시작 */
+      state = blank();
+      state.goals = routineGoals();
+      state.start = defaultStart();
+      save();
+    } else {
+      state = loaded;
+      /* v1에서 목표를 안 채웠거나 예시 목표만 있던 경우 → 새 12주 루틴으로 */
+      if (!state.goals.length || onlyExamples()) {
+        state.goals = routineGoals();
+        state.start = defaultStart();
+        pruneChecks();
+        save();
+      } else if (state.start === '2026-12-02') {
+        /* v1이 자동으로 잡았던 시작일 → 12주 시작일로 옮긴다 */
+        state.start = PLAN_START;
+        save();
+      }
+    }
     state.tab = state.goals.length ? 'week' : 'goal';
     if (!state.selWeek) state.selWeek = currentWeek();
     render();

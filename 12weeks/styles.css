@@ -228,6 +228,52 @@ body.noscroll{overflow:hidden}
 .tinfo2{min-width:0}
 .tinfo2 p{margin:0;font-size:13.5px;font-weight:700;letter-spacing:-.2px}
 .tinfo2 span{font-size:11.5px;color:var(--muted)}
+.whenchip{
+  display:inline-block;font-size:10.5px;font-weight:700;color:var(--mint-d);background:var(--mint-s);
+  border-radius:6px;padding:1px 6px;vertical-align:1px;white-space:nowrap;
+}
+.missiontoday{
+  display:flex;align-items:center;gap:10px;background:linear-gradient(150deg,#F2FCF8,#E7F7F0);
+  border:1.5px solid var(--mint-l);border-radius:14px;padding:11px 12px;margin:2px 0 6px;
+}
+.missiontoday.rest{background:#F6FAF8;border-color:var(--line)}
+.missiontoday.on .mtbody p{color:var(--muted);text-decoration:line-through}
+.mtbody{min-width:0}
+.mthead{display:block;font-size:10px;font-weight:800;color:var(--mint-d);letter-spacing:.2px}
+.mtbody p{margin:2px 0 1px;font-size:13.5px;font-weight:800;letter-spacing:-.3px;line-height:1.35}
+.mtbody em{font-style:normal;font-size:11px;color:var(--muted)}
+
+/* ── 요일별 메인 미션 ── */
+.missioncard{padding:14px 14px 8px}
+.mlead{margin:-4px 0 10px;font-size:11.5px;color:var(--muted);line-height:1.45}
+.mlead b{color:var(--mint-d)}
+.mlist{list-style:none;margin:0;padding:0}
+.mlist li{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px solid var(--line2)}
+.mlist li:first-child{border-top:0}
+.mday{
+  flex:0 0 22px;height:22px;border-radius:7px;background:#F3F8F6;color:var(--ink2);
+  font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;
+}
+.mlist li.rest .mday{background:#F0F4F3;color:#9BB0A9}
+.mbody{flex:1;min-width:0}
+.mbody p{margin:0;font-size:13px;font-weight:700;letter-spacing:-.2px;line-height:1.35}
+.mbody > span{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+.mlist li.on .mbody p{color:var(--muted);text-decoration:line-through}
+.mlist li.today{background:#FBFEFC;border-radius:11px;box-shadow:inset 0 0 0 1.5px var(--mint-l);margin:2px -6px;padding:8px 6px}
+.mtoday{
+  display:inline-block;background:var(--mint);color:#fff;font-size:9.5px;font-weight:800;
+  padding:1px 6px;border-radius:999px;vertical-align:1px;margin-left:3px;
+}
+
+/* ── 12주 루틴 카드 ── */
+.routinecard{padding:14px}
+.rgroup + .rgroup{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.rgroup b{display:block;font-size:11.5px;font-weight:800;color:var(--ink2);margin-bottom:4px}
+.rline{display:flex;align-items:baseline;gap:8px;padding:3px 0;font-size:12.5px;color:var(--ink2);line-height:1.4}
+.rtag{
+  flex:0 0 46px;font-size:10.5px;font-weight:800;color:var(--mint-d);background:var(--mint-s);
+  border-radius:6px;padding:1px 0;text-align:center;
+}
 
 /* ── 목표 블록 & 실행 행동 ── */
 .goalblock{
