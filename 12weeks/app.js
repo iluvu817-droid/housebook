@@ -346,7 +346,7 @@
       '</div>';
 
     h += '<div class="card routinecard">' +
-      '<div class="card-head"><h3>이 12주 루틴</h3><span class="pill-soft">매일 10분 + 하루 1개</span></div>' +
+      '<div class="card-head"><h3>이번 12주 루틴</h3><span class="pill-soft">매일 10분 + 하루 1개</span></div>' +
       '<div class="rgroup"><b>매일 고정</b>' +
       '<div class="rline"><span class="rtag">아침</span><span>물·영양제 + 경제뉴스 읽기</span></div>' +
       '<div class="rline"><span class="rtag">오전</span><span>어니그램 블로그 발행 + 댓글 5곳</span></div>' +
