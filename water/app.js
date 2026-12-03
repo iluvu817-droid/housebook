@@ -81,7 +81,7 @@
     return v || p.ml;
   }
 
-  /* 영양제 목록 정리 — 저장된 값이 없을 때만 기본 5종을 넣는다(사용자가 다 지운 빈 목록은 유지) */
+  /* 영양제 목록 정리 — 저장된 값이 없을 때만 기본 9종을 넣는다(사용자가 다 지운 빈 목록은 유지) */
   function readSupps(raw) {
     if (!Array.isArray(raw)) return defaultSupps();
     var seen = {};
@@ -121,6 +121,17 @@
     ];
     for (var i = 0; i < oldSets.length; i++) {
       if (list.length === oldSets[i].length && names === oldSets[i].slice().sort().join('|')) return defaultSupps();
+    }
+
+    /* 마그네슘(21:00) 신규 — 예전 기본 8종을 그대로 쓰던 기기에는 마그네슘만 덧붙인다.
+       목록을 직접 고친 기기는 건드리지 않고 ‘＋ 영양제 추가’로 넣게 둔다.
+       복용 기록(state.days[날짜].s)은 영양제 id 로 남으므로 그대로 살아 있다. */
+    var BASE8 = ['락토핏 유산균', '바이텍스 (1차)', '비타민C 3000 (1차)', '센트룸 우먼 더블업',
+                 '프로메가 오메가3', '비타민C 3000 (2차)', '바이텍스 (2차)', '비타민C 3000 (3차)'];
+    if (names === BASE8.slice().sort().join('|')) {
+      defaultSupps().forEach(function (d) {
+        if (d.id === 's_mag') list.push({ id: d.id, emoji: d.emoji, name: d.name, time: d.time, meal: d.meal });
+      });
     }
     return list;
   }
@@ -784,7 +795,8 @@
       { id: 's_omega',   emoji: '🐟', name: '프로메가 오메가3',         time: '13:00', meal: '식후' },
       { id: 's_vitc2',   emoji: '🍋', name: '비타민C 3000 (2차)',      time: '13:00', meal: '식후' },
       { id: 's_bitex2',  emoji: '🌿', name: '바이텍스 (2차)',         time: '19:00', meal: '저녁' },
-      { id: 's_vitc3',   emoji: '🍋', name: '비타민C 3000 (3차)',      time: '19:00', meal: '식후' }
+      { id: 's_vitc3',   emoji: '🍋', name: '비타민C 3000 (3차)',      time: '19:00', meal: '식후' },
+      { id: 's_mag',     emoji: '🌙', name: '마그네슘',              time: '21:00', meal: '취침 전' }
     ];
   }
   function newId() { return 's_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -831,7 +843,7 @@
       sup.list.appendChild(empty);
     }
 
-    /* 목록 순서 = 등록 순서(기본 7종은 시간대 순으로 넣어 둠) */
+    /* 목록 순서 = 등록 순서(기본 9종은 시간대 순으로 넣어 둠) */
     state.supps.forEach(function (sp) {
       var t = taken[sp.id];
       var tag = suppTag(sp);
@@ -1044,7 +1056,8 @@
     vitex: '바이텍스', bitex: '바이텍스',
     centrum: '센트룸',
     omega: '오메가', omega3: '오메가', 프로메가: '오메가',
-    vitc: '비타민c', vitaminc: '비타민c', vitamin: '비타민c'
+    vitc: '비타민c', vitaminc: '비타민c', vitamin: '비타민c',
+    magnesium: '마그네슘', mag: '마그네슘', mg: '마그네슘', 마그: '마그네슘'
   };
   var AI_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash'];
   var AI_PROMPT = [

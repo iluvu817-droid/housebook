@@ -4,14 +4,14 @@
    - 정리(activate) 때도 ddiane-water-* 캐시만 지운다
    ⚠ index.html · styles.css · app.js 같은 핵심 앱 파일은 네트워크 우선으로 받아
    HTML과 JS 버전이 어긋나지 않게 한다(오프라인이면 캐시로 폴백).
-   index.html의 파일 주소에는 ?v=8 버전 쿼리가 붙어 있다 — 버전을 올릴 때 함께 올린다. */
-var CACHE = 'ddiane-water-v8';
+   index.html의 파일 주소에는 ?v=9 버전 쿼리가 붙어 있다 — 버전을 올릴 때 함께 올린다. */
+var CACHE = 'ddiane-water-v9';
 var PREFIX = 'ddiane-water-';
 var ASSETS = [
   './',
   './index.html',
-  './styles.css?v=8',
-  './app.js?v=8',
+  './styles.css?v=9',
+  './app.js?v=9',
   './manifest.json',
   './fonts/Jua-Regular.woff2',
   './icon-192.png',
