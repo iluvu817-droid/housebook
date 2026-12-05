@@ -1,5 +1,5 @@
 /* 언이의 인생 책장 — offline shell */
-const CACHE = 'shelf-v3';
+const CACHE = 'shelf-v4';
 const ASSETS = [
   './',
   'index.html',
@@ -49,7 +49,7 @@ self.addEventListener('fetch', e => {
 
   // 나머지는 저장본 먼저 보여 주고 뒤에서 갱신
   e.respondWith(
-    caches.match(req, { ignoreSearch: true }).then(hit => {
+    caches.match(req).then(hit => {
       const fresh = fetch(req).then(res => {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
