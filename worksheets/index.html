@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>학습지 카드함 · 무료 학습지 7곳</title>
+<meta name="description" content="미래엔 맘티처·펀맘·일일수학·참잘했어요·5분프린트·Kiz Phonics·KIZCLUB — 무료 프린트 학습지 7곳을 눌러서 바로 열고, 오늘 뽑은 학습지를 체크하는 카드함">
+<meta name="theme-color" content="#FAF4E8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#17130F">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="학습지함">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gaegu:wght@400;700&display=swap">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="head">
+    <p class="kicker">무료 프린트 학습지 <b>7곳</b></p>
+    <h1>학습지 <span class="mark">카드함</span></h1>
+    <p class="sub">띠용이 <b>27개월</b> · 사이트 7곳, 카드를 눌러 뽑는 법을 봐요</p>
+    <div class="today" id="todayBar" aria-live="polite">
+      <span class="today-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l3 3v15H6z"/><path d="M9 12h6M9 16h4"/></svg>
+      </span>
+      <span id="todayText">오늘은 아직 0장</span>
+      <span class="dots" id="todayDots" aria-hidden="true"></span>
+    </div>
+  </header>
+
+  <section class="pick" id="pick" aria-label="오늘의 한 장">
+    <span class="tape" aria-hidden="true"></span>
+    <p class="pick-label">오늘의 한 장 · <span id="pickDay"></span></p>
+    <h2 id="pickTitle">—</h2>
+    <p class="pick-why" id="pickWhy"></p>
+    <a class="pick-open" id="pickOpen" href="#" target="_blank" rel="noopener noreferrer">
+      이 사이트 열기 <span aria-hidden="true">↗</span>
+    </a>
+    <p class="pick-site" id="pickSite"></p>
+  </section>
+
+  <nav class="filters" aria-label="학습지 거르기">
+    <div class="fgroup" role="group" aria-label="연령">
+      <span class="flabel">나이</span>
+      <div class="chips" data-group="age">
+        <button class="chip is-on" data-age="all" type="button">전체</button>
+        <button class="chip" data-age="toddler" type="button">유아 2–5세</button>
+        <button class="chip" data-age="pre" type="button">예비초등–초등</button>
+      </div>
+    </div>
+    <div class="fgroup" role="group" aria-label="과목">
+      <span class="flabel">과목</span>
+      <div class="chips" data-group="subject">
+        <button class="chip is-on" data-subject="all" type="button">전체</button>
+        <button class="chip" data-subject="hangul" type="button">한글</button>
+        <button class="chip" data-subject="math" type="button">수학</button>
+        <button class="chip" data-subject="english" type="button">영어</button>
+        <button class="chip" data-subject="play" type="button">색칠·놀이</button>
+      </div>
+    </div>
+    <div class="fgroup fgroup--toggles" role="group" aria-label="조건">
+      <button class="toggle" id="tGuest" type="button" aria-pressed="false">
+        <span class="tick" aria-hidden="true"></span>가입 없이
+      </button>
+      <button class="toggle" id="tFree" type="button" aria-pressed="false">
+        <span class="tick" aria-hidden="true"></span>완전 무료
+      </button>
+      <button class="toggle" id="tFav" type="button" aria-pressed="false">
+        <span class="tick" aria-hidden="true"></span>★ 즐겨찾기
+      </button>
+    </div>
+  </nav>
+
+  <p class="count" id="countLine" aria-live="polite"></p>
+
+  <main id="list" class="list" aria-label="학습지 사이트"></main>
+
+  <p class="empty" id="empty" hidden>
+    이 조건에 맞는 곳이 없어요.<br>
+    <button type="button" id="reset">조건 풀기</button>
+  </p>
+
+  <section class="tip" aria-label="인쇄 팁">
+    <h2>뽑을 때 작은 팁</h2>
+    <ul>
+      <li>인쇄 설정은 <b>A4 · 여백 없이 · 흑백</b>으로 두면 잉크가 덜 들어요.</li>
+      <li>이미지는 <b>원본 크기로 열어서</b> 저장해야 또렷해요 (펀맘은 그림을 누르면 원본이 새 창에 열려요).</li>
+      <li>한 장을 두 번 뽑기보다, <b>한 장 뽑고 바로 해보고</b> 다음 장을 뽑는 편이 좋아요.</li>
+    </ul>
+  </section>
+
+  <footer class="foot">
+    <p>사이트 7곳 주소는 <b>2026년 12월 6일</b>에 직접 열어 확인했어요.</p>
+    <p class="foot-note">홈 화면에 두려면 사파리에서 <b>공유 → 홈 화면에 추가</b>.</p>
+  </footer>
+</div>
+
+<div class="sheet-back" id="sheetBack" hidden></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <button class="sheet-close" id="sheetClose" type="button" aria-label="닫기">✕</button>
+  <p class="sheet-kicker" id="sheetKicker"></p>
+  <h2 class="sheet-title" id="sheetTitle"></h2>
+  <p class="sheet-desc" id="sheetDesc"></p>
+  <div class="sheet-tags" id="sheetTags"></div>
+  <h3 class="sheet-h3">이렇게 뽑아요</h3>
+  <ol class="sheet-steps" id="sheetSteps"></ol>
+  <div class="sheet-goods" id="sheetGoods"></div>
+  <p class="sheet-note" id="sheetNote"></p>
+  <div class="sheet-actions">
+    <a class="btn-open" id="sheetOpen" href="#" target="_blank" rel="noopener noreferrer">바로 열기 <span aria-hidden="true">↗</span></a>
+    <button class="btn-stamp" id="sheetStamp" type="button">오늘 뽑음</button>
+  </div>
+  <p class="sheet-url" id="sheetUrl"></p>
+</section>
+
+<script src="app.js?v=1"></script>
+</body>
+</html>

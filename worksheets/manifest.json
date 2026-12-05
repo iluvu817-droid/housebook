@@ -1,0 +1,20 @@
+{
+  "name": "학습지 카드함 · 무료 프린트 학습지 7곳",
+  "short_name": "학습지함",
+  "description": "미래엔 맘티처·펀맘·일일수학·참잘했어요·5분프린트·Kiz Phonics·KIZCLUB — 무료 프린트 학습지를 눌러서 열고, 오늘 뽑은 학습지를 체크하는 카드함",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "/housebook/worksheets/",
+  "scope": "/housebook/worksheets/",
+  "id": "/housebook/worksheets/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF4E8",
+  "theme_color": "#FAF4E8",
+  "categories": ["education", "kids", "productivity"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
