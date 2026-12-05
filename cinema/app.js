@@ -44,21 +44,21 @@
 
   /* ── 색감 정의 ── */
   var GRADES = {
-    none: { name: '오리지널', sw: 'g-none', layers: [] },
+    none: { name: '오리지널', short: '오리지널', sw: 'g-none', layers: [] },
     warm: {
-      name: '따뜻한 코닥', sw: 'g-warm',
+      name: '따뜻한 코닥', short: '따뜻한 코닥', sw: 'g-warm',
       layers: [['soft-light', '#F0B478', 0.46], ['multiply', '#FFE3C0', 0.16], ['screen', '#3A1E0A', 0.05]]
     },
     cool: {
-      name: '차가운 인디', sw: 'g-cool',
+      name: '차가운 인디', short: '차가운 인디', sw: 'g-cool',
       layers: [['soft-light', '#7FA7CC', 0.42], ['multiply', '#DCEBF6', 0.14], ['overlay', '#0A1726', 0.10]]
     },
     bw: {
-      name: '흑백 느와르', sw: 'g-bw',
+      name: '흑백 느와르', short: '흑백', sw: 'g-bw',
       layers: [['saturation', '#808080', 1], ['overlay', '#000000', 0.22], ['screen', '#FFFFFF', 0.04]]
     },
     fade: {
-      name: '빈티지 페이드', sw: 'g-fade',
+      name: '빈티지 페이드', short: '빈티지', sw: 'g-fade',
       layers: [['screen', '#6E5F4E', 0.26], ['soft-light', '#C9AE8C', 0.20], ['multiply', '#241C14', 0.06]]
     }
   };
@@ -328,7 +328,7 @@
       b.type = 'button';
       b.className = 'chip' + (state.grade === key ? ' on' : '');
       b.setAttribute('data-grade', key);
-      b.innerHTML = '<span class="sw ' + g.sw + '"></span><span>' + g.name + '</span>';
+      b.innerHTML = '<span class="sw ' + g.sw + '"></span><span>' + (g.short || g.name) + '</span>';
       b.addEventListener('click', function () {
         state.grade = key; save();
         Array.prototype.forEach.call(wrap.children, function (c) { c.classList.toggle('on', c === b); });
