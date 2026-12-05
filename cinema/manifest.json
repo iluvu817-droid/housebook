@@ -1,0 +1,20 @@
+{
+  "name": "시네마 편집기 · 영상을 영화처럼",
+  "short_name": "시네마",
+  "description": "프레임·색감·자막을 얹어 내 영상을 영화처럼. 캡컷용 투명 PNG 프레임 10장도 함께.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "/housebook/cinema/",
+  "scope": "/housebook/cinema/",
+  "id": "/housebook/cinema/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#100E0C",
+  "theme_color": "#100E0C",
+  "categories": ["photo", "entertainment", "productivity"],
+  "icons": [
+    { "src": "/housebook/cinema/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/housebook/cinema/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/housebook/cinema/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>시네마 편집기 · 영상을 영화처럼</title>
+<meta name="description" content="내 영상을 영화처럼 — 프레임·색감·자막을 얹고 그대로 저장하는 시네마 편집기. 캡컷용 투명 PNG 프레임 10장도 함께.">
+<meta name="theme-color" content="#100E0C">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="시네마">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="preload" href="fonts/bodoni.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/barlow-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="8" y="5" width="24" height="30" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
+        <g fill="currentColor">
+          <rect x="2.6" y="8" width="3.2" height="4" rx=".8"/><rect x="2.6" y="15" width="3.2" height="4" rx=".8"/>
+          <rect x="2.6" y="22" width="3.2" height="4" rx=".8"/><rect x="2.6" y="29" width="3.2" height="4" rx=".8"/>
+          <rect x="34.2" y="8" width="3.2" height="4" rx=".8"/><rect x="34.2" y="15" width="3.2" height="4" rx=".8"/>
+          <rect x="34.2" y="22" width="3.2" height="4" rx=".8"/><rect x="34.2" y="29" width="3.2" height="4" rx=".8"/>
+        </g>
+        <circle cx="27.5" cy="10" r="2.2" fill="#E4573D"/>
+      </svg>
+      <div class="brand-txt">
+        <p class="eyebrow">Cinema Editor</p>
+        <h1>시네마 편집기</h1>
+      </div>
+    </div>
+    <p class="tagline">영상을 영화처럼</p>
+  </header>
+
+  <main>
+
+    <!-- ─────────── 편집 ─────────── -->
+    <section class="panel" id="panel-edit" aria-label="편집">
+      <div class="stage">
+        <div class="stage-inner">
+          <canvas id="cv" width="1080" height="1920"></canvas>
+          <div class="stage-hint" id="stageHint">
+            <span class="hint-plus">＋</span>
+            <span>영상을 고르면<br>바로 여기서 미리 보여요</span>
+          </div>
+        </div>
+        <div class="stage-meta">
+          <span class="badge" id="ratioBadge">9:16 · 1080×1920</span>
+          <span class="tc" id="timecode">0:00 / 0:00</span>
+        </div>
+      </div>
+
+      <div class="transport">
+        <label class="btn primary" for="file">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h3l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 10v6m-3-3h6" stroke="currentColor" stroke-width="1.7" fill="none"/></svg>
+          영상 · 사진
+        </label>
+        <input id="file" type="file" accept="video/*,image/*" hidden>
+        <button class="btn" id="playBtn" type="button" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+          <span id="playLabel">재생</span>
+        </button>
+        <div class="seg mini" id="ratioSeg" role="group" aria-label="화면 비율">
+          <button type="button" data-ratio="9" class="on">9:16</button>
+          <button type="button" data-ratio="16">16:9</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>프레임</h2>
+          <span class="card-sub" id="frameSub">시네마 레터박스</span>
+        </div>
+        <div class="chips frames" id="frameChips"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>색감</h2>
+          <span class="card-sub" id="gradeSub">따뜻한 코닥</span>
+        </div>
+        <div class="chips grades" id="gradeChips"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>시네마 자막</h2>
+          <span class="card-sub">최대 2줄</span>
+        </div>
+        <textarea id="subText" rows="2" maxlength="80" placeholder="첫째 줄&#10;둘째 줄"></textarea>
+        <div class="opt-row">
+          <div class="seg mini" id="colorSeg" role="group" aria-label="자막 색">
+            <button type="button" data-color="#F6D66B" class="on">노란색</button>
+            <button type="button" data-color="#FFFFFF">흰색</button>
+          </div>
+          <div class="seg mini" id="fontSeg" role="group" aria-label="자막 글꼴">
+            <button type="button" data-font="sans" class="on">고딕</button>
+            <button type="button" data-font="serif">명조</button>
+            <button type="button" data-font="mono">타자</button>
+          </div>
+        </div>
+        <label class="slider" for="size">
+          <span>크기</span>
+          <input id="size" type="range" min="30" max="96" step="2" value="54">
+          <b id="sizeVal">54</b>
+        </label>
+      </div>
+
+      <div class="card save">
+        <button class="btn gold big" id="saveBtn" type="button" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span id="saveLabel">영상으로 저장</span>
+        </button>
+        <button class="btn ghost small" id="stillBtn" type="button" disabled>지금 화면을 사진으로 (PNG)</button>
+        <p class="note" id="saveNote">영상은 기기 안에서만 편집돼요 — 서버로 올라가지 않아요.</p>
+      </div>
+    </section>
+
+    <!-- ─────────── 프레임 PNG ─────────── -->
+    <section class="panel hidden" id="panel-frames" aria-label="프레임 PNG 받기">
+      <div class="card intro">
+        <p class="eyebrow gold">Transparent PNG</p>
+        <h2 class="intro-title">캡컷에 얹는 투명 프레임</h2>
+        <p class="intro-text">가운데가 완전히 비어 있는 PNG예요. 캡컷 <b>오버레이</b> 트랙에 올리고 화면에 꽉 맞추면 끝.</p>
+        <div class="intro-actions">
+          <a class="btn gold" href="frames/cinema_frames.zip" download="cinema_frames.zip">전체 10장 ZIP</a>
+          <a class="btn ghost" href="frames/preview.png" target="_blank" rel="noopener">한눈에 보기</a>
+        </div>
+      </div>
+
+      <div class="seg" id="frameRatioSeg" role="group" aria-label="프레임 비율">
+        <button type="button" data-ratio="9" class="on">릴스 · 9:16</button>
+        <button type="button" data-ratio="16">브이로그 · 16:9</button>
+      </div>
+
+      <div class="frame-grid" id="frameGrid"></div>
+
+      <div class="card tips-mini">
+        <h3>캡컷에서 얹는 순서</h3>
+        <ol>
+          <li>영상 불러오기 → 하단 <b>오버레이</b> → <b>오버레이 추가</b></li>
+          <li>앨범에서 방금 받은 PNG 고르기</li>
+          <li>프레임을 손가락으로 늘려 화면 끝에 꽉 맞추기</li>
+          <li>프레임 길이를 영상 끝까지 늘리면 완성</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ─────────── 사용법 ─────────── -->
+    <section class="panel hidden" id="panel-tips" aria-label="사용법">
+      <div class="card">
+        <h2 class="intro-title">이 앱, 이렇게 써요</h2>
+        <ol class="steps">
+          <li><b>영상 · 사진</b>을 골라요.</li>
+          <li>프레임 · 색감 · 자막을 눌러서 바꿔요. 화면에서 바로 보여요.</li>
+          <li><b>영상으로 저장</b>을 누르면 영상 길이만큼 녹화돼요(실시간).</li>
+          <li>끝나면 <b>공유 → 비디오 저장</b>으로 앨범에 넣고, 캡컷에서 이어 편집해요.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h3>저장 파일은 어떻게 되나요</h3>
+        <p class="body">1080×1920(9:16) · 1920×1080(16:9), 30fps로 저장해요. 아이폰 사파리는 iOS 버전에 따라 <b>MP4</b> 또는 <b>WebM</b>으로 저장돼요.</p>
+        <p class="body dim">WebM이 나오고 캡컷에서 안 열린다면, 아래처럼 프레임 PNG를 캡컷에서 직접 얹는 방법이 가장 확실해요.</p>
+      </div>
+
+      <div class="card">
+        <h3>소리</h3>
+        <p class="body">영상에 소리가 있으면 함께 담아요. 기기·브라우저에 따라 소리가 빠질 수 있어요.</p>
+      </div>
+
+      <div class="card">
+        <h3>화질이 아쉬울 땐</h3>
+        <p class="body">녹화는 실시간이라 기기 상태에 따라 조금 떨어질 수 있어요. 원본 화질을 지키고 싶으면 <b>프레임 PNG</b>를 캡컷 오버레이로 얹고, 색감은 캡컷 필터(필름/빈티지)로 입히는 쪽이 깔끔해요.</p>
+      </div>
+
+      <div class="card">
+        <h3>개인정보</h3>
+        <p class="body">고른 영상은 브라우저 안에서만 처리되고 어디에도 올라가지 않아요. 저장한 설정은 이 기기에만 남아요.</p>
+      </div>
+
+      <p class="foot">Cinema Editor · housebook</p>
+    </section>
+
+  </main>
+
+  <nav class="tabbar" aria-label="화면 전환">
+    <button type="button" data-tab="edit" class="on" aria-pressed="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="18.5" cy="17.5" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      편집
+    </button>
+    <button type="button" data-tab="frames" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><g fill="currentColor"><rect x="3.4" y="5" width="1.8" height="2.4" rx=".5"/><rect x="3.4" y="10" width="1.8" height="2.4" rx=".5"/><rect x="3.4" y="15" width="1.8" height="2.4" rx=".5"/><rect x="18.8" y="5" width="1.8" height="2.4" rx=".5"/><rect x="18.8" y="10" width="1.8" height="2.4" rx=".5"/><rect x="18.8" y="15" width="1.8" height="2.4" rx=".5"/></g></svg>
+      프레임 PNG
+    </button>
+    <button type="button" data-tab="tips" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor"/></svg>
+      사용법
+    </button>
+  </nav>
+</div>
+
+<!-- 녹화 진행 -->
+<div class="overlay hidden" id="recordOverlay" role="dialog" aria-modal="true" aria-label="저장 중">
+  <div class="rec-box">
+    <div class="rec-dot"></div>
+    <p class="rec-title">영상으로 담는 중</p>
+    <p class="rec-time" id="recTime">0:00 / 0:00</p>
+    <div class="bar"><i id="recBar"></i></div>
+    <p class="rec-note">영상 길이만큼 걸려요. 화면을 끄지 마세요.</p>
+    <button class="btn ghost small" id="recStop" type="button">그만 담기</button>
+  </div>
+</div>
+
+<!-- 결과 -->
+<div class="sheet hidden" id="resultSheet" role="dialog" aria-modal="true" aria-label="저장 결과">
+  <div class="sheet-inner">
+    <div class="sheet-head">
+      <h3 id="resultTitle">완성됐어요</h3>
+      <button class="x" id="resultClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="result-media" id="resultMedia"></div>
+    <p class="note" id="resultNote"></p>
+    <div class="sheet-actions" id="resultActions"></div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+<video id="video" playsinline webkit-playsinline preload="auto" crossorigin="anonymous" class="offscreen"></video>
+<script src="app.js?v=1"></script>
+</body>
+</html>
