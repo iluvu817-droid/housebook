@@ -393,8 +393,13 @@
     let top = lineTop - rowH - ch - 6;
     let below = false;
     if (shelfRect.top + top < 8) {
-      // 위에 자리가 없으면 선반 아래로 (화면 안에 들어올 때만)
-      if (shelfRect.top + lineTop + 14 + ch < vh - 12) {
+      // 위에 자리가 없으면 권수 줄 아래로 (화면 안에 들어올 때만)
+      const countEl = shelf.querySelector('.count');
+      const countH = countEl ? countEl.offsetHeight + 22 : 26;
+      if (shelfRect.top + lineTop + countH + ch < vh - 12) {
+        top = lineTop + countH;
+        below = true;
+      } else if (shelfRect.top + lineTop + 14 + ch < vh - 12) {
         top = lineTop + 14;
         below = true;
       } else {

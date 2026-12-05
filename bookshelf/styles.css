@@ -262,9 +262,9 @@ h1 {
 
 .spine:hover .spine-face { transform: translateY(-7px); box-shadow: inset -2px 0 0 rgba(0, 0, 0, .16), inset 2px 0 0 rgba(255, 255, 255, .16), 0 12px 18px -8px rgba(0, 0, 0, .4); }
 .spine.is-open .spine-face { transform: translateY(-9px); }
-.spine.is-reading .spine-face { transform: rotate(5deg) translateY(1px); transform-origin: bottom left; }
-.spine.is-reading:hover .spine-face { transform: rotate(5deg) translateY(-5px); }
-.spine.is-reading { margin-right: 7px; }
+.spine.is-reading .spine-face { transform: rotate(4deg) translateY(1px); transform-origin: bottom left; }
+.spine.is-reading:hover .spine-face { transform: rotate(4deg) translateY(-5px); }
+.spine.is-reading { margin-right: 10px; }
 
 .bookmark {
   position: absolute;
@@ -360,8 +360,8 @@ h1 {
 .cover {
   position: relative;
   flex: 0 0 auto;
-  width: 68px;
-  height: 96px;
+  width: 64px;
+  height: 92px;
   border-radius: 3px;
   overflow: hidden;
   background: var(--c, #333);
@@ -451,7 +451,11 @@ h1 {
 .card-note {
   margin: 11px 0 0;
   font-size: 12.5px;
-  line-height: 1.6;
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
   color: color-mix(in srgb, var(--ink) 82%, var(--paper));
   border-left: 2px solid color-mix(in srgb, var(--c, #999) 55%, transparent);
   padding-left: 9px;

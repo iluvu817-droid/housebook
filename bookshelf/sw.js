@@ -1,5 +1,5 @@
 /* 언이의 인생 책장 — offline shell */
-const CACHE = 'shelf-v15';
+const CACHE = 'shelf-v16';
 const ASSETS = [
   './',
   'index.html',
