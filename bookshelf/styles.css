@@ -560,7 +560,7 @@ h1 {
 .sheet-x:hover { background: var(--field); }
 
 .sheet-body {
-  padding: 6px 18px 10px;
+  padding: 6px 18px 24px;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
