@@ -1,21 +1,41 @@
 /* 오늘의 한글 공부 — 앱 로직
-   모든 기록은 이 기기의 localStorage에만 날짜별(YYYY-MM-DD)로 저장됩니다.
+   두 가지 모드(🧸 27개월 놀이 / 📖 한글 떼기)가 각자의 체크·메모·달력 기록을 가집니다.
+   모든 기록은 이 기기의 localStorage에만 날짜별(YYYY-MM-DD)·모드별로 저장됩니다.
    서버 전송·계정·개인정보 없음. */
 (function () {
   'use strict';
 
   var KEY = 'ddiane-hangul-v1';
   var COUNT = 5;
-  var DEFAULT_ITEMS = [
-    '오늘 배운 글자를 보고 읽을 수 있다.',
-    '자음과 모음을 조합할 수 있다.',
-    '두 글자 단어를 소리 내어 읽는다.',
-    '읽은 단어의 뜻을 이해한다.',
-    '오늘 배운 단어 3개를 기억한다.'
-  ];
+  var MODE_ORDER = ['play', 'read'];
+  var MODES = {
+    play: {
+      label: '27개월 놀이',
+      short: '놀이',
+      items: [
+        '내 이름·가족 이름 글자 찾아보기',
+        '그림책에서 오늘의 단어 1개 손가락으로 짚기',
+        '동물·탈것 의성어/의태어 따라 말하기',
+        '간판이나 물건에서 익숙한 글자 발견하기',
+        '소리·그림 한글 놀이 앱 5분 즐기기'
+      ]
+    },
+    read: {
+      label: '한글 떼기',
+      short: '떼기',
+      items: [
+        '오늘 배운 글자를 보고 읽을 수 있다.',
+        '자음과 모음을 조합할 수 있다.',
+        '두 글자 단어를 소리 내어 읽는다.',
+        '읽은 단어의 뜻을 이해한다.',
+        '오늘 배운 단어 3개를 기억한다.'
+      ]
+    }
+  };
   var WEEK_FULL = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
   var WEEK_SHORT = ['일', '월', '화', '수', '목', '금', '토'];
   var SVG_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg>';
+  var EMPTY_DAY = { c: [false, false, false, false, false], w: ['', '', ''] };
 
   var $ = function (id) { return document.getElementById(id); };
   var checksEl = $('checks');
@@ -28,6 +48,7 @@
   var sheetBody = $('sheetBody');
   var sheetFoot = $('sheetFoot');
   var toastEl = $('toast');
+  var modeBtns = Array.prototype.slice.call(document.querySelectorAll('.mode'));
 
   /* ── 날짜 도우미 ── */
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
@@ -39,33 +60,76 @@
   function monthLabel(y, m) { return y + '년 ' + (m + 1) + '월'; }
 
   /* ── 저장 ── */
-  var state = load();
+  function normDay(d) {
+    var c = (d && Array.isArray(d.c)) ? d.c.slice(0, COUNT) : [];
+    while (c.length < COUNT) c.push(false);
+    var w = (d && Array.isArray(d.w)) ? d.w.slice(0, 3) : [];
+    while (w.length < 3) w.push('');
+    return {
+      c: c.map(Boolean),
+      w: w.map(function (v) { return typeof v === 'string' ? v : ''; })
+    };
+  }
+
+  function normItems(list, mode) {
+    var out = [];
+    for (var i = 0; i < COUNT; i++) {
+      var v = (Array.isArray(list) && typeof list[i] === 'string') ? list[i].trim() : '';
+      out.push(v || MODES[mode].items[i]);
+    }
+    return out;
+  }
 
   function load() {
-    var base = { items: DEFAULT_ITEMS.slice(), days: {} };
+    var base = { v: 2, mode: null, items: {}, days: {} };
+    MODE_ORDER.forEach(function (m) { base.items[m] = MODES[m].items.slice(); });
+
     var raw = null;
     try { raw = localStorage.getItem(KEY); } catch (e) { raw = null; }
     if (!raw) return base;
     var data;
     try { data = JSON.parse(raw); } catch (e) { return base; }
     if (!data || typeof data !== 'object') return base;
-    if (Array.isArray(data.items) && data.items.length === COUNT) {
-      base.items = data.items.map(function (t, i) {
-        return (typeof t === 'string' && t.trim()) ? t : DEFAULT_ITEMS[i];
+
+    /* v1: items 배열 + days[날짜] = {c,w}  → 읽기(한글 떼기) 기록으로 옮긴다 */
+    if (Array.isArray(data.items)) {
+      base.items.read = normItems(data.items, 'read');
+      base.mode = 'read';
+    } else if (data.items && typeof data.items === 'object') {
+      MODE_ORDER.forEach(function (m) {
+        if (Array.isArray(data.items[m])) base.items[m] = normItems(data.items[m], m);
       });
     }
+
     if (data.days && typeof data.days === 'object') {
       Object.keys(data.days).forEach(function (k) {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
-        var d = data.days[k] || {};
-        var c = Array.isArray(d.c) ? d.c.slice(0, COUNT) : [];
-        while (c.length < COUNT) c.push(false);
-        var w = Array.isArray(d.w) ? d.w.slice(0, 3) : [];
-        while (w.length < 3) w.push('');
-        base.days[k] = { c: c.map(Boolean), w: w.map(function (v) { return typeof v === 'string' ? v : ''; }) };
+        var v = data.days[k];
+        if (!v || typeof v !== 'object') return;
+        var entry = {};
+        if (v.play || v.read) {
+          if (v.play) entry.play = normDay(v.play);
+          if (v.read) entry.read = normDay(v.read);
+        } else {
+          entry.read = normDay(v); /* v1 */
+        }
+        base.days[k] = entry;
       });
     }
+
+    if (data.mode === 'play' || data.mode === 'read') base.mode = data.mode;
     return base;
+  }
+
+  var state = load();
+
+  /* 처음 여는 기기: 저장된 모드가 없으면, 한글 떼기 기록이 있으면 그쪽, 없으면 27개월 놀이 */
+  function initialMode() {
+    if (state.mode && MODES[state.mode]) return state.mode;
+    var hasRead = Object.keys(state.days).some(function (k) {
+      return state.days[k].read && countOf(state.days[k].read) > 0;
+    });
+    return hasRead ? 'read' : 'play';
   }
 
   function saveState() {
@@ -73,17 +137,30 @@
   }
 
   function dayOf(dateStr, create) {
-    var d = state.days[dateStr];
-    if (!d && create !== false) {
+    var entry = state.days[dateStr];
+    if (!entry) {
+      if (create === false) return EMPTY_DAY;
+      entry = {};
+      state.days[dateStr] = entry;
+    }
+    var d = entry[state.mode];
+    if (!d) {
+      if (create === false) return EMPTY_DAY;
       d = { c: [], w: ['', '', ''] };
       for (var i = 0; i < COUNT; i++) d.c.push(false);
-      state.days[dateStr] = d;
+      entry[state.mode] = d;
     }
-    return d || { c: [false, false, false, false, false], w: ['', '', ''] };
+    return d;
   }
 
-  function countOf(d) { var n = 0; for (var i = 0; i < COUNT; i++) if (d.c[i]) n++; return n; }
-  function hasAny(dateStr) { var d = state.days[dateStr]; return !!d && countOf(d) > 0; }
+  function countOf(d) { var n = 0; for (var i = 0; i < COUNT; i++) if (d && d.c[i]) n++; return n; }
+  /* 연속 학습일은 두 모드를 합쳐서 센다 — 모드를 바꿔도 이어지도록 */
+  function hasAnyMode(dateStr) {
+    var e = state.days[dateStr];
+    if (!e) return false;
+    return MODE_ORDER.some(function (m) { return e[m] && countOf(e[m]) > 0; });
+  }
+  function itemsOf(mode) { return state.items[mode || state.mode]; }
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -98,13 +175,23 @@
   var wordTimer = null;
   var savedTimer = null;
 
+  if (!state.mode) state.mode = initialMode();
+
   /* ── 화면 ── */
   function renderAll() {
+    renderModes();
     renderDate();
     renderChecks();
     renderProgress();
     renderWords();
     renderStreak();
+  }
+
+  function renderModes() {
+    modeBtns.forEach(function (btn) {
+      var on = btn.getAttribute('data-mode') === state.mode;
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
   }
 
   function renderDate() {
@@ -120,7 +207,8 @@
   function renderChecks() {
     var day = dayOf(sel, false);
     var locked = isFuture(sel);
-    checksEl.innerHTML = state.items.map(function (text, i) {
+    var items = itemsOf();
+    checksEl.innerHTML = items.map(function (text, i) {
       return '<li><button class="checkrow" role="checkbox" aria-checked="' + (!!day.c[i]) + '" data-act="toggle" data-i="' + i + '">' +
         '<span class="box" aria-hidden="true">' + SVG_CHECK + '</span>' +
         '<span class="txt">' + esc(text) + '</span></button></li>';
@@ -132,7 +220,8 @@
     var n = countOf(dayOf(sel, false));
     var pct = Math.round(n / COUNT * 100);
     var locked = isFuture(sel);
-    var when = sel === todayStr() ? '오늘의 체크' : (parseDate(sel).getMonth() + 1) + '월 ' + parseDate(sel).getDate() + '일 체크';
+    var d = parseDate(sel);
+    var when = sel === todayStr() ? '오늘의 체크' : (d.getMonth() + 1) + '월 ' + d.getDate() + '일 체크';
     $('progLabel').textContent = when + ' ' + n + ' / ' + COUNT;
     $('progPct').textContent = pct + '%';
     $('barFill').style.width = pct + '%';
@@ -161,8 +250,8 @@
   function renderStreak() {
     var n = 0;
     var d = new Date();
-    if (!hasAny(todayStr())) d.setDate(d.getDate() - 1);
-    while (hasAny(ymd(d)) && n < 3650) { n++; d.setDate(d.getDate() - 1); }
+    if (!hasAnyMode(todayStr())) d.setDate(d.getDate() - 1);
+    while (hasAnyMode(ymd(d)) && n < 3650) { n++; d.setDate(d.getDate() - 1); }
     $('streakNum').textContent = n;
     var el = $('streak');
     el.classList.toggle('zero', n === 0);
@@ -186,6 +275,14 @@
       savedTag.textContent = '자동 저장';
       savedTag.classList.remove('on');
     }, 1600);
+  }
+
+  /* ── 모드 전환 ── */
+  function setMode(mode) {
+    if (!MODES[mode] || mode === state.mode) return;
+    state.mode = mode;
+    saveState();
+    renderAll();
   }
 
   /* ── 체크 토글 ── */
@@ -240,6 +337,7 @@
     }
     sheetWrap.hidden = false;
     document.body.classList.add('noscroll');
+    toastEl.classList.remove('show');
   }
 
   function closeSheet() {
@@ -261,8 +359,9 @@
     for (var b = 0; b < lead; b++) cells += '<span class="calblank"></span>';
     for (var day = 1; day <= days; day++) {
       var ds = y + '-' + pad(m + 1) + '-' + pad(day);
-      var d = state.days[ds];
-      var n = d ? countOf(d) : 0;
+      var entry = state.days[ds];
+      var modeDay = entry && entry[state.mode];
+      var n = modeDay ? countOf(modeDay) : 0;
       if (n === COUNT) complete++;
       if (n > 0) recorded++;
       var cls = 'calday';
@@ -280,6 +379,7 @@
     var weekHead = WEEK_SHORT.map(function (w) { return '<span>' + w + '</span>'; }).join('');
 
     sheetBody.innerHTML =
+      '<p class="cal-mode">' + (state.mode === 'play' ? '🧸' : '📖') + ' ' + MODES[state.mode].label + ' 기록</p>' +
       '<div class="cal-top">' +
         '<div class="cal-month">' + monthLabel(y, m) + '</div>' +
         '<div class="cal-navs">' +
@@ -296,9 +396,11 @@
   }
 
   function renderSettingsSheet() {
+    var items = itemsOf();
     sheetTitle.textContent = '체크 항목 편집';
-    sheetBody.innerHTML = '<p class="edit-note">아이 성장에 맞춰 문구를 바꿀 수 있어요. 다섯 칸을 비우면 기본 문구로 돌아가고, 이미 지난 날의 기록은 그대로 남아요.</p>' +
-      state.items.map(function (t, i) {
+    sheetBody.innerHTML = '<p class="cal-mode">' + (state.mode === 'play' ? '🧸' : '📖') + ' ' + MODES[state.mode].label + '</p>' +
+      '<p class="edit-note">아이 성장에 맞춰 문구를 바꿀 수 있어요. 다섯 칸을 비우면 그 모드의 기본 문구로 돌아가고, 이미 지난 날의 기록은 그대로 남아요. 모드마다 항목이 따로 저장돼요.</p>' +
+      items.map(function (t, i) {
         return '<div class="editrow"><span class="num" aria-hidden="true">' + (i + 1) + '</span>' +
           '<input type="text" maxlength="60" value="' + esc(t) + '" aria-label="체크 항목 ' + (i + 1) + '" data-item="' + i + '"></div>';
       }).join('');
@@ -312,19 +414,19 @@
     var next = [];
     for (var i = 0; i < COUNT; i++) {
       var v = inputs[i] ? inputs[i].value.trim() : '';
-      next.push(v || DEFAULT_ITEMS[i]);
+      next.push(v || MODES[state.mode].items[i]);
     }
-    state.items = next;
+    state.items[state.mode] = next;
     saveState();
     closeSheet();
     renderChecks();
     renderProgress();
-    toast('체크 항목을 저장했어요');
+    toast(MODES[state.mode].label + ' 항목을 저장했어요');
   }
 
   function resetItems() {
     sheetBody.querySelectorAll('[data-item]').forEach(function (inp, i) {
-      inp.value = DEFAULT_ITEMS[i];
+      inp.value = MODES[state.mode].items[i];
     });
     toast('기본 문구를 채웠어요 · 저장을 눌러 주세요');
   }
@@ -335,6 +437,9 @@
     if (!el) return;
     var act = el.getAttribute('data-act');
     switch (act) {
+      case 'mode':
+        setMode(el.getAttribute('data-mode'));
+        break;
       case 'prev':
         sel = shiftDate(sel, -1);
         renderAll();
@@ -398,6 +503,7 @@
     }
   });
 
+  saveState();
   renderAll();
 
   /* ── 서비스 워커 ── */

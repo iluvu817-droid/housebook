@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png" type="image/png">
-<link rel="stylesheet" href="styles.css?v=1">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
 <div class="app">
@@ -40,6 +40,15 @@
   </header>
 
   <main>
+    <div class="modes" role="tablist" aria-label="학습 모드">
+      <button class="mode" role="tab" data-act="mode" data-mode="play" aria-selected="true">
+        <span aria-hidden="true">🧸</span>27개월 놀이
+      </button>
+      <button class="mode" role="tab" data-act="mode" data-mode="read" aria-selected="false">
+        <span aria-hidden="true">📖</span>한글 떼기
+      </button>
+    </div>
+
     <div class="datestrip">
       <button class="dnav" data-act="prev" aria-label="이전 날">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6 9 12l5.5 6"/></svg>
@@ -103,6 +112,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
