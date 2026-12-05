@@ -595,7 +595,8 @@ window.PLAY_REFS = {
     { label: "아이사랑 놀이와 학습 · 10~12개월", url: "https://www.childcare.go.kr/?menuno=452" }
   ],
   13: [
-    { label: "아이사랑 놀이와 학습 · 13~24개월", url: "https://www.childcare.go.kr/?menuno=460" }
+    { label: "아이사랑 놀이와 학습 · 13~24개월", url: "https://www.childcare.go.kr/?menuno=460" },
+    { label: "서울시 월령별 영아보육프로그램", url: "https://seoul.childcare.go.kr/ccef/community/data/DataSlPL.jsp?BBSGB=1088" }
   ],
   25: [
     { label: "아이사랑 놀이와 학습 · 25~36개월", url: "https://www.childcare.go.kr/?menuno=466" },
