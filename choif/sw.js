@@ -2,7 +2,7 @@
  * 앱 껍데기 + 레시피 데이터를 미리 받아 두고, 사진은 볼 때마다 캐시한다.
  * 파일을 고치면 CACHE 이름을 올리면 새로 받는다.
  */
-const CACHE = 'choif-recipe-v1';
+const CACHE = 'choif-recipe-v2';
 const SHELL = [
   './',
   './index.html',

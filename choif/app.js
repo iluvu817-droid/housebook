@@ -58,7 +58,7 @@
 
   function cardHTML(it) {
     const ing = (it.ingredients || []).slice(0, 6).join(' · ');
-    return `<button class="card" data-id="${it.id}" aria-label="${esc(it.dish)} 상세 보기">
+    return `<div class="card" data-id="${it.id}" role="button" tabindex="0" aria-label="${esc(it.dish)} 상세 보기">
       <img class="thumb" src="${thumb(it.id)}" alt="${esc(it.dish)}" loading="lazy" decoding="async">
       <button class="star" data-fav="${it.id}" aria-pressed="${favs.has(it.id)}" aria-label="즐겨찾기">★</button>
       <div class="body">
@@ -67,7 +67,7 @@
         <span class="meta">${esc((it.date || '').replace(/-/g, '.'))}${it.views ? ' · 조회 ' + it.views.toLocaleString() : ''}</span>
         <span class="ing">${esc(ing)}</span>
       </div>
-    </button>`;
+    </div>`;
   }
 
   function render() {
@@ -198,7 +198,13 @@
     closeModals();
     buildPrint(list.slice(0, 60));
   });
-  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModals(); });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModals();
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('card')) {
+      e.preventDefault();
+      openDetail(e.target.dataset.id);
+    }
+  });
 
   /* ---------- 시작 ---------- */
   fetch('./data/recipes.json', { cache: 'no-cache' })
