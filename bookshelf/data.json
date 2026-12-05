@@ -1,0 +1,18 @@
+{
+ "v": 1,
+ "books": [
+  {
+   "id": "seed-bujaui-geureut",
+   "title": "부자의 그릇",
+   "author": "이즈미 마사토",
+   "year": "2026",
+   "started": "2026-12-03",
+   "finished": "",
+   "rating": 0,
+   "note": "적은 돈도 소중히 다루는 이야기가 기억에 남아 골랐어요",
+   "color": "#2f5d50",
+   "cover": ""
+  }
+ ],
+ "goals": {}
+}

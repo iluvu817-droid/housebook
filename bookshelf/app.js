@@ -201,6 +201,17 @@
     reading.forEach(b => { row.appendChild(buildSpine(b, i++)); });
     done.forEach(b => { row.appendChild(buildSpine(b, i++)); });
 
+    if (books.length && EDITABLE) {
+      const add = document.createElement('button');
+      add.type = 'button';
+      add.className = 'slot slot-mini';
+      add.dataset.year = String(year);
+      add.setAttribute('aria-label', year + '년에 책 꽂기');
+      add.innerHTML = '<span class="plus">＋</span>';
+      add.addEventListener('click', () => openForm(null, year));
+      row.appendChild(add);
+    }
+
     if (!books.length) {
       if (EDITABLE) {
         const slot = document.createElement('button');
@@ -226,17 +237,23 @@
 
     const count = document.createElement('div');
     count.className = 'count';
+    const showGoal = books.length > 0 || year === THIS_YEAR;
     count.innerHTML =
       '<b>' + done.length + '권</b>' +
-      '<span>(' +
-        '<button type="button" class="goal-btn" data-year="' + year + '">목표 ' + goal + '권</button>' +
-        ' · ' + pct + '%)</span>' +
+      (showGoal
+        ? '<span>(' +
+            '<button type="button" class="goal-btn" data-year="' + year + '">목표 ' + goal + '권</button>' +
+            ' · ' + pct + '%)</span>'
+        : '') +
       (reading.length ? '<span class="dot">·</span><span>읽는 중 ' + reading.length + '권</span>' : '');
     shelf.appendChild(count);
 
     if (scrollMemory[year]) {
       requestAnimationFrame(() => { row.scrollLeft = scrollMemory[year] || 0; });
     }
+    requestAnimationFrame(() => {
+      if (row.scrollWidth > row.clientWidth + 4) row.classList.add('scrollable');
+    });
     return shelf;
   }
 
@@ -257,16 +274,21 @@
       book.title + (book.author ? ', ' + book.author : '') +
       (book.finished ? ', ' + fmtDate(book.finished) + ' 완독' : ', 읽는 중'));
 
+    const face = document.createElement('span');
+    face.className = 'spine-face';
+
     const span = document.createElement('span');
     span.className = 'spine-title';
     span.textContent = book.title;
-    b.appendChild(span);
+    face.appendChild(span);
 
     if (!book.finished) {
       const mk = document.createElement('span');
       mk.className = 'bookmark';
-      b.appendChild(mk);
+      face.appendChild(mk);
     }
+    b.appendChild(face);
+    b.addEventListener('animationend', () => { b.style.animation = 'none'; }, { once: true });
     return b;
   }
 
@@ -274,6 +296,7 @@
   let openCardEl = null;
   let openSpineEl = null;
   let cardOpenedAt = 0;
+  let scrollGuardUntil = 0;
 
   function closeCard() {
     if (openCardEl) openCardEl.remove();
@@ -345,6 +368,7 @@
     openCardEl = card;
     openSpineEl = spineEl;
     cardOpenedAt = Date.now();
+    scrollGuardUntil = Date.now() + 450;
   }
 
   function placeCard(card, spineEl, shelf) {
@@ -361,16 +385,25 @@
     left = Math.max(2, Math.min(left, maxLeft));
 
     const line = shelf.querySelector('.shelf-line');
+    const row = shelf.querySelector('.books');
     const lineTop = line.getBoundingClientRect().top - shelfRect.top;
-    let top = lineTop - ch - 12;
+    const rowH = row ? row.offsetHeight : 0;
+    // 책등을 가리지 않도록 선반 위쪽에 띄우고, 자리가 없으면 선반에 겹쳐 놓는다
+    const vh = window.innerHeight;
+    let top = lineTop - rowH - ch - 6;
     let below = false;
     if (shelfRect.top + top < 8) {
-      top = lineTop + 14;
-      below = true;
+      // 위에 자리가 없으면 선반 아래로 (화면 안에 들어올 때만)
+      if (shelfRect.top + lineTop + 14 + ch < vh - 12) {
+        top = lineTop + 14;
+        below = true;
+      } else {
+        top = lineTop - ch - 12;
+      }
     }
     card.classList.toggle('card-below', below);
     card.style.left = left + 'px';
-    card.style.top = Math.max(0, top) + 'px';
+    card.style.top = top + 'px';
   }
 
   /* ── form ─────────────────────────────── */
@@ -637,7 +670,10 @@
   window.addEventListener('resize', () => {
     closeCard();
   });
-  document.addEventListener('scroll', () => { closeCard(); }, true);
+  // 책장 안에서 좌우로 넘길 때만 카드를 닫는다 (페이지 스크롤은 따라온다)
+  shelvesEl.addEventListener('scroll', () => {
+    if (Date.now() > scrollGuardUntil) closeCard();
+  }, true);
 
   Array.from(document.querySelectorAll('[data-close]')).forEach(el => {
     el.addEventListener('click', () => { closeForm(); closeStore(); });
@@ -708,6 +744,22 @@
   /* ── boot ─────────────────────────────── */
   if (EMBED) document.body.classList.add('embed');
   render();
+
+  (async function hydrate() {
+    let hasSaved = false;
+    try { hasSaved = !!localStorage.getItem(KEY); } catch (e) { hasSaved = false; }
+    if (hasSaved) return;
+    try {
+      const res = await fetch('data.json', { cache: 'no-store' });
+      if (!res.ok) return;
+      const remote = await res.json();
+      if (remote && Array.isArray(remote.books) && remote.books.length) {
+        data = { v: 1, books: remote.books.filter(b => b && b.title), goals: remote.goals || {} };
+        render();
+      }
+    } catch (e) { /* offline: 씨앗 책으로 보여 준다 */ }
+  })();
+
   if (!storageOk) toast('저장이 막힌 화면이에요 — 보기 전용으로 열렸어요');
 
   if (!EMBED && 'serviceWorker' in navigator && location.protocol === 'https:') {

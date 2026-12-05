@@ -1,5 +1,5 @@
 /* 언이의 인생 책장 — offline shell */
-const CACHE = 'shelf-v5';
+const CACHE = 'shelf-v15';
 const ASSETS = [
   './',
   'index.html',
@@ -8,7 +8,8 @@ const ASSETS = [
   'manifest.json',
   'icon-192.png',
   'icon-512.png',
-  'apple-touch-icon.png'
+  'apple-touch-icon.png',
+  'data.json'
 ];
 
 self.addEventListener('install', e => {

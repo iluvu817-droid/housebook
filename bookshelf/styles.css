@@ -149,6 +149,10 @@ h1 {
   -webkit-overflow-scrolling: touch;
 }
 .books::-webkit-scrollbar { display: none; }
+.books.scrollable {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent 100%);
+}
 
 .shelf-line {
   height: 2px;
@@ -194,6 +198,18 @@ h1 {
   flex: 0 0 auto;
   width: var(--w, 22px);
   height: var(--h, 112px);
+  padding: 0;
+  background: none;
+  border: 0;
+  -webkit-tap-highlight-color: transparent;
+  animation: shelve .5s cubic-bezier(.2, .85, .3, 1) both;
+  animation-delay: calc(var(--i, 0) * 26ms);
+}
+
+/* 손가락이 닿는 면은 반듯하게 두고, 기울기는 안쪽 면만 */
+.spine-face {
+  position: absolute;
+  inset: 0;
   border-radius: 2px 2px 1px 1px;
   background: var(--c);
   color: var(--tc, #fff);
@@ -205,11 +221,8 @@ h1 {
     inset -2px 0 0 rgba(0, 0, 0, .16),
     inset 2px 0 0 rgba(255, 255, 255, .16),
     0 1px 2px rgba(0, 0, 0, .12);
-  transform: translateY(0);
+  transform-origin: bottom center;
   transition: transform .26s cubic-bezier(.2, .9, .25, 1), box-shadow .26s ease;
-  -webkit-tap-highlight-color: transparent;
-  animation: shelve .5s cubic-bezier(.2, .85, .3, 1) both;
-  animation-delay: calc(var(--i, 0) * 26ms);
 }
 
 @keyframes shelve {
@@ -218,8 +231,8 @@ h1 {
 }
 
 /* headband + tail band */
-.spine::before,
-.spine::after {
+.spine-face::before,
+.spine-face::after {
   content: "";
   position: absolute;
   left: 0;
@@ -230,8 +243,8 @@ h1 {
   opacity: .55;
   pointer-events: none;
 }
-.spine::before { top: 5px; }
-.spine::after { bottom: 5px; }
+.spine-face::before { top: 5px; }
+.spine-face::after { bottom: 5px; }
 
 .spine-title {
   writing-mode: vertical-rl;
@@ -247,10 +260,11 @@ h1 {
   pointer-events: none;
 }
 
-.spine:hover { transform: translateY(-7px); box-shadow: inset -2px 0 0 rgba(0, 0, 0, .16), inset 2px 0 0 rgba(255, 255, 255, .16), 0 12px 18px -8px rgba(0, 0, 0, .4); }
-.spine.is-open { transform: translateY(-9px); }
-.spine.is-reading { transform: rotate(5deg) translateY(1px); transform-origin: bottom left; margin-right: 3px; }
-.spine.is-reading:hover { transform: rotate(5deg) translateY(-5px); }
+.spine:hover .spine-face { transform: translateY(-7px); box-shadow: inset -2px 0 0 rgba(0, 0, 0, .16), inset 2px 0 0 rgba(255, 255, 255, .16), 0 12px 18px -8px rgba(0, 0, 0, .4); }
+.spine.is-open .spine-face { transform: translateY(-9px); }
+.spine.is-reading .spine-face { transform: rotate(5deg) translateY(1px); transform-origin: bottom left; }
+.spine.is-reading:hover .spine-face { transform: rotate(5deg) translateY(-5px); }
+.spine.is-reading { margin-right: 7px; }
 
 .bookmark {
   position: absolute;
@@ -295,6 +309,14 @@ h1 {
   transition: border-color .2s, color .2s;
 }
 .slot .plus { font-size: 17px; line-height: 1; }
+.slot-mini {
+  width: 26px;
+  height: 96px;
+  border-style: dashed;
+  opacity: .5;
+  margin-left: 6px;
+}
+.slot-mini:hover { opacity: 1; }
 .slot:hover { border-color: color-mix(in srgb, var(--ink) 45%, transparent); color: var(--ink); }
 
 /* ── book card ────────────────────────── */
@@ -760,7 +782,8 @@ input[type="date"] { min-height: 44px; }
 /* ── notion embed view ────────────────── */
 body.embed { background: transparent; }
 body.embed .page { max-width: none; padding: 10px 14px calc(env(safe-area-inset-bottom) + 26px); }
-body.embed h1 { font-size: 26px; }
+body.embed h1 { font-size: 26px; line-height: 1.12; }
+body.embed .shelves { padding-top: 14px; }
 body.embed .eyebrow { font-size: 9.5px; margin-bottom: 4px; }
 body.embed .lede,
 body.embed .foot,
