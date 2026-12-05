@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>오늘의 한글 공부</title>
+<meta name="description" content="매일 5가지, 가볍게 확인하는 오늘의 한글 공부 — 체크와 오늘 배운 글자·단어를 날짜별로 기록하는 한글 학습 노트">
+<meta name="theme-color" content="#F7F3EA">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="오늘의 한글 공부">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="titles">
+      <p class="eyebrow">HANGUL · 매일 한 글자</p>
+      <h1>오늘의 한글 공부</h1>
+      <p class="sub">매일 5가지, 가볍게 확인해요</p>
+    </div>
+    <div class="top-actions">
+      <div class="streak" id="streak" title="연속 학습일" aria-label="연속 학습일">
+        <span class="spark" aria-hidden="true">✦</span>
+        <span id="streakNum">0</span><span class="unit">일</span>
+      </div>
+      <button class="icon-btn" data-act="settings" aria-label="체크 항목 편집">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+          <path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/>
+          <circle cx="15" cy="7" r="2.1"/><circle cx="9" cy="12" r="2.1"/><circle cx="17" cy="17" r="2.1"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div class="datestrip">
+      <button class="dnav" data-act="prev" aria-label="이전 날">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6 9 12l5.5 6"/></svg>
+      </button>
+      <button class="date-center" data-act="calendar" aria-label="달력 보기">
+        <span id="dateLabel">—</span>
+        <span class="tag" id="dateTag">오늘</span>
+      </button>
+      <button class="dnav" data-act="next" aria-label="다음 날">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6 15 12l-5.5 6"/></svg>
+      </button>
+      <span class="vline" aria-hidden="true"></span>
+      <button class="cal-btn" data-act="calendar" aria-label="학습 달력">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3.5" y="5" width="17" height="15.5" rx="3.2"/><path d="M3.5 9.5h17M8 3.5v3M16 3.5v3"/>
+          <circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none"/>
+        </svg>
+      </button>
+    </div>
+
+    <section class="card checkcard" id="checkCard" aria-labelledby="checkTitle">
+      <div class="card-head">
+        <h2 id="checkTitle" class="eyebrow">DAILY CHECK</h2>
+        <span class="head-note" id="headNote">5가지</span>
+      </div>
+      <ul class="checks" id="checks"></ul>
+      <div class="progress">
+        <div class="progress-top">
+          <span id="progLabel">오늘의 체크 0 / 5</span>
+          <span class="pct" id="progPct">0%</span>
+        </div>
+        <div class="bar"><i id="barFill"></i></div>
+      </div>
+    </section>
+
+    <section class="card words" id="wordsCard">
+      <div class="card-head">
+        <h2>오늘 배운 글자 · 단어 3개</h2>
+        <span class="saved" id="savedTag">자동 저장</span>
+      </div>
+      <div class="wordrows" id="wordRows"></div>
+    </section>
+
+    <p class="quote">“아이의 속도에 맞춰, 오늘도 한 글자씩”</p>
+    <p class="foot">이 기기에만 저장돼요 · 어디로도 보내지 않아요</p>
+  </main>
+</div>
+
+<div class="sheet-wrap" id="sheetWrap" hidden>
+  <div class="sheet-backdrop" data-act="closesheet"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 id="sheetTitle"></h2>
+      <button class="icon-btn tiny" data-act="closesheet" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+    <div class="sheet-foot" id="sheetFoot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js?v=1"></script>
+</body>
+</html>
