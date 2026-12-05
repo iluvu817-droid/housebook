@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>🍳 초이프 레시피북</title>
+<meta name="description" content="유튜브 '초이프' 쇼츠 423편에서 모은 집밥 레시피 399가지 — 재료·만드는 법·원본 영상까지.">
+<meta name="theme-color" content="#FFFDF7">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="초이프">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="./styles.css?v=1">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-row">
+    <div class="brand">
+      <span class="brand-mark">🍳</span>
+      <div class="brand-txt">
+        <h1>초이프 레시피북</h1>
+        <p id="subline">쇼츠 423편에서 고른 399가지</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="favBtn" class="round-btn" aria-pressed="false" title="즐겨찾기만 보기" aria-label="즐겨찾기">★</button>
+      <button id="printBtn" class="round-btn" title="인쇄 · PDF" aria-label="인쇄">🖨️</button>
+    </div>
+  </div>
+
+  <div class="search">
+    <span class="search-ico" aria-hidden="true">🔍</span>
+    <input id="q" type="search" inputmode="search" autocomplete="off"
+           placeholder="메뉴·재료로 찾기 (예: 두부, 5분, 전자레인지)" aria-label="검색">
+    <button id="clearQ" class="clear" aria-label="검색어 지우기" hidden>✕</button>
+  </div>
+
+  <nav class="chips" id="cats" aria-label="카테고리"></nav>
+  <div class="subrow">
+    <span class="count" id="count"></span>
+    <button id="sortBtn" class="chip chip-sort" aria-label="정렬 바꾸기">최신순 ⇅</button>
+  </div>
+</header>
+
+<main class="grid" id="grid" aria-live="polite"></main>
+
+<p class="foot-note">
+  사진은 초이프 영상 화면이에요. 카드를 누르면 재료와 순서가, <b>영상 보기</b>를 누르면 원본 쇼츠가 열립니다.<br>
+  <a href="./assets/pdf/choif-recipes-a5x2.pdf" target="_blank" rel="noopener">🖨️ 인쇄용 PDF (A4 가로 · A5 카드 2개, 207쪽) 내려받기</a>
+</p>
+
+<!-- 상세 -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <article class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="레시피 상세">
+    <button class="sheet-close" data-close aria-label="닫기">✕</button>
+    <div id="sheetBody"></div>
+  </article>
+</div>
+
+<!-- 인쇄 -->
+<div class="modal" id="printModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <article class="sheet sheet-print" role="dialog" aria-modal="true" aria-label="인쇄">
+    <button class="sheet-close" data-close aria-label="닫기">✕</button>
+    <h2>🖨️ 인쇄하기</h2>
+    <p class="hint">A4 가로 한 장에 레시피 카드 2개가 들어가요. 종이를 반 접으면 A5 카드가 됩니다.</p>
+    <div class="print-opts">
+      <label class="opt"><input type="radio" name="pr" value="all" checked> 전체 <b id="prAll"></b></label>
+      <label class="opt"><input type="radio" name="pr" value="cat"> 지금 고른 분류 <b id="prCat"></b></label>
+      <label class="opt"><input type="radio" name="pr" value="fav"> 즐겨찾기 <b id="prFav"></b></label>
+      <label class="opt"><input type="radio" name="pr" value="view"> 화면에 보이는 것 <b id="prView"></b></label>
+    </div>
+    <div class="print-btns">
+      <button id="doPrint" class="btn-primary">이 카드들 인쇄</button>
+      <a class="btn-ghost" href="./assets/pdf/choif-recipes-a5x2.pdf" target="_blank" rel="noopener">PDF 열기 (207쪽)</a>
+    </div>
+    <p class="hint small">PDF는 표지·목차·QR까지 들어간 완성본이에요. 아이폰 사파리에서 열어 공유 → 프린트를 누르면 됩니다.</p>
+  </article>
+</div>
+
+<div id="printArea" aria-hidden="true"></div>
+
+<script src="./app.js?v=1"></script>
+</body>
+</html>
