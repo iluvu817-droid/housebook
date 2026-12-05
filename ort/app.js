@@ -442,7 +442,7 @@
   function renderGuide() {
     var html = '';
     html += '<div class="card">' +
-      '<h2 style="font-family:\'Gowun Batang\',Georgia,serif;font-size:17px;margin:0 0 4px;color:var(--navy)">풍차돌리기란?</div>' +
+      '<h2 style="font-family:\'Gowun Batang\',Georgia,serif;font-size:17px;margin:0 0 4px;color:var(--navy)">풍차돌리기란?</h2>' +
       '<p class="small muted" style="margin:0 0 14px">한 단계를 끝내고 다음으로 넘어가는 대신, 윗단계를 읽으면서 아래단계를 계속 함께 돌리는 방식이에요. 완벽하게 한 번 읽는 것보다 여러 번 도는 게 남는다는 생각.</p>' +
       '<div class="step"><span class="n">1</span><div><h3>책 한 권 = 영상 한 편</h3><p>오늘 읽을 책과 같은 제목의 낭독 영상을 먼저 봐요. 그림이 같아서 아이가 “이 책!” 하고 알아봐요.</p></div></div>' +
       '<div class="step"><span class="n">2</span><div><h3>같은 책 2~3회 반복</h3><p>1회독은 그림·이야기, 2회독은 문장 따라 말하기, 3회독은 아이가 먼저 말해 보기. 체크리스트 ①②③이 그래서 있어요.</p></div></div>' +
