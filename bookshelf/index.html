@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>언이의 인생 책장</title>
+<meta name="description" content="한 해에 읽은 책을 책등으로 꽂아 두는 인생 책장 — 책등을 누르면 표지와 한줄평이 떠올라요." />
+<meta name="theme-color" content="#FBF8F1" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="인생 책장" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icon-192.png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div class="brand">
+      <p class="eyebrow">언이의 인생 책장</p>
+      <h1>shelf of years</h1>
+    </div>
+    <div class="top-actions">
+      <button type="button" id="addBtn" class="btn-add">＋ 책 꽂기</button>
+      <button type="button" id="moreBtn" class="btn-more" aria-label="보관함 열기">⋯</button>
+    </div>
+  </header>
+
+  <p class="lede">한 해에 읽은 책이 책등으로 꽂힙니다. 책등을 누르면 표지와 한줄평이 떠올라요.</p>
+
+  <main id="shelves" class="shelves"></main>
+
+  <footer class="foot">
+    <p class="foot-line">읽은 책은 해마다 이 책장에 하나씩 늘어납니다.</p>
+    <p class="foot-tip">사파리에서 <b>공유 → 홈 화면에 추가</b>하면 앱처럼 열 수 있어요.</p>
+  </footer>
+</div>
+
+<!-- 책 꽂기 / 고치기 -->
+<div class="sheet-layer" id="sheetLayer" hidden>
+  <div class="sheet-scrim" data-close="1"></div>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <header class="sheet-head">
+      <h2 id="sheetTitle">책 꽂기</h2>
+      <button type="button" class="sheet-x" data-close="1" aria-label="닫기">✕</button>
+    </header>
+
+    <div class="sheet-body">
+      <div class="preview" id="preview" aria-hidden="true">
+        <div class="preview-strip">
+          <div class="preview-spine" id="previewSpine"><span id="previewSpineText">책 제목</span></div>
+        </div>
+        <div class="preview-line"></div>
+      </div>
+
+      <label class="field">
+        <span class="label">책 제목</span>
+        <input id="f-title" type="text" placeholder="예: 부자의 그릇" autocomplete="off" maxlength="60" />
+      </label>
+
+      <label class="field">
+        <span class="label">지은이</span>
+        <input id="f-author" type="text" placeholder="예: 이즈미 마사토" autocomplete="off" maxlength="40" />
+      </label>
+
+      <div class="field-row">
+        <label class="field">
+          <span class="label">완독일 <em>(비우면 읽는 중)</em></span>
+          <input id="f-date" type="date" />
+        </label>
+        <label class="field field-narrow">
+          <span class="label">연도</span>
+          <select id="f-year"></select>
+        </label>
+      </div>
+
+      <div class="field">
+        <span class="label">별점</span>
+        <div class="stars" id="starRow" role="radiogroup" aria-label="별점">
+          <button type="button" data-star="1" aria-label="1점">★</button>
+          <button type="button" data-star="2" aria-label="2점">★</button>
+          <button type="button" data-star="3" aria-label="3점">★</button>
+          <button type="button" data-star="4" aria-label="4점">★</button>
+          <button type="button" data-star="5" aria-label="5점">★</button>
+        </div>
+      </div>
+
+      <label class="field">
+        <span class="label">한줄평 <em>(30자 안팎)</em></span>
+        <textarea id="f-note" rows="2" placeholder="이 책을 한 문장으로 남긴다면" maxlength="80"></textarea>
+      </label>
+
+      <div class="field">
+        <span class="label">책등 색</span>
+        <div class="swatches" id="swatches"></div>
+      </div>
+
+      <details class="field field-more">
+        <summary>표지 사진 주소 넣기 <em>(선택)</em></summary>
+        <input id="f-cover" type="url" inputmode="url" placeholder="https://…" autocomplete="off" />
+        <p class="hint">알라딘·교보 표지 이미지 주소를 붙이면 카드에 그 표지가 뜹니다.</p>
+      </details>
+    </div>
+
+    <footer class="sheet-foot">
+      <button type="button" class="btn-ghost" data-close="1">그만두기</button>
+      <button type="button" class="btn-primary" id="saveBtn">책장에 꽂기</button>
+    </footer>
+  </section>
+</div>
+
+<!-- 보관함 -->
+<div class="sheet-layer" id="storeLayer" hidden>
+  <div class="sheet-scrim" data-close="1"></div>
+  <section class="sheet sheet-small" role="dialog" aria-modal="true" aria-labelledby="storeTitle">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <header class="sheet-head">
+      <h2 id="storeTitle">보관함</h2>
+      <button type="button" class="sheet-x" data-close="1" aria-label="닫기">✕</button>
+    </header>
+    <div class="sheet-body">
+      <p class="hint">책장은 이 기기의 브라우저에 저장됩니다. 기기를 바꾸거나 노션 안에서 열 때는 이 글을 복사해 두면 그대로 되살릴 수 있어요.</p>
+      <textarea id="storeText" rows="7" spellcheck="false"></textarea>
+      <div class="store-btns">
+        <button type="button" class="btn-ghost" id="copyBtn">복사하기</button>
+        <button type="button" class="btn-ghost" id="importBtn">붙여넣은 글로 되살리기</button>
+      </div>
+      <p class="hint" id="storeMsg" hidden></p>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
