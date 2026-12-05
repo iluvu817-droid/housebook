@@ -9,6 +9,7 @@
   const FAV_KEY = 'choif_favs_v1';
 
   let DATA = [];
+  let COMPS = [];
   let cat = '전체';
   let q = '';
   let sort = 'new';          // new | name | views
@@ -86,8 +87,7 @@
 
   function openDetail(id) {
     const it = DATA.find((d) => d.id === id);
-    if (!it) return;
-    const ing = (it.ingredients && it.ingredients.length) ? it.ingredients.join(' · ') : '영상 설명란을 참고해 주세요';
+    if (!it) return;    const ing = (it.ingredients && it.ingredients.length) ? it.ingredients.join(' · ') : '영상 설명란을 참고해 주세요';
     const steps = (it.steps || []).map((s) => `<li>${esc(s)}</li>`).join('');
     const tags = (it.hashtags || []).filter((t) => !t.startsWith('초이프')).slice(0, 8).map((t) => `<span>#${esc(t)}</span>`).join('');
     $('#sheetBody').innerHTML = `
@@ -95,6 +95,7 @@
       <div class="inner">
         <div class="kicker">No.${String(it.no).padStart(3, '0')} · ${EMOJI[it.category] || ''} ${esc(it.category)}</div>
         <h2>${esc(it.dish)}</h2>
+        ${it.source === 'creator_file' ? `<div class="badge-src">📄 초이프가 배포한 레시피 파일에서 옮긴 레시피</div>` : ''}
         <div class="date">${esc((it.date || '').replace(/-/g, '.'))}${it.views ? ' · 조회수 ' + it.views.toLocaleString() : ''}</div>
         ${it.intro ? `<p class="intro">${esc(it.intro)}</p>` : ''}
         <h4>🧺 재료</h4>
@@ -119,7 +120,52 @@
   function closeModals() {
     $('#modal').hidden = true;
     $('#printModal').hidden = true;
+    $('#compModal').hidden = true;
     document.body.style.overflow = '';
+  }
+
+  /* ---------- 모음집 메뉴 ---------- */
+  function openComps() {
+    const total = COMPS.reduce((s, c) => s + c.count, 0);
+    $('#compBody').innerHTML = `
+      <div class="inner">
+        <h2>📺 모음집 메뉴</h2>
+        <p class="comp-intro">초이프 장문 모음집 ${COMPS.length}편의 설명란 타임라인을 그대로 옮겼어요. 모두 ${total}가지 메뉴이고, 그중 <b>베이지색 ‘레시피 있음’</b> 표시가 붙은 요리는 이 책에 재료·만드는 법까지 실려 있어요. 메뉴를 누르면 그 요리 장면부터 영상이 열립니다.</p>
+        <div class="comp-list">
+          ${COMPS.map((c) => `<button class="comp-item" data-comp="${esc(c.id)}">
+            <span class="n">${c.count}가지 ›</span>
+            <span class="t">${esc(c.label)}</span>
+            <div class="m">${esc((c.date || '').replace(/-/g, '.'))} · ${c.items.filter((i) => i.in_book).length}가지 수록</div>
+          </button>`).join('')}
+        </div>
+      </div>`;
+    $('#compModal').hidden = false;
+    document.body.style.overflow = 'hidden';
+    $('#compSheet').scrollTop = 0;
+  }
+
+  function openComp(id) {
+    const c = COMPS.find((x) => x.id === id);
+    if (!c) return;
+    $('#compBody').innerHTML = `
+      <div class="inner">
+        <div class="comp-head">
+          <div>
+            <h2>${esc(c.label)}</h2>
+            <div class="d">${esc((c.date || '').replace(/-/g, '.'))} · 메뉴 ${c.count}가지</div>
+          </div>
+        </div>
+        <div class="actions" style="margin-bottom:10px">
+          <a class="btn-primary" href="${c.url}" target="_blank" rel="noopener">▶ 모음집 영상 열기</a>
+          <button class="btn-ghost" data-back-comp>← 모음집 목록</button>
+        </div>
+        ${c.items.map((i) => `<a class="menu-row ${i.in_book ? 'book' : ''}" href="https://www.youtube.com/watch?v=${c.id}&t=${i.sec}s" target="_blank" rel="noopener">
+          <span class="ts">${esc(i.time)}</span>
+          <span class="dish">${esc(i.dish)}</span>
+          ${i.in_book ? `<span class="tag">레시피 있음${i.book_no ? ' No.' + i.book_no : ''}</span>` : '<span class="go">영상 ›</span>'}
+        </a>`).join('')}
+      </div>`;
+    $('#compSheet').scrollTop = 0;
   }
 
   /* ---------- 인쇄 ---------- */
@@ -144,6 +190,9 @@
   document.addEventListener('click', (e) => {
     const t = e.target;
     if (t.closest('[data-close]')) { closeModals(); return; }
+    const comp = t.closest('[data-comp]');
+    if (comp) { openComp(comp.dataset.comp); return; }
+    if (t.closest('[data-back-comp]')) { openComps(); return; }
     const chip = t.closest('#cats .chip');
     if (chip) {
       cat = chip.dataset.cat;
@@ -188,6 +237,7 @@
     render();
   });
   $('#printBtn').addEventListener('click', () => { $('#printModal').hidden = false; });
+  $('#compBtn').addEventListener('click', () => { if (COMPS.length) openComps(); });
   $('#doPrint').addEventListener('click', () => {
     const mode = document.querySelector('input[name="pr"]:checked').value;
     const list = mode === 'all' ? sortList(DATA)
@@ -207,11 +257,17 @@
   });
 
   /* ---------- 시작 ---------- */
+  fetch('./data/compilations.json', { cache: 'no-cache' })
+    .then((r) => r.json())
+    .then((c) => { COMPS = c; })
+    .catch(() => { COMPS = []; });
+
   fetch('./data/recipes.json', { cache: 'no-cache' })
     .then((r) => r.json())
     .then((d) => {
       DATA = d;
-      $('#subline').textContent = `쇼츠 423편에서 고른 ${d.length}가지`;
+      const extra = d.filter((x) => x.source === 'creator_file').length;
+      $('#subline').textContent = `쇼츠 423편 + 모음집 14편에서 고른 ${d.length}가지`;
       renderChips();
       render();
       const hash = location.hash.replace('#', '');
