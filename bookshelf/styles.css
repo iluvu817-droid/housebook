@@ -463,6 +463,7 @@ h1 {
 
 /* ── sheets ───────────────────────────── */
 .sheet-layer { position: fixed; inset: 0; z-index: 60; }
+.sheet-layer[hidden], .toast[hidden], #storeMsg[hidden] { display: none !important; }
 
 .sheet-scrim {
   position: absolute;
