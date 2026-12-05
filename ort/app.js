@@ -119,7 +119,7 @@
       meta: ['36쪽 안팎', '줄거리 말하기', '약 18권'],
       books: ["The Flying Carpet", "The Rainbow Machine", "The Evil Genie", "Save Floppy!", "Pocket Money", "Viking Adventure"],
       videos: [
-        PLAY('Oxford reading tree level 8 stories', 'MKI Kids vids', 'PLFRNrpZBIf01VsCc0xBwT3ju8GhbHa_d', '전편'),
+        PLAY('Oxford reading tree level 8 stories', 'MKI Kids vids', 'PLFRNprpZBIf01VsCc0xBwT3ju8GhbHa_d', '전편'),
         PLAY('Oxford Reading Tree Read Aloud · All Stages', 'Arsal Reading Club', 'PLL2o_tuxEUoONUNB675nU9brv6Cyg477I', '253편')
       ]
     },
@@ -130,7 +130,7 @@
       meta: ['챕터북 입문', '3회독 권장', '약 18권'],
       books: ["Green Island", "Storm Castle", "Superdog", "The Litter Queen", "The Quest", "Survival Adventure"],
       videos: [
-        PLAY('oxford reading tree level 9 stories', 'MKI Kids vids', 'PLFRNrpZBIf1_EP4Sjr9XmG39wlJfV0vL', '전편'),
+        PLAY('oxford reading tree level 9 stories', 'MKI Kids vids', 'PLFRNprpZBIf1_EP4Sjr9XmG39wlJfV0vL', '전편'),
         PLAY('Read-Aloud · All Stages', 'Arsal Reading Club', 'PLL2o_tuxEUoONUNB675nU9brv6Cyg477I', '253편')
       ]
     }
