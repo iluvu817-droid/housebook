@@ -277,7 +277,7 @@
     $('#list').innerHTML = shown.map(cardHtml).join('');
     $('#empty').hidden = shown.length > 0;
     var active = state.age !== 'all' || state.subject !== 'all' || state.guestOnly || state.freeOnly || state.favOnly;
-    $('#countLine').innerHTML = shown.length + '곳' + (active ? '만 골라서 보는 중' : ' 전부 보기');
+    $('#countLine').innerHTML = shown.length + '곳' + (active ? '만 골라서 보는 중' : ' 모두 보기');
     renderToday();
   }
 
