@@ -1,0 +1,38 @@
+{
+  "name": "ORT 풍차돌리기 · 무료 사이트 모음",
+  "short_name": "ORT 풍차",
+  "description": "Oxford Reading Tree 무료 eBook·유튜브 낭독 모음과 Stage별 풍차돌리기(3회독) 체크리스트",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "/housebook/ort/",
+  "scope": "/housebook/ort/",
+  "id": "/housebook/ort/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF5E8",
+  "theme_color": "#1F2A44",
+  "categories": [
+    "education",
+    "kids"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

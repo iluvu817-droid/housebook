@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ORT 풍차돌리기 · 무료 사이트 모음</title>
+<meta name="description" content="Oxford Reading Tree 무료 eBook·유튜브 낭독 사이트 모음과 Stage별 풍차돌리기 체크리스트 — 한 권당 2~3회 반복, 책과 영상 1:1 매치">
+<meta name="theme-color" content="#1F2A44">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ORT 풍차">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">ORT</span>
+      <div class="brand-text">
+        <h1>ORT 풍차돌리기</h1>
+        <p id="brandSub">무료 사이트 &amp; 스터디 노트</p>
+      </div>
+    </div>
+    <button class="ghost-btn" data-act="tab" data-tab="guide" aria-label="가이드 열기">?</button>
+  </header>
+
+  <main id="main">
+    <section id="view-home" class="view" aria-label="홈"></section>
+    <section id="view-stage" class="view" aria-label="스테이지"></section>
+    <section id="view-sites" class="view" aria-label="무료 사이트"></section>
+    <section id="view-guide" class="view" aria-label="가이드"></section>
+  </main>
+
+  <nav class="tabbar" aria-label="주요 화면">
+    <button data-act="tab" data-tab="home"><span class="ticon" aria-hidden="true">🏡</span>홈</button>
+    <button data-act="tab" data-tab="stage"><span class="ticon" aria-hidden="true">🌳</span>스테이지</button>
+    <button data-act="tab" data-tab="sites"><span class="ticon" aria-hidden="true">🔗</span>사이트</button>
+    <button data-act="tab" data-tab="guide"><span class="ticon" aria-hidden="true">🪄</span>가이드</button>
+  </nav>
+</div>
+
+<div class="sheet-wrap" id="sheetWrap" hidden>
+  <div class="sheet-backdrop" data-act="closesheet"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <h2 id="sheetTitle"></h2>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js?v=1"></script>
+</body>
+</html>
