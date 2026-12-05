@@ -183,11 +183,8 @@
 
     const head = document.createElement('div');
     head.className = 'shelf-head';
-    head.innerHTML =
-      '<span class="year">' + year + '</span>' +
-      '<span class="year-note">' +
-        (books.length ? (books.length + '권의 책') : '아직 비어 있는 책장') +
-      '</span>';
+    head.innerHTML = '<span class="year">' + year + '</span>';
+    if (!books.length) shelf.classList.add('is-empty');
     shelf.appendChild(head);
 
     if (reading.length) {
@@ -305,7 +302,7 @@
       '<div class="card-line">' +
         (book.finished
           ? '<span>' + fmtDate(book.finished) + ' 완독</span>'
-          : '<span class="badge">읽는 중' + (book.started ? ' · ' + fmtDate(book.started) + '부터' : '') + '</span>') +
+          : '<span class="badge">읽는 중' + (book.started ? ' · ' + fmtDate(book.started) + ' 시작' : '') + '</span>') +
         (book.rating ? starHTML(book.rating) : '') +
       '</div>';
 
@@ -355,8 +352,12 @@
     const sRect = spineEl.getBoundingClientRect();
     const cw = card.offsetWidth;
     const ch = card.offsetHeight;
-    let left = sRect.left - shelfRect.left + sRect.width / 2 - cw / 2;
-    const maxLeft = Math.max(2, shelf.clientWidth - cw - 2);
+    const vw = document.documentElement.clientWidth;
+    const maxLeft = Math.max(2, vw - 8 - shelfRect.left - cw);
+    // 책등을 가리지 않도록 오른쪽 → 왼쪽 → 가운데 순서로 놓는다
+    let left = sRect.right - shelfRect.left + 10;
+    if (left > maxLeft) left = sRect.left - shelfRect.left - cw - 10;
+    if (left < 2 || left > maxLeft) left = sRect.left - shelfRect.left + sRect.width / 2 - cw / 2;
     left = Math.max(2, Math.min(left, maxLeft));
 
     const line = shelf.querySelector('.shelf-line');
@@ -525,7 +526,7 @@
       spine.scrollIntoView({ block: 'nearest', inline: 'center' });
       setTimeout(() => openCard(book, spine), 60);
     }
-    toast('『' + title + '』을 책장에 꽂았어요');
+    toast('『' + title + '』 책장에 꽂았어요');
   });
 
   /* ── goal edit ────────────────────────── */
@@ -613,7 +614,7 @@
         saveData();
         closeCard();
         render();
-        toast('『' + book.title + '』 완독을 축하해요 🎉');
+        toast('『' + book.title + '』 완독 축하해요 🎉');
         const spine = shelvesEl.querySelector('.spine[data-id="' + book.id + '"]');
         if (spine) setTimeout(() => openCard(book, spine), 80);
         return;
