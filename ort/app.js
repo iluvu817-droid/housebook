@@ -301,10 +301,12 @@
       '<circle class="bar" cx="48" cy="48" r="' + r + '" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"></circle>' +
       '</svg><div class="ring-num">' + pct + '%<small>풍차</small></div></div>';
   }
+  var CLASS_KEYS = { free: 1, signup: 1, uk: 1, ko: 1 };
   function tagHTML(tags) {
     var out = '';
     for (var i = 0; i < tags.length; i++) {
       var t = tags[i];
+      if (CLASS_KEYS[t]) continue; /* 앞에 붙인 색상 키는 글자로 쓰지 않는다 */
       out += '<span class="tag ' + (t === '무료' || t === '가입 없이' ? 'free' : t === '무료 가입' ? 'signup' : t === '영국만' || t === '영국 전용' ? 'uk' : t === '한국어' ? 'ko' : '') + '">' + esc(t) + '</span>';
     }
     return out;
