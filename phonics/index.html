@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>띠용이 파닉스 · 소리 놀이</title>
+<meta name="description" content="알파벳 이름보다 소리 먼저 — A~Z 음가와 대표 단어를 듣고, 첫소리 찾기 게임으로 놀고, 저자극 파닉스 영상 채널로 이어지는 27개월 맞춤 파닉스 앱">
+<meta name="theme-color" content="#FFF8EC">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="띠용이 파닉스">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<link rel="stylesheet" href="styles.css?v=1">
+<script>
+  window.__errs = [];
+  addEventListener('error', function (e) {
+    window.__errs.push((e.target && e.target.tagName ? 'res:' + e.target.tagName + ' ' + (e.target.src || '') : 'err:' + (e.message || e.type)));
+  }, true);
+  addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection:' + String(e.reason)); });
+</script>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">Aa</span>
+      <div class="brand-text">
+        <h1>띠용이 파닉스</h1>
+        <p id="brandSub">이름보다 소리 먼저</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <button class="pill" id="accentBtn" aria-label="미국식·영국식 발음 바꾸기"><span id="accentLabel">US</span><span id="accentFlag" aria-hidden="true">🇺🇸</span></button>
+      <button class="pill" id="speedBtn" aria-label="소리 속도 바꾸기"><span id="speedLabel">느리게</span></button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="view-sounds" class="view" aria-label="소리 놀이"></section>
+    <section id="view-game" class="view" aria-label="첫소리 찾기 게임"></section>
+    <section id="view-channels" class="view" aria-label="파닉스 영상 채널"></section>
+  </main>
+
+  <nav class="tabbar" aria-label="주요 화면">
+    <button class="tab is-on" data-tab="sounds"><span class="ticon" aria-hidden="true">🎧</span><span>소리 놀이</span></button>
+    <button class="tab" data-tab="game"><span class="ticon" aria-hidden="true">🎮</span><span>첫소리 찾기</span></button>
+    <button class="tab" data-tab="channels"><span class="ticon" aria-hidden="true">📺</span><span>영상 채널</span></button>
+  </nav>
+</div>
+
+<div class="sheet-wrap" id="sheetWrap" hidden>
+  <div class="sheet-backdrop" data-act="closeSheet"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 id="sheetTitle">엄마 가이드</h2>
+      <button class="icon-btn" data-act="closeSheet" aria-label="닫기">✕</button>
+    </div>
+    <div id="sheetBody" class="sheet-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js?v=1"></script>
+</body>
+</html>

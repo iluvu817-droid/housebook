@@ -1,0 +1,20 @@
+{
+  "name": "띠용이 파닉스 · 소리 놀이",
+  "short_name": "띠용이 파닉스",
+  "description": "알파벳 이름보다 소리 먼저 — 음가와 대표 단어 듣기, 첫소리 찾기 게임, 저자극 파닉스 영상 채널",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "/housebook/phonics/",
+  "scope": "/housebook/phonics/",
+  "id": "/housebook/phonics/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF8EC",
+  "theme_color": "#FFF8EC",
+  "categories": ["education", "kids"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
