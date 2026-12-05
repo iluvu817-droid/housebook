@@ -232,14 +232,13 @@
     var m = Math.floor(t / 60), s = Math.floor(t % 60);
     return m + ':' + (s < 10 ? '0' : '') + s;
   }
-  function durText() {
-    var d = videoEl.duration;
-    return (isFinite(d) && d > 0) ? fmt(d) : '--:--';
-  }
   function updateTimecode() {
     var el = $('#timecode');
     if (mediaKind === 'video') {
-      el.textContent = fmt(videoEl.currentTime) + ' / ' + durText();
+      var d = videoEl.duration;
+      el.textContent = (isFinite(d) && d > 0)
+        ? fmt(videoEl.currentTime) + ' / ' + fmt(d)
+        : fmt(videoEl.currentTime);
     } else if (mediaKind === 'image') {
       el.textContent = '사진 · 스틸컷';
     } else {
