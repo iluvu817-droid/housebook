@@ -1,5 +1,5 @@
 /* 언이의 인생 책장 — offline shell */
-const CACHE = 'shelf-v1';
+const CACHE = 'shelf-v3';
 const ASSETS = [
   './',
   'index.html',
@@ -12,7 +12,11 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(CACHE)
+      .then(c => Promise.all(ASSETS.map(a => c.add(a).catch(() => {}))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', e => {
@@ -29,14 +33,29 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
 
+  // 페이지는 늘 최신을 먼저 (없으면 저장본)
+  if (req.mode === 'navigate') {
+    e.respondWith(
+      fetch(req)
+        .then(res => {
+          const copy = res.clone();
+          caches.open(CACHE).then(c => c.put('index.html', copy)).catch(() => {});
+          return res;
+        })
+        .catch(() => caches.match('index.html', { ignoreSearch: true }))
+    );
+    return;
+  }
+
+  // 나머지는 저장본 먼저 보여 주고 뒤에서 갱신
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then(hit => {
-      if (hit) return hit;
-      return fetch(req).then(res => {
+      const fresh = fetch(req).then(res => {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
         return res;
-      }).catch(() => caches.match('index.html', { ignoreSearch: true }));
+      }).catch(() => hit);
+      return hit || fresh;
     })
   );
 });
