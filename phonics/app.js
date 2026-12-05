@@ -266,15 +266,17 @@
 
     if (g.done) {
       var msg = g.stars >= 7 ? '완벽해요! 띠용이 최고 🏆' : (g.stars >= 5 ? '아주 잘했어요! 👏' : '끝까지 해냈어요 🌱');
-      return head + '<div class="result-card">' +
+      var names = g.queue.map(function (x) { return x.L + x.e; }).join(' ');
+      return head + '<div class="result-wrap"><div class="result-card">' +
         '<div class="result-emoji">' + (g.stars >= 7 ? '🏆' : '🌟') + '</div>' +
         '<h2>' + msg + '</h2>' +
-        '<p class="result-stars">⭐ ' + g.stars + ' / ' + ROUND_LEN + '</p>' +
+        '<p class="result-stars">⭐ ' + g.stars + ' / ' + ROUND_LEN + ' · 모은 별 ' + S.stars + '개</p>' +
+        '<p class="result-letters">' + names + '</p>' +
         '<p class="result-sub">한 번 더 하면 더 잘할 수 있어요</p>' +
         '<div class="result-actions">' +
           '<button class="big-play" data-act="again">한 번 더</button>' +
-          '<button class="ghost-play" data-act="level" data-level="' + ((g.level % 3) + 1) + '">다른 단계</button>' +
-        '</div></div>';
+          '<button class="ghost-play" data-act="level" data-level="' + ((g.level % 3) + 1) + '">다음 단계</button>' +
+        '</div></div></div>';
     }
 
     var q = g.q;

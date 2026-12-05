@@ -502,3 +502,8 @@ img { display: block; max-width: 100%; }
 .view-game .choices { flex: 1 1 auto; min-height: 128px; align-items: stretch; }
 .view-game .choice { height: 100%; min-height: 128px; }
 .view-game .prompt { flex: none; }
+
+/* 결과 화면 가운데 정렬 */
+.view-game .result-wrap { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; }
+.view-game .result-card { width: 100%; }
+.result-letters { margin-top: 10px; font-size: 13px; line-height: 1.7; color: #8B8676; letter-spacing: .04em; }

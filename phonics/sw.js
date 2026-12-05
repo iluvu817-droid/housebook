@@ -3,13 +3,13 @@
      캐시 이름은 ddiane-phonics-* 만 쓰고, 정리할 때도 그 접두사만 지운다.
    ⚠ index.html · styles.css · app.js · manifest 는 네트워크 우선(4초) → 실패하면 캐시.
    ⚠ audio/ 는 한 번 들으면 캐시에 남겨 오프라인에서도 다시 들을 수 있게 한다(캐시 우선). */
-var CACHE = 'ddiane-phonics-v1';
+var CACHE = 'ddiane-phonics-v2';
 var PREFIX = 'ddiane-phonics-';
 var ASSETS = [
   './',
   './index.html',
-  './styles.css?v=1',
-  './app.js?v=1',
+  './styles.css?v=2',
+  './app.js?v=2',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
