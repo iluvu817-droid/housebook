@@ -4,12 +4,12 @@
    ⚠ index.html · styles.css · app.js · manifest 는 네트워크 우선으로 받아
    HTML과 JS 버전이 어긋나지 않게 한다(4초 안에 응답이 없거나 오프라인이면 캐시로 폴백).
    index.html의 파일 주소에는 ?v=1 쿼리가 붙어 있다 — 버전을 올릴 때 함께 올린다. */
-var CACHE = 'ddiane-worksheets-v1';
+var CACHE = 'ddiane-worksheets-v2';
 var PREFIX = 'ddiane-worksheets-';
 var ASSETS = [
   './',
   './index.html',
-  './styles.css?v=1',
+  './styles.css?v=2',
   './app.js?v=1',
   './manifest.json',
   './icon-192.png',
