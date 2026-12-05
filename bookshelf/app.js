@@ -57,7 +57,7 @@
       storageOk = true;
     } catch (e) {
       storageOk = false;
-      toast('이 화면에서는 저장이 막혀 있어요 — 사파리에서 열어 주세요');
+      if (!EMBED) toast('이 화면에서는 저장이 막혀 있어요 — 사파리에서 열어 주세요');
     }
   }
 
@@ -764,7 +764,7 @@
     } catch (e) { /* offline: 씨앗 책으로 보여 준다 */ }
   })();
 
-  if (!storageOk) toast('저장이 막힌 화면이에요 — 보기 전용으로 열렸어요');
+  if (!storageOk && !EMBED) toast('저장이 막힌 화면이에요 — 보기 전용으로 열렸어요');
 
   if (!EMBED && 'serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', () => {
