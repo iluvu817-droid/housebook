@@ -72,7 +72,8 @@
 
   /* ── 상태 ── */
   var KEY = 'cinema-editor-v1';
-  var state = { ratio: 9, frame: 'letterbox', grade: 'warm', text: '', color: '#F6D66B', font: 'sans', size: 54 };
+  var PAIRS = ['ko|en', 'ko|ja', 'en|ko'];
+  var state = { ratio: 9, frame: 'letterbox', grade: 'warm', text: '', color: '#F6D66B', font: 'sans', size: 54, pair: 'ko|en' };
   try {
     var saved = JSON.parse(localStorage.getItem(KEY) || '{}');
     Object.keys(state).forEach(function (k) { if (saved[k] !== undefined) state[k] = saved[k]; });
@@ -80,6 +81,7 @@
   if (!FRAMES[state.frame]) state.frame = 'letterbox';
   if (!GRADES[state.grade]) state.grade = 'warm';
   if (!FONT_STACK[state.font]) state.font = 'sans';
+  if (PAIRS.indexOf(state.pair) < 0) state.pair = 'ko|en';
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { }
@@ -380,6 +382,168 @@
   $('#sizeVal').textContent = state.size;
   sizeInput.addEventListener('input', function () {
     state.size = Number(sizeInput.value); $('#sizeVal').textContent = state.size; save(); render();
+  });
+
+  /* ── 자막 자동 번역 (API 키 없이) ──
+     번역은 사용자가 누를 때만, 그 문장만 구글/MyMemory로 보내요.
+     ① clients5.google.com(dict-chrome-ex) → ② translate.googleapis.com(gtx) → ③ MyMemory 순서로
+     시도하고, 모두 실패하면 안내만 남겨요.
+     ⚠ ①을 먼저 두는 이유: translate_a/single(gtx)은 응답에 Access-Control-Allow-Origin이
+     붙었다 빠졌다 해서, 브라우저에서 CORS 거부·콘솔 오류가 나는 경우가 있었어요(2026-12-05 실측).
+     ②는 ①이 막혔을 때만 타므로 평소엔 콘솔이 깨끗해요. */
+  var TR_ENDPOINTS = [
+    {
+      name: 'google',
+      url: function (s, t, q) {
+        return 'https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=' + s + '&tl=' + t + '&q=' + encodeURIComponent(q);
+      },
+      parse: function (d) {
+        if (typeof d === 'string') return d;
+        if (d && d.sentences) return d.sentences.map(function (x) { return (x && x.trans) || ''; }).join('');
+        if (Object.prototype.toString.call(d) === '[object Array]') {
+          return d.map(function (x) { return typeof x === 'string' ? x : ((x && x.trans) || ''); }).join('');
+        }
+        throw new Error('bad');
+      }
+    },
+    {
+      name: 'google-single',
+      url: function (s, t, q) {
+        return 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=' + s + '&tl=' + t + '&dt=t&q=' + encodeURIComponent(q);
+      },
+      parse: function (d) {
+        if (!d || !d[0] || !d[0].length) throw new Error('bad');
+        return d[0].map(function (seg) { return (seg && seg[0]) || ''; }).join('');
+      }
+    },
+    {
+      name: 'mymemory',
+      url: function (s, t, q) {
+        return 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(q) + '&langpair=' + s + '|' + t;
+      },
+      parse: function (d) {
+        var txt = d && d.responseData && d.responseData.translatedText;
+        if (!txt) throw new Error('bad');
+        if (d.responseStatus && Number(d.responseStatus) !== 200) throw new Error('bad');
+        if (/^(MYMEMORY WARNING|QUERY LENGTH LIMIT|PLEASE SELECT|INVALID)/i.test(txt)) throw new Error('limit');
+        return decodeEnt(String(txt));
+      }
+    }
+  ];
+
+  function decodeEnt(s) {
+    var ta = document.createElement('textarea');
+    ta.innerHTML = s;
+    return ta.value;
+  }
+
+  function fetchJSON(url, ms) {
+    return new Promise(function (resolve, reject) {
+      var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+      var timer = setTimeout(function () {
+        if (ctrl) { try { ctrl.abort(); } catch (e) { } }
+        reject(new Error('timeout'));
+      }, ms || 8000);
+      fetch(url, ctrl ? { mode: 'cors', signal: ctrl.signal } : { mode: 'cors' }).then(function (res) {
+        if (!res.ok) throw new Error('http ' + res.status);
+        return res.json();
+      }).then(function (d) {
+        clearTimeout(timer); resolve(d);
+      }).catch(function (e) {
+        clearTimeout(timer); reject(e);
+      });
+    });
+  }
+
+  var trLog = [];
+  function translateText(text, s, t) {
+    var i = 0;
+    function next() {
+      if (i >= TR_ENDPOINTS.length) return Promise.reject(new Error('all-failed'));
+      var ep = TR_ENDPOINTS[i++];
+      return fetchJSON(ep.url(s, t, text), 8000).then(function (d) {
+        var out = String(ep.parse(d) || '').replace(/\s+/g, ' ').trim();
+        if (!out) throw new Error('empty');
+        trLog.push(ep.name + ':ok');
+        return out;
+      }).catch(function (e) {
+        trLog.push(ep.name + ':' + ((e && e.message) || 'fail'));
+        return next();
+      });
+    }
+    return next();
+  }
+
+  var subWrap = $('#subText');
+  var translateBtn = $('#translateBtn');
+  var translateLabel = $('#translateLabel');
+  var swapBtn = $('#swapBtn');
+  var trStatus = $('#trStatus');
+  var trBusy = false;
+
+  function setTrStatus(msg, isErr) {
+    if (!msg) {
+      trStatus.textContent = '';
+      trStatus.classList.add('hidden');
+      trStatus.classList.remove('err');
+      return;
+    }
+    trStatus.textContent = msg;
+    trStatus.classList.remove('hidden');
+    trStatus.classList.toggle('err', !!isErr);
+  }
+
+  function commitSubtitle(value) {
+    subWrap.value = value;
+    state.text = value; save(); render();
+  }
+
+  Array.prototype.forEach.call($('#langSeg').children, function (b) {
+    b.classList.toggle('on', b.getAttribute('data-pair') === state.pair);
+    b.addEventListener('click', function () {
+      state.pair = b.getAttribute('data-pair'); save();
+      Array.prototype.forEach.call($('#langSeg').children, function (c) { c.classList.toggle('on', c === b); });
+      setTrStatus('');
+    });
+  });
+
+  translateBtn.addEventListener('click', function () {
+    if (trBusy) return;
+    var lines = subWrap.value.split('\n');
+    var src = (lines[0] || '').trim();
+    if (!src) {
+      setTrStatus('첫째 줄에 번역할 문장을 적어 주세요.', true);
+      subWrap.focus();
+      return;
+    }
+    var pair = state.pair.split('|');
+    trBusy = true;
+    translateBtn.disabled = true;
+    translateBtn.classList.add('busy');
+    translateLabel.textContent = '번역 중...';
+    setTrStatus('번역 중...');
+    translateText(src, pair[0], pair[1]).then(function (out) {
+      commitSubtitle(src + '\n' + out);
+      setTrStatus('');
+    }).catch(function () {
+      setTrStatus('번역이 안 됐어요. 인터넷을 확인하고 잠시 뒤 다시 눌러 주세요.', true);
+    }).then(function () {
+      trBusy = false;
+      translateBtn.disabled = false;
+      translateBtn.classList.remove('busy');
+      translateLabel.textContent = '✨ 자동 번역';
+    });
+  });
+
+  swapBtn.addEventListener('click', function () {
+    var lines = subWrap.value.split('\n');
+    if (lines.length < 2 || !lines[1].trim()) {
+      setTrStatus('두 줄이 모두 있어야 바꿀 수 있어요.', true);
+      return;
+    }
+    var rest = lines.slice(2);
+    commitSubtitle([lines[1], lines[0]].concat(rest).join('\n'));
+    setTrStatus('');
   });
 
   /* ── 재생 버튼 ── */

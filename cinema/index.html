@@ -16,7 +16,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="preload" href="fonts/bodoni.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/barlow-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=1">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
 <div class="app">
@@ -94,9 +94,25 @@
       <div class="card">
         <div class="card-head">
           <h2>시네마 자막</h2>
-          <span class="card-sub">최대 2줄</span>
+          <span class="card-sub">최대 2줄 · 번역</span>
         </div>
-        <textarea id="subText" rows="2" maxlength="80" placeholder="첫째 줄&#10;둘째 줄"></textarea>
+        <textarea id="subText" rows="2" maxlength="200" placeholder="첫째 줄&#10;둘째 줄"></textarea>
+
+        <div class="tr-row">
+          <div class="seg mini tr-lang" id="langSeg" role="group" aria-label="번역 언어">
+            <button type="button" data-pair="ko|en" class="on">한 → 영</button>
+            <button type="button" data-pair="ko|ja">한 → 일</button>
+            <button type="button" data-pair="en|ko">영 → 한</button>
+          </div>
+        </div>
+        <div class="tr-row">
+          <button class="btn gold small tr-go" id="translateBtn" type="button">
+            <span id="translateLabel">✨ 자동 번역</span>
+          </button>
+          <button class="btn ghost small" id="swapBtn" type="button">↕ 줄 바꾸기</button>
+        </div>
+        <p class="tr-status hidden" id="trStatus" role="status" aria-live="polite"></p>
+
         <div class="opt-row">
           <div class="seg mini" id="colorSeg" role="group" aria-label="자막 색">
             <button type="button" data-color="#F6D66B" class="on">노란색</button>
@@ -162,6 +178,7 @@
         <ol class="steps">
           <li><b>영상 · 사진</b>을 골라요.</li>
           <li>프레임 · 색감 · 자막을 눌러서 바꿔요. 화면에서 바로 보여요.</li>
+          <li>자막 첫째 줄에 쓰고 <b>✨ 자동 번역</b>을 누르면 둘째 줄에 번역이 채워져요. <b>↕ 줄 바꾸기</b>로 위아래를 바꿀 수 있어요.</li>
           <li><b>영상으로 저장</b>을 누르면 영상 길이만큼 녹화돼요(실시간).</li>
           <li>끝나면 <b>공유 → 비디오 저장</b>으로 앨범에 넣고, 캡컷에서 이어 편집해요.</li>
         </ol>
@@ -186,6 +203,7 @@
       <div class="card">
         <h3>개인정보</h3>
         <p class="body">고른 영상은 브라우저 안에서만 처리되고 어디에도 올라가지 않아요. 저장한 설정은 이 기기에만 남아요.</p>
+        <p class="body dim">자막 <b>✨ 자동 번역</b>을 누를 때만 그 문장이 번역을 위해 구글·MyMemory로 전송돼요. 영상과 사진은 전송되지 않아요.</p>
       </div>
 
       <p class="foot">Cinema Editor · housebook</p>
@@ -236,6 +254,6 @@
 
 <div class="toast hidden" id="toast"></div>
 <video id="video" playsinline webkit-playsinline preload="auto" crossorigin="anonymous" class="offscreen"></video>
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
