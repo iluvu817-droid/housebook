@@ -793,7 +793,9 @@ body.embed .lede,
 body.embed .foot,
 body.embed .btn-more { display: none; }
 body.embed .top { align-items: center; }
+body.embed .page { max-width: 768px; margin: 0 auto; }
 body.embed .shelf { margin-bottom: 26px; }
+body.embed .shelf.is-empty .books { height: 54px; }
 body.embed .books { height: 132px; }
 body.embed .spine { transform-origin: bottom center; }
 

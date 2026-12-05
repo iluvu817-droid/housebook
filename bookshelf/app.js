@@ -238,13 +238,12 @@
     const count = document.createElement('div');
     count.className = 'count';
     const showGoal = books.length > 0 || year === THIS_YEAR;
+    const goalText = EDITABLE
+      ? '<button type="button" class="goal-btn" data-year="' + year + '">목표 ' + goal + '권</button>'
+      : '<span>목표 ' + goal + '권</span>';
     count.innerHTML =
       '<b>' + done.length + '권</b>' +
-      (showGoal
-        ? '<span>(' +
-            '<button type="button" class="goal-btn" data-year="' + year + '">목표 ' + goal + '권</button>' +
-            ' · ' + pct + '%)</span>'
-        : '') +
+      (showGoal ? '<span>(' + goalText + ' · ' + pct + '%)</span>' : '') +
       (reading.length ? '<span class="dot">·</span><span>읽는 중 ' + reading.length + '권</span>' : '');
     shelf.appendChild(count);
 
