@@ -47,6 +47,8 @@ body {
   color: var(--cream);
   -webkit-font-smoothing: antialiased;
   line-height: 1.45;
+  word-break: keep-all;
+  overflow-wrap: break-word;
   min-height: 100svh;
 }
 .hidden { display: none !important; }
