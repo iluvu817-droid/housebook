@@ -1,0 +1,39 @@
+{
+  "name": "오늘 뭐 하고 놀지? · 1~36개월 놀이",
+  "short_name": "뭐 놀지",
+  "description": "1~36개월 개월수별 놀이와 우리 동네 장난감도서관·놀이공간을 한 화면에",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "/housebook/play/",
+  "scope": "/housebook/play/",
+  "id": "/housebook/play/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF4E4",
+  "theme_color": "#FBF4E4",
+  "categories": [
+    "parenting",
+    "lifestyle",
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "/housebook/play/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/housebook/play/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/housebook/play/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
