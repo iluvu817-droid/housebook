@@ -667,7 +667,7 @@
     return '<div class="card diarycard">' +
       '<div class="card-head"><h3>오늘 가장 기억에 남는 순간</h3><span class="muted">' + fmtMDW(d) + '</span></div>' +
       '<input id="diaryToday" class="diaryinput" maxlength="120" autocomplete="off" ' +
-      'placeholder="한 줄이면 충분해요 · 아이가 한 말, 내가 웃은 순간" value="' + esc(v) + '">' +
+      'placeholder="한 줄이면 충분해요 · 오늘의 장면 하나" value="' + esc(v) + '">' +
       '<div class="diaryfoot"><span id="diaryCount">' + v.length + '/120</span>' +
       '<button class="linkbtn" data-act="tab" data-tab="log">이번 달 일기 보기 →</button></div>' +
       '</div>';
