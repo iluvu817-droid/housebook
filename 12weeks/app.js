@@ -6,7 +6,7 @@
   'use strict';
 
   var LS_KEY = 'ddiane12weeks.v1';   /* v1에 쓰던 키 그대로 — 저장해 둔 기록을 잃지 않으려고 이름은 바꾸지 않는다 */
-  var VERSION = '2.0.0';
+  var VERSION = '2.1.0';
   var DAYS = ['월', '화', '수', '목', '금', '토', '일'];
   var WEEKS = 12;
   var RING_R = 42;
@@ -48,6 +48,7 @@
   var state = null;
   var sheetCtx = null;
   var toastTimer = null;
+  var diaryTimer = null;
 
   /* ───────── 날짜 도우미 ───────── */
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -104,7 +105,12 @@
 
   /* ───────── 상태 ───────── */
   function blank() {
-    return { v: 2, start: defaultStart(), goals: [], done: {}, mission: {}, memo: {}, selWeek: null };
+    return {
+      v: 3, start: defaultStart(), goals: [], done: {}, mission: {}, memo: {}, selWeek: null,
+      diary: {},   /* 'YYYY-MM-DD' → 하루 한 줄 */
+      motto: {},   /* 'YYYY-MM' → 이달의 캐치프레이즈 */
+      future: { v2027: '', acts: '' }   /* 2027년 12월 31일 미래의 나 */
+    };
   }
   /* 처음 켠 날이 12주 시작일보다 뒤면 그날부터 시작한다 */
   function defaultStart() { return todayStr() > PLAN_START ? todayStr() : PLAN_START; }
@@ -156,6 +162,25 @@
       });
     }
     if (Number.isInteger(raw.selWeek) && raw.selWeek >= 1 && raw.selWeek <= WEEKS) out.selWeek = raw.selWeek;
+    /* 하루 한 줄 일기 · 이달의 캐치프레이즈 · 2027 미래의 나 (v2.1.0) */
+    if (raw.diary && typeof raw.diary === 'object') {
+      Object.keys(raw.diary).forEach(function (k) {
+        if (!isDateStr(k)) return;
+        var t = raw.diary[k];
+        if (typeof t === 'string' && t.trim()) out.diary[k] = t.slice(0, 120);
+      });
+    }
+    if (raw.motto && typeof raw.motto === 'object') {
+      Object.keys(raw.motto).forEach(function (k) {
+        if (!/^\d{4}-\d{2}$/.test(k)) return;
+        var t = raw.motto[k];
+        if (typeof t === 'string' && t.trim()) out.motto[k] = t.slice(0, 60);
+      });
+    }
+    if (raw.future && typeof raw.future === 'object') {
+      if (typeof raw.future.v2027 === 'string') out.future.v2027 = raw.future.v2027.slice(0, 180);
+      if (typeof raw.future.acts === 'string') out.future.acts = raw.future.acts.slice(0, 600);
+    }
     return out;
   }
   function load() {
@@ -191,6 +216,43 @@
     return { planned: planned, done: done, pct: planned ? Math.round((done / planned) * 100) : 0 };
   }
   function totalChecks() { return Object.keys(state.done).length + Object.keys(state.mission).length; }
+
+  /* ───────── 하루 한 줄 · 월간 그래프 도우미 ───────── */
+  function monthKeyOf(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1); }
+  function monthLabel(d) { return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월'; }
+  function daysInMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }   /* m: 0~11 */
+  /* 그 날짜에 계획된 칸 수 / 실제로 체크한 칸 수 (요일 메인 미션 포함) */
+  function dayStats(dstr) {
+    var out = { planned: 0, done: 0 };
+    if (!isDateStr(dstr)) return out;
+    var d = parseDate(dstr);
+    var diff = diffDays(parseDate(state.start), d);
+    if (diff < 0 || diff >= WEEKS * 7) return out;
+    var w = Math.floor(diff / 7) + 1;
+    var ti = (d.getDay() + 6) % 7;
+    state.goals.forEach(function (g) {
+      g.actions.forEach(function (a) {
+        if (a.days.indexOf(ti) < 0) return;
+        out.planned++;
+        if (state.done[dkey(w, a.id, ti)]) out.done++;
+      });
+    });
+    out.planned++;
+    if (state.mission[mkey(w, ti)]) out.done++;
+    return out;
+  }
+  function monthStats(now) {
+    var y = now.getFullYear(), m = now.getMonth(), n = daysInMonth(y, m);
+    var total = 0, days = 0, diaryN = 0;
+    for (var i = 1; i <= n; i++) {
+      var ds = y + '-' + pad(m + 1) + '-' + pad(i);
+      var st = dayStats(ds);
+      total += st.done;
+      if (i <= now.getDate() && st.planned) days++;
+      if (state.diary[ds]) diaryN++;
+    }
+    return { total: total, days: days, diaryN: diaryN, todayDone: dayStats(todayStr()).done };
+  }
   /* 아침 → 오전 → 밤 순으로 보여 준다 */
   function whenRank(s) {
     s = String(s || '');
@@ -291,6 +353,23 @@
     sheetCtx = { kind: 'action', gid: g.id, aid: a ? a.id : null, days: days };
   }
 
+  /* ───────── 하루 한 줄 수정 시트 ───────── */
+  function openDiarySheet(ds) {
+    if (!isDateStr(ds)) return;
+    var v = state.diary[ds] || '';
+    openSheet(fmtMDW(parseDate(ds)) + ' 한 줄',
+      '<p class="sheet-sub">그날 가장 기억에 남는 순간을 한 줄로 적어 두세요.</p>' +
+      '<label class="fld"><span>한 줄 일기</span>' +
+      '<textarea id="fDiary" maxlength="120" placeholder="한 줄이면 충분해요">' + esc(v) + '</textarea></label>',
+      '<button class="btn" data-act="savediary" data-d="' + ds + '">저장</button>' +
+      (v ? '<button class="btn danger-soft" data-act="deldiary" data-d="' + ds + '">지우기</button>' : '') +
+      '<button class="btn btn-ghost" data-act="closesheet">닫기</button>');
+    setTimeout(function () {
+      var el = $('#fDiary');
+      if (el) { el.focus(); el.selectionStart = el.value.length; }
+    }, 90);
+  }
+
   /* ───────── 렌더 : 헤더·탭 ───────── */
   function renderHeader() {
     var sub = $('#brandSub');
@@ -316,6 +395,7 @@
     });
     if (state.tab === 'goal') renderGoal();
     else if (state.tab === 'week') renderWeek();
+    else if (state.tab === 'log') renderLog();
     else if (state.tab === 'all') renderAll();
     else renderSet();
     renderHeader();
@@ -558,6 +638,7 @@
       '</div></div>';
 
     if (w === cw && state.goals.length) h += todayCardHTML(w);
+    if (w === cw) h += diaryTodayHTML();
     h += missionCardHTML(w);
 
     if (!state.goals.length) {
@@ -576,6 +657,142 @@
     if (strip && chip) {
       strip.scrollLeft = chip.offsetLeft - strip.clientWidth / 2 + chip.offsetWidth / 2;
     }
+  }
+
+  /* ───────── 하루 한 줄 일기 (이번 주 화면) ───────── */
+  function diaryTodayHTML() {
+    var ds = todayStr();
+    var d = parseDate(ds);
+    var v = state.diary[ds] || '';
+    return '<div class="card diarycard">' +
+      '<div class="card-head"><h3>오늘 가장 기억에 남는 순간</h3><span class="muted">' + fmtMDW(d) + '</span></div>' +
+      '<input id="diaryToday" class="diaryinput" maxlength="120" autocomplete="off" ' +
+      'placeholder="한 줄이면 충분해요 · 아이가 한 말, 내가 웃은 순간" value="' + esc(v) + '">' +
+      '<div class="diaryfoot"><span id="diaryCount">' + v.length + '/120</span>' +
+      '<button class="linkbtn" data-act="tab" data-tab="log">이번 달 일기 보기 →</button></div>' +
+      '</div>';
+  }
+
+  /* ───────── 월간 꺾은선 그래프 (SVG) ───────── */
+  function chartSVG(now) {
+    var y = now.getFullYear(), m = now.getMonth(), n = daysInMonth(y, m), today = now.getDate();
+    var W = 340, H = 188, L = 26, R = 8, T = 12, B = 26;
+    var pw = W - L - R, ph = H - T - B;
+    var pts = [], plannedMax = 0, doneMax = 0, i, ds, st;
+    var startD = parseDate(state.start);
+    for (i = 1; i <= n; i++) {
+      ds = y + '-' + pad(m + 1) + '-' + pad(i);
+      st = dayStats(ds);
+      if (st.planned > plannedMax) plannedMax = st.planned;
+      /* 12주 시작일 이전과 오늘 이후는 점을 찍지 않는다 */
+      if (parseDate(ds) < startD) continue;
+      if (i <= today) {
+        if (st.done > doneMax) doneMax = st.done;
+        pts.push({ i: i, v: st.done });
+      }
+    }
+    var yMax = Math.max(4, Math.ceil(Math.max(plannedMax, doneMax) / 2) * 2);
+    function px(i) { return L + (n > 1 ? (i - 1) / (n - 1) * pw : pw / 2); }
+    function py(v) { return T + ph - (v / yMax) * ph; }
+    var g = [];
+    /* 가로 눈금 0 / 절반 / 최대 */
+    [0, yMax / 2, yMax].forEach(function (v) {
+      g.push('<line x1="' + L + '" y1="' + py(v).toFixed(1) + '" x2="' + (L + pw) + '" y2="' + py(v).toFixed(1) + '" ' +
+        'stroke="' + (v === 0 ? '#C6DAD3' : '#E4EFEA') + '"' + (v === 0 ? '' : ' stroke-dasharray="3 3"') + '/>');
+      g.push('<text x="' + (L - 5) + '" y="' + (py(v) + 3).toFixed(1) + '" text-anchor="end" class="chax">' + v + '</text>');
+    });
+    /* 세로 격자 5일마다 */
+    for (i = 1; i <= n; i++) {
+      if ((i - 1) % 5 !== 0) continue;
+      g.push('<line x1="' + px(i).toFixed(1) + '" y1="' + T + '" x2="' + px(i).toFixed(1) + '" y2="' + (T + ph) + '" stroke="#F1F7F4"/>');
+    }
+    /* 날짜 눈금 — 겹치지 않게 골라서 표시 */
+    var labels = [1];
+    [10, 20, 30, n].forEach(function (d) { if (d <= n && labels.indexOf(d) < 0) labels.push(d); });
+    labels = labels.filter(function (d) { return d === today || Math.abs(d - today) > 1; });
+    labels.push(today);
+    labels.sort(function (a, b) { return a - b; });
+    var keep = [];
+    labels.forEach(function (d) {
+      if (!keep.length || d - keep[keep.length - 1] >= 3) keep.push(d);
+      else if (d === today) keep[keep.length - 1] = d;
+    });
+    keep.forEach(function (d) {
+      g.push('<text x="' + px(d).toFixed(1) + '" y="' + (T + ph + 13) + '" text-anchor="middle" class="chax' + (d === today ? ' chon' : '') + '">' + d + '</text>');
+    });
+    /* 오늘 세로선 */
+    g.push('<line x1="' + px(today).toFixed(1) + '" y1="' + T + '" x2="' + px(today).toFixed(1) + '" y2="' + (T + ph) + '" stroke="#BFE8D9" stroke-dasharray="2 3"/>');
+    /* 선 + 점 */
+    if (pts.length > 1) {
+      g.push('<polyline fill="none" stroke="#2FB48C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="' +
+        pts.map(function (p) { return px(p.i).toFixed(1) + ',' + py(p.v).toFixed(1); }).join(' ') + '"/>');
+    }
+    pts.forEach(function (p) {
+      var last = (p.i === today);
+      g.push('<circle cx="' + px(p.i).toFixed(1) + '" cy="' + py(p.v).toFixed(1) + '" r="' + (last ? 4 : 2.8) + '" ' +
+        'fill="' + (last ? '#1E8A6B' : '#fff') + '" stroke="#2FB48C" stroke-width="' + (last ? 2 : 1.6) + '"/>');
+    });
+    if (pts.length) {
+      var lastP = pts[pts.length - 1];
+      g.push('<text x="' + px(lastP.i).toFixed(1) + '" y="' + (py(lastP.v) - 9).toFixed(1) + '" text-anchor="middle" class="chval">' + lastP.v + '</text>');
+    }
+    return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="이번 달 날짜별 실천 개수 꺾은선 그래프">' + g.join('') + '</svg>';
+  }
+
+  /* ───────── 이번 달 한 줄 모아보기 ───────── */
+  function monthDiaryHTML(now) {
+    var y = now.getFullYear(), m = now.getMonth(), n = daysInMonth(y, m), items = '';
+    for (var i = n; i >= 1; i--) {
+      var ds = y + '-' + pad(m + 1) + '-' + pad(i);
+      if (!state.diary[ds]) continue;
+      items += '<li><button class="ditem" data-act="editdiary" data-d="' + ds + '">' +
+        '<b>' + fmtMDW(parseDate(ds)) + '</b><span>' + esc(state.diary[ds]) + '</span></button></li>';
+    }
+    if (!items) return '<p class="empty-line">아직 이번 달 한 줄이 없어요. ‘이번 주’ 탭에서 오늘 한 줄을 적어 보세요.</p>';
+    return '<ul class="dlist">' + items + '</ul>';
+  }
+
+  /* ───────── 2027 미래의 나 카드 ───────── */
+  function futureCardHTML() {
+    var f = state.future || {};
+    return '<details class="card futurecard" open>' +
+      '<summary><span class="femoji" aria-hidden="true">🌅</span>' +
+      '<div class="fstext"><b>2027년 12월 31일, 미래의 나</b>' +
+      '<em>1년 뒤의 나를 먼저 그려 두면 오늘 할 일이 선명해져요</em></div><i class="chev" aria-hidden="true">▾</i></summary>' +
+      '<div class="fbody">' +
+      '<label class="fld"><span>그날의 나는 어떤 모습인가요?</span>' +
+      '<textarea id="futureV" maxlength="180" placeholder="예: 아이들과 웃으며 아침을 먹고, 오후엔 내 글을 쓰고 있다">' + esc(f.v2027 || '') + '</textarea></label>' +
+      '<label class="fld"><span>그날까지 매일 반복했을 행동 5개</span>' +
+      '<textarea id="futureActs" class="tall" maxlength="600" placeholder="한 줄에 하나씩&#10;예: 아침 물 한 잔 + 영양제 (2분)&#10;예: 블로그 글 1편 초안 쓰기 (10분)">' + esc(f.acts || '') + '</textarea></label>' +
+      '<p class="hint">여기 적은 행동은 ‘목표’ 탭에서 실행 행동으로 옮겨 담을 수 있어요.</p>' +
+      '</div></details>';
+  }
+
+  /* ───────── 렌더 : 기록(한 줄 일기 · 그래프 · 미래의 나) ───────── */
+  function renderLog() {
+    var now = new Date();
+    var mk = monthKeyOf(now);
+    var motto = state.motto[mk] || '';
+    var stats = monthStats(now);
+    var h = '<div class="step-head"><span class="step-badge">기록</span><h2>한 줄 일기와 그래프</h2>' +
+      '<p class="step-desc">오늘 체크한 만큼 그래프가 올라가고, 한 줄 일기가 이번 달 기록으로 쌓여요.</p></div>';
+
+    h += '<div class="card mottocard"><div class="card-head"><h3>이달의 캐치프레이즈</h3>' +
+      '<span class="pill">' + monthLabel(now) + '</span></div>' +
+      '<input id="mottoInput" class="mottoinput" maxlength="60" autocomplete="off" ' +
+      'placeholder="예: 오늘도 10분은 해낸다" value="' + esc(motto) + '">' +
+      '<p class="hint">한 문장이면 충분해요. 매달 새로 적어요.</p></div>';
+
+    h += '<div class="card chartcard"><div class="card-head"><h3>' + monthLabel(now) + ' 실천 그래프</h3>' +
+      '<span class="pill">오늘 ' + stats.todayDone + '개</span></div>' +
+      chartSVG(now) +
+      '<p class="hint">체크한 칸 수를 날짜별로 이은 그래프예요 · 이번 달 합계 <b>' + stats.total + '개</b></p></div>';
+
+    h += '<div class="card listcard"><div class="card-head"><h3>이번 달 한 줄 일기</h3>' +
+      '<span class="muted">' + stats.diaryN + '개</span></div>' + monthDiaryHTML(now) + '</div>';
+
+    h += futureCardHTML();
+    $('#view-log').innerHTML = h;
   }
 
   /* ───────── 렌더 : 12주 전체 ───────── */
@@ -648,6 +865,7 @@
       '<li><span>실행 행동</span><b>' + state.goals.reduce(function (n, g) { return n + g.actions.length; }, 0) + '개</b></li>' +
       '<li><span>완료 체크</span><b>' + chk + '칸</b></li>' +
       '<li><span>주간 회고</span><b>' + mem + '개</b></li>' +
+      '<li><span>하루 한 줄 일기</span><b>' + Object.keys(state.diary).length + '개</b></li>' +
       '<li><span>12주 시작일</span><b>' + state.start + '</b></li>' +
       '</ul></div>';
 
@@ -701,9 +919,10 @@
 
   function askClear() {
     confirmSheet('모두 지울까요?',
-      '목표 ' + state.goals.length + '개와 체크 기록 ' + totalChecks() + '칸, 회고가 모두 사라져요. 되돌릴 수 없어요.',
+      '목표 ' + state.goals.length + '개와 체크 기록 ' + totalChecks() + '칸, 회고·하루 한 줄 일기가 모두 사라져요. 되돌릴 수 없어요.',
       '모두 지우기', function () {
         state.goals = []; state.done = {}; state.mission = {}; state.memo = {};
+        state.diary = {}; state.motto = {}; state.future = { v2027: '', acts: '' };
         state.selWeek = currentWeek();
         save(); closeSheet();
         state.tab = 'goal';
@@ -922,6 +1141,23 @@
         });
       return;
     }
+    if (act === 'editdiary') { openDiarySheet(el.getAttribute('data-d')); return; }
+    if (act === 'savediary') {
+      var dds = el.getAttribute('data-d');
+      var dval = (($('#fDiary') || {}).value || '').trim();
+      if (!isDateStr(dds)) return;
+      if (dval) state.diary[dds] = dval.slice(0, 120); else delete state.diary[dds];
+      save(); closeSheet(); render();
+      toast(dval ? '한 줄을 저장했어요' : '한 줄을 지웠어요');
+      return;
+    }
+    if (act === 'deldiary') {
+      var xds = el.getAttribute('data-d');
+      if (isDateStr(xds)) { delete state.diary[xds]; save(); }
+      closeSheet(); render();
+      toast('한 줄을 지웠어요');
+      return;
+    }
     if (act === 'clearall') { askClear(); return; }
     if (act === 'export') { exportJSON(); return; }
     if (act === 'import') {
@@ -954,6 +1190,38 @@
       var c = $('#memoCount');
       if (c) c.textContent = val.length + '/120';
     }
+    /* 하루 한 줄 — 오늘 날짜에 바로 저장 */
+    if (e.target && e.target.id === 'diaryToday') {
+      var ds = todayStr();
+      var dv = e.target.value.slice(0, 120);
+      if (dv.trim()) state.diary[ds] = dv; else delete state.diary[ds];
+      save();
+      var dc = $('#diaryCount');
+      if (dc) {
+        dc.textContent = dv.length + '/120 · 저장됨';
+        clearTimeout(diaryTimer);
+        diaryTimer = setTimeout(function () {
+          var c2 = $('#diaryCount');
+          if (c2) c2.textContent = dv.length + '/120';
+        }, 1400);
+      }
+    }
+    /* 이달의 캐치프레이즈 */
+    if (e.target && e.target.id === 'mottoInput') {
+      var mk = monthKeyOf(new Date());
+      var mv = e.target.value.slice(0, 60);
+      if (mv.trim()) state.motto[mk] = mv; else delete state.motto[mk];
+      save();
+    }
+    /* 2027 미래의 나 */
+    if (e.target && e.target.id === 'futureV') {
+      state.future.v2027 = e.target.value.slice(0, 180);
+      save();
+    }
+    if (e.target && e.target.id === 'futureActs') {
+      state.future.acts = e.target.value.slice(0, 600);
+      save();
+    }
   });
 
   document.addEventListener('keydown', function (e) {
@@ -982,6 +1250,8 @@
         state.start = PLAN_START;
         save();
       }
+      /* v2로 저장해 둔 기록은 그대로 두고, 새 필드(일기·캐치프레이즈·미래의 나)까지 한 번 저장해 모양을 맞춘다 */
+      save();
     }
     state.tab = state.goals.length ? 'week' : 'goal';
     if (!state.selWeek) state.selWeek = currentWeek();

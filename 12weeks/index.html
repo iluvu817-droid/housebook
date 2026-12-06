@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png" type="image/png">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 <div class="app">
@@ -32,6 +32,7 @@
   <main id="main">
     <section id="view-goal" class="view" aria-label="목표"></section>
     <section id="view-week" class="view" aria-label="이번 주 실행"></section>
+    <section id="view-log" class="view" aria-label="기록"></section>
     <section id="view-all" class="view" aria-label="12주 스코어보드"></section>
     <section id="view-set" class="view" aria-label="설정"></section>
   </main>
@@ -39,6 +40,7 @@
   <nav class="tabbar" id="tabbar" aria-label="주요 화면">
     <button data-act="tab" data-tab="goal"><span class="ticon">🎯</span>목표</button>
     <button data-act="tab" data-tab="week"><span class="ticon">✅</span>이번 주</button>
+    <button data-act="tab" data-tab="log"><span class="ticon">📓</span>기록</button>
     <button data-act="tab" data-tab="all"><span class="ticon">📊</span>12주</button>
     <button data-act="tab" data-tab="set"><span class="ticon">⚙️</span>설정</button>
   </nav>
@@ -56,6 +58,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
