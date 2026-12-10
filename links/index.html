@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>어니그램 · unee_gram | 육아·나들이·내돈내산 살림 기록</title>
+<meta name="description" content="대구 두 딸 맘의 육아·나들이·내돈내산 살림 기록. 네이버 블로그·클립·스레드·유튜브를 한 곳에서.">
+<meta name="theme-color" content="#FDFAF6">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://iluvu817-droid.github.io/housebook/links/">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" href="../icon-192.png">
+
+<!-- 공유 카드(카카오톡·인스타 DM 등) 미리보기 -->
+<meta property="og:type" content="profile">
+<meta property="og:site_name" content="어니그램">
+<meta property="og:title" content="어니그램 · unee_gram">
+<meta property="og:description" content="대구 두 딸 맘의 육아·나들이·내돈내산 살림 기록">
+<meta property="og:url" content="https://iluvu817-droid.github.io/housebook/links/">
+<meta property="og:image" content="https://iluvu817-droid.github.io/housebook/icon-512.png">
+<meta name="twitter:card" content="summary">
+
+<style>
+  :root{
+    --cream:#FDFAF6;
+    --ink:#2C2723;
+    --sub:#82786F;
+    --line:rgba(44,39,35,.075);
+    --accent:#C4795240;
+    --terracotta:#C47952;
+    --sage:#7E9377;
+    --card:rgba(255,255,255,.88);
+    --shadow:0 2px 10px rgba(94,71,49,.055), 0 1px 2px rgba(94,71,49,.04);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    min-height:100vh;
+    padding:0 0 calc(96px + env(safe-area-inset-bottom)); /* 스크립트가 실제 고지 높이로 다시 맞춤 */
+    font-family:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard",
+                "Malgun Gothic", system-ui, sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(120% 55% at 6% -6%, #FBEADC 0%, rgba(251,234,220,0) 62%),
+      radial-gradient(95% 48% at 102% 2%, #EAF0E6 0%, rgba(234,240,230,0) 58%),
+      var(--cream);
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+    word-break:keep-all;
+  }
+  .wrap{
+    width:100%;
+    max-width:430px;
+    margin:0 auto;
+    padding:calc(34px + env(safe-area-inset-top)) 20px 26px;
+  }
+
+  /* ── 헤더 ─────────────────────────── */
+  .hero{text-align:center; margin-bottom:30px;}
+  .avatar{
+    width:66px; height:66px; margin:0 auto 14px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:25px; font-weight:600; letter-spacing:-.02em;
+    color:#fff;
+    background:linear-gradient(150deg, #E7A77E 0%, #C47952 58%, #A9613F 100%);
+    box-shadow:0 6px 16px rgba(196,121,82,.26), inset 0 0 0 3px rgba(255,255,255,.55);
+  }
+  .eyebrow{
+    margin:0 0 7px;
+    font-size:11.5px; font-weight:600; letter-spacing:.09em;
+    color:var(--sage);
+    text-transform:uppercase;
+  }
+  h1{
+    margin:0;
+    font-size:27px; font-weight:700; letter-spacing:-.03em;
+  }
+  .handle{
+    margin:5px 0 0;
+    font-size:13px; font-weight:500; color:var(--sub);
+    letter-spacing:.01em;
+  }
+  .tagline{
+    margin:13px auto 0;
+    max-width:290px;
+    font-size:14.5px; line-height:1.62; color:#5C544C;
+  }
+
+  /* ── 섹션 ─────────────────────────── */
+  .block{margin-top:30px;}
+  .block:first-of-type{margin-top:0;}
+  h2{
+    display:flex; align-items:center; gap:9px;
+    margin:0 0 12px; padding-left:2px;
+    font-size:12.5px; font-weight:700; letter-spacing:.04em;
+    color:#6E655C;
+  }
+  h2::after{
+    content:""; flex:1; height:1px;
+    background:linear-gradient(90deg, rgba(44,39,35,.1), rgba(44,39,35,0));
+  }
+
+  /* ── 카드 공통 ────────────────────── */
+  .cards{display:flex; flex-direction:column; gap:10px;}
+  .card{
+    display:flex; align-items:center; gap:13px;
+    min-height:62px;
+    padding:13px 15px;
+    border-radius:18px;
+    background:var(--card);
+    border:1px solid var(--line);
+    box-shadow:var(--shadow);
+    -webkit-backdrop-filter:blur(6px);
+    backdrop-filter:blur(6px);
+    text-decoration:none; color:inherit;
+    transition:transform .16s ease, box-shadow .16s ease, background .16s ease;
+  }
+  a.card:active{
+    transform:scale(.978);
+    box-shadow:0 1px 4px rgba(94,71,49,.07);
+    background:#fff;
+  }
+  .ico{
+    flex:0 0 auto;
+    width:40px; height:40px;
+    border-radius:13px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .ico svg{width:21px; height:21px; display:block;}
+  .ico-blog{background:#E9F7EE;}
+  .ico-clip{background:#EAF6EF;}
+  .ico-threads{background:#F1F0EE;}
+  .ico-yt{background:#FDECEC;}
+  .ico-book{background:#F6EFE6;}
+  .ico-note{background:#F5F2EC;}
+
+  .txt{flex:1; min-width:0; display:block;}
+  .t{
+    display:block;
+    font-size:15px; font-weight:600; letter-spacing:-.015em;
+    color:var(--ink);
+  }
+  .s{
+    display:block;
+    margin-top:2px;
+    font-size:12.5px; line-height:1.45; color:var(--sub);
+  }
+  .chev{
+    flex:0 0 auto;
+    font-size:19px; line-height:1; color:#C6BCB1;
+    padding-left:2px;
+  }
+
+  /* 추천템 카드 */
+  .pick-cover{
+    flex:0 0 auto;
+    width:44px; height:58px;
+    border-radius:6px 9px 9px 6px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:19px; font-weight:700; color:#8A5B3E;
+    background:linear-gradient(135deg, #F7E7D8, #EBD3BC);
+    box-shadow:inset 3px 0 0 rgba(255,255,255,.65), 0 1px 4px rgba(120,90,60,.14);
+  }
+  .badge{
+    flex:0 0 auto;
+    align-self:flex-start;
+    margin-top:1px;
+    padding:3px 7px;
+    border-radius:7px;
+    font-size:10.5px; font-weight:700; letter-spacing:.02em;
+    color:#93603F; background:#F7EBDF;
+  }
+  .card.note{
+    background:rgba(255,255,255,.6);
+    border-style:dashed;
+    border-color:rgba(44,39,35,.13);
+    box-shadow:none;
+  }
+
+  /* ── 하단 고지 ───────────────────── */
+  .notice-bar{
+    position:fixed; left:0; right:0; bottom:0; z-index:10;
+    padding:11px 20px calc(11px + env(safe-area-inset-bottom));
+    font-size:11px; line-height:1.5; color:#8B8178;
+    text-align:center;
+    background:rgba(253,250,246,.93);
+    -webkit-backdrop-filter:blur(10px);
+    backdrop-filter:blur(10px);
+    border-top:1px solid var(--line);
+  }
+  .notice-bar span{display:block; max-width:430px; margin:0 auto;}
+  @media (max-width:374px){
+    .notice-bar{font-size:10.3px; padding-left:16px; padding-right:16px;}
+  }
+
+  /* ── 등장 애니메이션 ──────────────── */
+  @media (prefers-reduced-motion:no-preference){
+    .fade{animation:fade .5s ease both;}
+    .fade:nth-child(2){animation-delay:.045s;}
+    .fade:nth-child(3){animation-delay:.09s;}
+    .fade:nth-child(4){animation-delay:.135s;}
+    .fade:nth-child(5){animation-delay:.18s;}
+    .fade:nth-child(6){animation-delay:.225s;}
+    @keyframes fade{
+      from{opacity:0; transform:translateY(7px);}
+      to{opacity:1; transform:none;}
+    }
+  }
+</style>
+</head>
+<body>
+
+<main class="wrap">
+
+  <header class="hero">
+    <div class="avatar" aria-hidden="true">어</div>
+    <p class="eyebrow">육아 · 나들이 · 내돈내산 살림</p>
+    <h1>어니그램</h1>
+    <p class="handle">@unee_gram</p>
+    <p class="tagline">대구 두 딸 맘의<br>육아·나들이·내돈내산 살림 기록</p>
+  </header>
+
+  <section class="block" aria-labelledby="sec-channel">
+    <h2 id="sec-channel">채널 바로가기</h2>
+    <div class="cards">
+
+      <a class="card fade" href="https://blog.naver.com/uneegram" target="_blank" rel="noopener">
+        <span class="ico ico-blog" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#03B25B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg><!-- 파비콘 대신 책 모양 아이콘 -->
+        </span>
+        <span class="txt">
+          <span class="t">네이버 블로그</span>
+          <span class="s">어니그램 · 육아·나들이 솔직 후기</span>
+        </span>
+        <span class="chev" aria-hidden="true">›</span>
+      </a>
+
+      <a class="card fade" href="https://clip.naver.com/@uneegram" target="_blank" rel="noopener">
+        <span class="ico ico-clip" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#03B25B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="3"/><path d="M10.4 9.1v5.8l4.8-2.9z" fill="#03B25B" stroke="none"/></svg>
+        </span>
+        <span class="txt">
+          <span class="t">네이버 클립</span>
+          <span class="s">짧은 영상으로 보는 살림·육아</span>
+        </span>
+        <span class="chev" aria-hidden="true">›</span>
+      </a>
+
+      <a class="card fade" href="https://www.threads.com/@living_pickme" target="_blank" rel="noopener">
+        <span class="ico ico-threads" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#2C2723" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c4.4 0 7.6-2.9 7.6-7.1 0-3.6-2.4-6.1-6.3-6.1-2.6 0-4.4 1.1-5 2.7"/><path d="M8.9 17.1c.7 1.4 2.2 2.2 4.2 2.2 3 0 4.9-1.6 4.9-3.8 0-1.9-1.5-3-3.8-3-2 0-3.3.9-3.3 2.2 0 1.1.9 1.8 2.2 1.8 1.6 0 2.6-1 2.6-2.7 0-2.6-1.8-4.3-4.6-4.3-3 0-5.2 2.1-5.2 5.2"/></svg>
+        </span>
+        <span class="txt">
+          <span class="t">스레드 · 살림 꿀템</span>
+          <span class="s">@living_pickme · 직접 써 본 살림템</span>
+        </span>
+        <span class="chev" aria-hidden="true">›</span>
+      </a>
+
+      <a class="card fade" href="https://www.youtube.com/@Uneegramm" target="_blank" rel="noopener">
+        <span class="ico ico-yt" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#E0342C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10.4 9.4v5.2l4.4-2.6z" fill="#E0342C" stroke="none"/></svg>
+        </span>
+        <span class="txt">
+          <span class="t">유튜브</span>
+          <span class="s">@Uneegramm · 영상으로 만나는 기록</span>
+        </span>
+        <span class="chev" aria-hidden="true">›</span>
+      </a>
+
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="sec-pick">
+    <h2 id="sec-pick">어니그램 추천템 &amp; 책</h2>
+    <div class="cards" id="picks">
+      <noscript>
+        <p class="s" style="padding:2px 2px 0">링크 목록을 보려면 브라우저에서 자바스크립트를 켜 주세요.</p>
+      </noscript>
+    </div>
+  </section>
+
+</main>
+
+<div class="notice-bar" role="note">
+  <span>※ 일부 추천 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</span>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   추천템 & 책 목록  ─  여기만 고치면 페이지에 바로 반영됩니다.
+
+   새 링크를 추가할 때는 아래 배열 맨 앞에 한 줄만 넣으세요.
+   (맨 앞에 넣은 것이 페이지에서 가장 위에 옵니다)
+
+   { badge: '꿀템',                     // 카드 왼쪽 작은 라벨
+     title: '상품 이름',
+     sub:   '한 줄 설명',
+     href:  'https://link.coupang.com/a/xxxxxxx',  // 쿠팡 파트너스 링크
+     thumb: '🍼' }                     // 표지 대신 넣을 글자/이모지 (없으면 생략)
+
+   · href 를 비우면('') 링크 없는 안내 카드로 표시됩니다.
+   · 실제 상품 링크는 쿠팡 파트너스에서 [링크 복사]로 받은 주소를 그대로 넣습니다.
+   ══════════════════════════════════════════════════════════ */
+const PICKS = [
+  {
+    badge: '책',
+    title: 'My First Cute Hangul',
+    sub: '아마존 KDP 한글 따라쓰기·색칠 워크북',
+    href: 'https://www.amazon.com/s?k=%22My+First+Cute+Hangul%22',
+    thumb: '가'
+  },
+  {
+    badge: '준비 중',
+    title: '내돈내산 꿀템 링크',
+    sub: '앞으로 릴스·블로그에 올리는 내돈내산 꿀템 링크가 여기 순서대로 올라옵니다.',
+    href: ''
+  }
+];
+
+(function renderPicks(){
+  const box = document.getElementById('picks');
+  if (!box) return;
+  const frag = document.createDocumentFragment();
+
+  PICKS.forEach(function(p, i){
+    const isLink = !!p.href;
+    const el = document.createElement(isLink ? 'a' : 'div');
+    el.className = 'card fade' + (isLink ? '' : ' note');
+    el.style.animationDelay = (0.05 * i) + 's';
+
+    if (isLink){
+      el.href = p.href;
+      el.target = '_blank';
+      el.rel = 'noopener nofollow sponsored';
+    }
+
+    // 표지(책) 또는 아이콘
+    const cover = document.createElement('span');
+    if (p.thumb){
+      cover.className = 'pick-cover';
+      cover.setAttribute('aria-hidden', 'true');
+      cover.textContent = p.thumb;
+    } else {
+      cover.className = 'ico ico-note';
+      cover.setAttribute('aria-hidden', 'true');
+      cover.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#8B8178" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12.5a8.5 8.5 0 0 1-12.2 7.6L3.5 21l1-4.6A8.5 8.5 0 1 1 20.5 12.5z"/></svg>';
+    }
+    el.appendChild(cover);
+
+    const txt = document.createElement('span');
+    txt.className = 'txt';
+
+    const t = document.createElement('span');
+    t.className = 't';
+    t.textContent = p.title;
+    txt.appendChild(t);
+
+    if (p.sub){
+      const s = document.createElement('span');
+      s.className = 's';
+      s.textContent = p.sub;
+      txt.appendChild(s);
+    }
+    el.appendChild(txt);
+
+    if (p.badge){
+      const b = document.createElement('span');
+      b.className = 'badge';
+      b.textContent = p.badge;
+      el.appendChild(b);
+    }
+    if (isLink){
+      const c = document.createElement('span');
+      c.className = 'chev';
+      c.setAttribute('aria-hidden', 'true');
+      c.textContent = '›';
+      el.appendChild(c);
+    }
+
+    frag.appendChild(el);
+  });
+
+  box.innerHTML = '';
+  box.appendChild(frag);
+})();
+
+/* 하단 고지 높이에 맞춰 본문 여백을 맞춘다(작은 화면에서 두 줄이 되어도 카드가 가려지지 않게) */
+(function syncNoticePadding(){
+  const bar = document.querySelector('.notice-bar');
+  if (!bar) return;
+  const fit = function(){
+    document.body.style.paddingBottom = (bar.offsetHeight + 18) + 'px';
+  };
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', fit);
+})();
+</script>
+
+</body>
+</html>
