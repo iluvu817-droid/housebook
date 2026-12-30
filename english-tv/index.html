@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>띠용이 영어 극장</title>
+<meta name="description" content="페파피그 시즌1 52편 · 세라와 덕 시즌1 40편 · ORT 63권 — 고른 영상만 골라 보는 우리 집 영어 극장">
+<meta name="theme-color" content="#FBF3E4">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="영어 극장">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+
+<div class="app">
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none">
+            <path d="M25 17 18 8M39 17l7-9" stroke="#5B4032" stroke-width="4.5" stroke-linecap="round"/>
+            <rect x="9" y="16" width="46" height="34" rx="10" fill="#FFFDF7" stroke="#5B4032" stroke-width="4.5"/>
+            <rect x="15" y="22" width="34" height="22" rx="6" fill="#FFDCC8"/>
+            <path d="M28.5 26.5v13l11-6.5z" fill="#E0734B"/>
+          </svg>
+        </span>
+        <div class="brand-txt">
+          <h1>띠용이 영어 극장</h1>
+          <p>고른 영상만 골라 보는 우리 집 극장</p>
+        </div>
+      </div>
+      <button type="button" class="parent-btn" id="btnParent" aria-haspopup="dialog">
+        <span aria-hidden="true">🔒</span> 부모님 안내
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="극장 메뉴"></nav>
+
+  <main id="main">
+    <section id="viewToday" class="view" aria-label="오늘 볼 편"></section>
+    <section id="viewSeries" class="view" aria-label="영상 목록" hidden></section>
+  </main>
+
+  <footer class="foot">
+    <p>진도는 이 기기에만 저장돼요 · 아이가 볼 때는 <button type="button" class="linklike" data-open-parent>부모님 안내</button>의 잠금 기능을 함께 써 주세요.</p>
+  </footer>
+</div>
+
+<!-- 재생 화면 -->
+<div class="stage" id="stage" role="dialog" aria-modal="true" aria-label="재생 화면" hidden>
+  <div class="stage-top">
+    <button type="button" class="stage-back" id="btnStageBack">← 목록</button>
+    <div class="stage-crumb" id="stageCrumb"></div>
+    <span class="stage-top-pad" aria-hidden="true"></span>
+  </div>
+  <div class="stage-body">
+    <div class="player" id="player"></div>
+    <div class="stage-info">
+      <h2 class="stage-title" id="stageTitle"></h2>
+      <p class="stage-meta" id="stageMeta"></p>
+      <div class="stage-ctrls">
+        <button type="button" class="ctrl-btn" id="btnPrev">◀ 이전 편</button>
+        <button type="button" class="ctrl-btn ctrl-watch" id="btnWatched" aria-pressed="false">✓ 다 봤어요</button>
+        <button type="button" class="ctrl-btn" id="btnNext">다음 편 ▶</button>
+      </div>
+      <p class="stage-hint">'다음 편'을 누르면 지금 보던 편은 '봤어요'로 기록돼요.</p>
+      <p class="stage-fallback" id="stageFallback">
+        <span>영상이 안 나오면</span>
+        <a id="ytLink" href="#" target="_blank" rel="noopener noreferrer">유튜브로 열기 ↗</a>
+        <span class="fallback-note">부모님용</span>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- 부모님 안내 -->
+<div class="modal" id="parentModal" role="dialog" aria-modal="true" aria-labelledby="parentTitle" hidden>
+  <div class="modal-card" role="document">
+    <div class="modal-head">
+      <h2 id="parentTitle">부모님 안내</h2>
+      <button type="button" class="modal-close" id="btnParentClose" aria-label="부모님 안내 닫기">닫기 ✕</button>
+    </div>
+    <div class="modal-body">
+      <section>
+        <h3>1. 아이패드에서 화면 잠그기 — 안내된 접근</h3>
+        <ul>
+          <li><b>설정 &gt; 손쉬운 사용 &gt; 안내된 접근</b>을 켜 주세요.</li>
+          <li>영어 극장을 연 상태에서 <b>측면 버튼</b>(홈 버튼이 있는 기기는 홈 버튼)을 <b>세 번</b> 누르면 잠겨요.</li>
+          <li>풀 때도 세 번 누르고, 설정해 둔 암호(또는 Face ID·Touch ID)로 인증해요.</li>
+          <li>잠긴 동안 화면이 꺼지지 않게 하려면 안내된 접근의 <b>시간 제한</b> 설정을 확인해 주세요.</li>
+        </ul>
+      </section>
+      <section>
+        <h3>2. 안드로이드 패드에서 잠그기 — 앱 고정</h3>
+        <ul>
+          <li><b>설정 &gt; 보안(또는 디지털 웰빙) &gt; 앱 고정</b>을 켜 주세요.</li>
+          <li>최근 앱 화면에서 영어 극장 카드 위의 아이콘을 눌러 <b>고정</b>을 골라요.</li>
+          <li>풀 때는 뒤로 가기와 홈(또는 개요) 버튼을 함께 누르면 돼요.</li>
+          <li>기기마다 메뉴 이름이 조금 다를 수 있어요.</li>
+        </ul>
+      </section>
+      <section>
+        <h3>3. 홈 화면에 추가하기</h3>
+        <ul>
+          <li><b>아이폰·아이패드 Safari</b>: 공유 버튼(□↑) &gt; 홈 화면에 추가</li>
+          <li><b>안드로이드 Chrome</b>: 오른쪽 위 ⋮ &gt; 홈 화면에 추가(또는 앱 설치)</li>
+        </ul>
+      </section>
+      <section>
+        <h3>4. 이 앱에 대하여</h3>
+        <ul>
+          <li>페파피그 시즌1 52편 · 세라와 덕 시즌1 40편 · ORT 63권 — 골라 둔 영상만 보여요. 추천 피드·쇼츠·댓글은 없어요.</li>
+          <li>영상은 YouTube 개인정보 보호 모드로 재생돼요. 재생 화면 안의 유튜브 로고나 제목을 누르면 YouTube로 넘어갈 수 있으니 아이와 볼 때는 위 잠금 기능을 함께 써 주세요.</li>
+          <li>'봤어요' 진도는 이 기기에만 저장돼요(다른 기기와 따로예요).</li>
+          <li>영상이 안 나오면 재생 화면 아래 <b>유튜브로 열기</b>를 눌러 주세요.</li>
+        </ul>
+      </section>
+      <section class="reset-sec">
+        <button type="button" class="reset-btn" id="btnReset">진도 모두 지우기</button>
+        <p class="reset-note" id="resetNote">이 기기에 저장된 '봤어요' 기록만 지워요.</p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
