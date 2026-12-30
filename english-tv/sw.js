@@ -1,5 +1,5 @@
 /* 띠용이 영어 극장 — 앱 껍데기만 캐시 (영상·썸네일·글꼴은 그대로 네트워크) */
-var CACHE = 'yong-theater-v1';
+var CACHE = 'yong-theater-v2';
 var SHELL = [
   './',
   './index.html',

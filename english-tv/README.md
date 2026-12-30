@@ -25,7 +25,11 @@
   - 외부 재생 제한 0편 (제한이 생기면 `data.js`의 `restricted` 배열에 video ID를 넣고 카드에 '외부 재생 제한' 표시가 뜬다)
 
 ## 재생 방식
-`https://www.youtube-nocookie.com/embed/{ID}?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&autoplay=1`
+- 유튜브 IFrame Player API(`host: https://www.youtube-nocookie.com`)로 재생:
+  `rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&autoplay=1`
+- 영상이 끝나면(`ENDED`) 자동으로 '봤어요'로 기록하고, 유튜브 추천 화면 대신 앱의 마무리 카드(다음 편 · 다시 보기 · 목록으로)를 덮는다.
+- API 스크립트를 못 불러오면 일반 iframe 임베드로 대체된다.
+- 재생 오류(임베드 차단 포함)가 나면 '유튜브로 열기' 안내가 뜬다.
 
 > iframe에 `referrerpolicy="no-referrer"`를 주면 YouTube가 Error 153을 낸다. 기본 정책을 유지할 것.
 

@@ -320,10 +320,78 @@
   var btnStageBack = document.getElementById('btnStageBack');
   var cur = null;
   var lastFocus = null;
+  var ytReady = false;
+  var ytPlayer = null;
 
   function embedSrc(v) {
     return 'https://www.youtube-nocookie.com/embed/' + v + '?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&autoplay=1';
   }
+
+  /* 유튜브 IFrame Player API — 영상이 끝난 순간을 잡아 추천 화면 대신 '다음 편' 카드를 띄운다 */
+  window.onYouTubeIframeAPIReady = function () { ytReady = true; };
+  (function loadYT() {
+    try {
+      var tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      tag.async = true;
+      document.head.appendChild(tag);
+    } catch (e) {}
+  })();
+
+  function destroyPlayer() {
+    if (ytPlayer) {
+      try { ytPlayer.destroy(); } catch (e) {}
+      ytPlayer = null;
+    }
+    playerEl.innerHTML = '';
+  }
+
+  function onYTState(e) {
+    if (!cur || !e || e.data !== 0) return; /* 0 = ENDED */
+    var s = cur.s, it = cur.it;
+    if (!isWatched(s, it)) {
+      state.watched[wkey(s, it)] = 1;
+      saveState();
+      render();
+      updateStageControls();
+    }
+    showEndCard();
+  }
+
+  function onYTError() {
+    if (!cur) return;
+    destroyPlayer();
+    playerEl.innerHTML = '<div class="player-note"><p>이 영상은 지금 바로 재생되지 않아요.</p>' +
+      '<a href="https://www.youtube.com/watch?v=' + cur.it.v + '" target="_blank" rel="noopener noreferrer">유튜브로 열기 ↗</a></div>';
+  }
+
+  function showEndCard() {
+    if (!cur) return;
+    var s = cur.s, it = cur.it;
+    var next = it.n < s.total ? s.map[it.n + 1] : null;
+    var h = '<div class="end-card" style="--a:' + s.accent + '" role="group" aria-label="영상이 끝났어요">' +
+      '<div class="end-emoji" aria-hidden="true">🎉</div>' +
+      '<p class="end-title">잘 봤어요!</p>' +
+      (next
+        ? '<p class="end-next">다음 편 · <b>' + esc(groupShort(s, next)) + ' EP ' + pad(next.n) + '</b><br>' + esc(next.t) + '</p>'
+        : '<p class="end-next">이 시리즈의 마지막 편이에요!</p>') +
+      '<div class="end-btns">' +
+        (next ? '<button type="button" class="end-btn end-main" data-end="next">다음 편 ▶</button>' : '') +
+        '<button type="button" class="end-btn" data-end="replay">다시 보기 ↺</button>' +
+        '<button type="button" class="end-btn" data-end="list">목록으로</button>' +
+      '</div>' +
+    '</div>';
+    playerEl.insertAdjacentHTML('beforeend', h);
+  }
+
+  playerEl.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-end]') : null;
+    if (!b || !cur) return;
+    var act = b.getAttribute('data-end');
+    if (act === 'next') { if (cur.it.n < cur.s.total) openStage(cur.s.key, cur.it.n + 1); }
+    else if (act === 'replay') { openStage(cur.s.key, cur.it.n); }
+    else if (act === 'list') { closeStage(); }
+  });
 
   function openStage(key, n) {
     var s = BY[key];
@@ -339,10 +407,23 @@
     metaEl.textContent = s.emoji + ' ' + s.full + ' · ' + g + ' · EP ' + pad(it.n) + ' / ' + s.total;
     ytLink.href = 'https://www.youtube.com/watch?v=' + it.v;
 
-    playerEl.innerHTML = '';
+    destroyPlayer();
     if (isRestricted(it)) {
       playerEl.innerHTML = '<div class="player-note"><p>이 영상은 바깥 사이트에 펼쳐 보여 줄 수 없게 막혀 있어요.</p>' +
         '<a href="https://www.youtube.com/watch?v=' + it.v + '" target="_blank" rel="noopener noreferrer">유튜브로 열기 ↗</a></div>';
+    } else if (ytReady && window.YT && window.YT.Player) {
+      var mount = document.createElement('div');
+      mount.id = 'ytMount';
+      mount.className = 'yt-mount';
+      playerEl.appendChild(mount);
+      ytPlayer = new window.YT.Player(mount, {
+        host: 'https://www.youtube-nocookie.com',
+        width: '100%',
+        height: '100%',
+        videoId: it.v,
+        playerVars: { rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3, autoplay: 1, origin: location.origin },
+        events: { onStateChange: onYTState, onError: onYTError }
+      });
     } else {
       var f = document.createElement('iframe');
       f.src = embedSrc(it.v);
@@ -373,7 +454,7 @@
   function closeStage() {
     if (stageEl.hidden) return;
     stageEl.classList.remove('open');
-    playerEl.innerHTML = '';
+    destroyPlayer();
     cur = null;
     setTimeout(function () {
       if (!stageEl.classList.contains('open')) {
