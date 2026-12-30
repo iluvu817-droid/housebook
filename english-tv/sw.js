@@ -1,11 +1,11 @@
 /* 띠용이 영어 극장 — 앱 껍데기만 캐시 (영상·썸네일·글꼴은 그대로 네트워크) */
-var CACHE = 'yong-theater-v2';
+var CACHE = 'yong-theater-v3';
 var SHELL = [
   './',
   './index.html',
-  './styles.css',
-  './app.js',
-  './data.js',
+  './styles.css?v=2',
+  './app.js?v=2',
+  './data.js?v=2',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
@@ -14,7 +14,10 @@ var SHELL = [
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
-    caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); })
+    caches.open(CACHE).then(function (c) {
+      /* cache:'reload' — GitHub Pages의 10분 HTTP 캐시를 건너뛰고 새 파일을 받는다 */
+      return c.addAll(SHELL.map(function (u) { return new Request(u, { cache: 'reload' }); }));
+    }).then(function () { return self.skipWaiting(); })
   );
 });
 
@@ -41,7 +44,7 @@ self.addEventListener('fetch', function (e) {
         }
         return res;
       }).catch(function () {
-        return caches.match('./index.html');
+        return caches.match('./index.html', { ignoreSearch: true });
       });
     })
   );
